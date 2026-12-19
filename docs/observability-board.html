@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>任务看板 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="任务看板把 Agent 运行投影成研发任务视图：进度、负责人、阻塞与等待项一屏可见，让人不用追问就能判断下一步。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">任务看板</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>任务看板</h1>
+    <p class="lede">任务看板把 Agent 运行投影成研发任务视图：进度、负责人、阻塞与等待项一屏可见，让人不用追问就能判断下一步。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">看板</span><span class="tag">进度</span><span class="tag">阻塞</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>并行 Agent 越多，「现在谁在做什么、卡在哪」越难回答。看板是协作界面，不是装饰性的仪表盘。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>任务级视图替代调用堆栈</h3>
+          <p>运维习惯按调用看系统，研发同学却按任务追问。Dify 为每次运行记录入口、日志与追踪，问题常出在共享配置或某个入口；看板应把这些证据收拢到任务卡片上，而不是让人翻日志，见 <a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Dify Agent</a>。</p>
+        </li>
+        <li>
+          <h3>进度要可核验可追溯</h3>
+          <p>Agent 自报的百分比没有约束力。Anthropic 的多 Agent 研究系统让子 Agent 回传引用、由专责 Agent 归因，说明可核验的产物与出处才是进度；看板上的完成应绑定 diff、测试报告或评审记录，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>阻塞要有负责人</h3>
+          <p>长任务最常见的损耗是等待：等审批、等工具、等上游交接。Datadog 的 Agent 观测用交互图还原输入、工具调用与 Agent 间调用，便于发现死循环与错误工具；看板据此标出等待对象与升级路径，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>任务看板面向具体研发任务，展示状态、负责人、依赖、阻塞与待签核项；它是观测的入口视图，不是指标大屏。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>卡片、列与责任字段</h3>
+          <p>看板的最小单位是任务卡片，至少包含目标、当前阶段、负责人、下一步动作与等待对象；列表示阶段而不是模型。卡片要能下钻到 trace 与回执，否则只是又一个状态表单，参见 <a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Dify Agent</a>。</p>
+        </li>
+        <li>
+          <h3>识别阻塞与等待项</h3>
+          <p>阻塞分四类：缺信息、等工具或数据、等人审批、等上游交接。每类都要写明等待谁、已等多久、超时后升级给谁；只标「进行中」会掩盖真实排队。Arize 的根因分析也强调定位到具体环节，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX</a>。</p>
+        </li>
+        <li>
+          <h3>与编排共用状态源</h3>
+          <p>看板不应另建一套状态。它应与编排的检查点、交接记录和审批单读同一份状态源，避免「看板上已完成、编排里还在重试」的错位；Temporal 的持久执行把任务状态与重试、超时放在一起，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地顺序是先定任务状态，再定卡片字段，最后把看板接进每日站会与审批流程。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>从任务模板定义状态机</h3>
+          <p>先为 Q3 迭代 PRD 这类任务写出固定阶段，如澄清、检索、草拟、评审、签核；每阶段定义进入条件、退出产物与负责人。编排模板与检查点共用这套状态，避免每个 Agent 自定义术语，参考 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a> 中计划与子任务交接的做法。</p>
+        </li>
+        <li>
+          <h3>把证据挂在卡片上</h3>
+          <p>每张卡片必须附可打开的产物与来源：引用了哪些记忆、调用了哪些工具、产出在哪。Dify 的运行记录与追踪说明入口与日志可以定位问题，看板据此把「完成」定义为证据齐备，而不是 Agent 说了完成，见 <a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Dify Agent</a>。</p>
+        </li>
+        <li>
+          <h3>让阻塞自动升级</h3>
+          <p>给每类等待设时限与责任人：审批超时通知签核人，工具失败触发重试与降级，交接卡住升级给主管 Agent。Temporal 把超时、重试与人工介入做成持久执行原语，看板只需展示状态与联系人，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 把每次运行落成 trace，并在 2026 年由 Engine 自动发现问题、生成修复与监控回归；看板可把任务卡片直接关联到 trace 与回归结论，让「完成」有证据可查。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 的 AI Gateway 将每次模型调用记为可检索 trace，并允许通过 MCP 与 CLI 让 Agent 读取历史；适合把任务卡片下的调用证据做成自托管或云上的检索入口。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 在 2026 年用 Signal 持续审查生产 trace、聚类失败并给出根因，还提供 Agent 实验与 Agent-as-Judge；看板上的阻塞可以据此定位到具体失败簇。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>Datadog 的 AI Agent Monitoring 用交互图展示输入、工具调用、Agent 间调用与输出，并关联质量、安全与成本；看板可把任务挂到这张图上，而不必自建一套调用视图。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 把 trace、在线评估与数据集放在同一工作流，并维护 Discover 发现模式；适合把看板中的高风险任务与线上评估结果并排核对。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先把看板做成研发任务的协作界面，而不是再买一套监控大屏。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>任务卡必须能下钻到证据</h3>
+          <p>Q3 迭代 PRD 的每张卡片都给出负责人、当前阶段、等待对象与可打开产物；没有证据的「进行中」不进入站会汇报。第一版只支持四类研发任务，先把状态与产物字段定稳，再扩展视图。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>阻塞升级写进任务模板</h3>
+          <p>把等审批、等数据、等上游交接的时限与升级人写进任务模板，并与编排的超时、重试和人工审批共用配置；超过时限自动通知责任人，避免看板沦为只读展示。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>看板与回执共用同一份事实</h3>
+          <p>看板展示进度，回执保存谁发起、读了什么、产出什么、谁签核；两者读同一份运行记录，避免各说各话。对跨项目任务只展示摘要，敏感细节按权限下钻。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Agent Observability | LLM Observability | Datadog</a><span class="src-meta">Datadog · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway</a><span class="src-meta">Langfuse · 2026-11</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI</a><span class="src-meta">Braintrust · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-observability.html">运行观测</a><a href="observability-trace.html">Trace</a><a href="orchestration-supervisor.html">主管 Agent</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>协作模式选择 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="协作模式选择按任务结构选用提示链、路由、并行、主管-执行者或评估-优化循环，最小可行优先，不为复杂度而复杂度。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">协作模式选择</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>协作模式选择</h1>
+    <p class="lede">协作模式选择按任务结构选用提示链、路由、并行、主管-执行者或评估-优化循环，最小可行优先，不为复杂度而复杂度。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">提示链</span><span class="tag">路由</span><span class="tag">主管结构</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>同一套模型能力，换一种协作结构，成本与质量就截然不同。选错模式，多 Agent 只会放大问题。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>简单方案常被跳过</h3>
+          <p>Anthropic 在总结 agent 设计时强调，很多场景用单次模型调用加检索就够，只有在更简单的方案不足时才增加复杂度，例如引入工作流或多 Agent；提示链、路由、并行、主管结构与评估-优化循环是按任务可选的模式，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>复杂结构成本更高</h3>
+          <p>Anthropic 披露其多 Agent 研究系统的 token 消耗约为普通对话的 15 倍，收益集中在可并行、信息量超出单窗口的任务上。若任务边界不清或需要强一致，主管-执行者结构反而增加协调成本，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>框架不能替你选模式</h3>
+          <p>Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊等模式做成统一原语，并支持 A2A 与 MCP 互操作；这降低了实现门槛，但也意味着选择责任在团队：先判断任务结构，再选原语，而不是先用框架再找任务，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>协作模式是 Agent 之间组织工作的结构范式，包含提示链、路由、并行、主管-执行者与评估-优化循环。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>提示链与路由</h3>
+          <p>提示链把任务拆成固定的顺序步骤，前一步输出是后一步输入，适合边界清晰、可写成 SOP 的流程；路由先分类再分发，适合请求类型差异大、每类有专门处理方式的场景。两者都由确定性控制流支撑，模型只负责步骤内部，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>并行与主管-执行者</h3>
+          <p>并行把独立子任务同时执行再汇合，适合可切分、延迟敏感的工作；主管-执行者由中央角色动态决定分派、跟踪与验收，适合无法预先确定步骤的开放式任务。并行的前提是独立性与合并规则，主管模式的前提是清晰的委派契约，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>评估-优化与混合结构</h3>
+          <p>评估-优化循环让一个角色生成、另一个角色按标准评判并反馈，适合有明确质量标准且可迭代的产出。真实流程常是混合结构：固定部分用提示链，边界清晰处用路由，开放部分用主管，评审环节用评估循环；选择依据是任务的可预见性与验收方式，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>用一套简单判断流程选模式：任务能否写死、结果能否并行、步骤是否需要运行时决定。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先问能否用单 Agent 与固定步骤</h3>
+          <p>如果任务能写清步骤、单窗口能完成、验收简单，优先用单 Agent 或提示链，不引入多 Agent。Anthropic 建议只在简单方案不足时才增加复杂度，因为每多一层角色就多一份协调与调试成本，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>按输入差异选择路由</h3>
+          <p>当请求类型差异明显且每类有专门的提示、工具或权限，就引入路由；分类规则先尽量确定，再考虑分类模型。路由的收益体现在减少无关上下文与错误工具调用，而不是追求更多分支；分支越多，维护与测试成本越高，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>按可并行性选择并行或主管</h3>
+          <p>子任务独立、合并规则明确时用并行；步骤无法预先枚举、需要边做边判断时用主管-执行者。主管模式要配验收契约与停止条件，否则容易退化为转发器；并行模式要配依赖检查与部分失败语义，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>有标准答案时引入评估循环</h3>
+          <p>产出质量可判定且需要多轮打磨时，加入评估-优化循环：明确评审标准、限制轮次、保存每次修改依据。把评估结果回写为评测样本，能避免同类问题重复出现；LangGraph 的状态图便于表达循环与中断条件，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 用状态图表达顺序、条件分支与循环，可在同一编排里实现提示链、路由、并行与评估循环；LangChain 1.0 提供 create_agent 与中间件，适合需要精细控制流程结构并逐步升级为多 Agent 的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊做成统一编排原语，并支持 A2A 与 MCP 互操作；团队可按任务结构挑选原语组合，配合 Foundry 的托管、身份与追踪落地，适合 Azure 生态。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>CrewAI 以角色化 Crew 支持协作式多 Agent 流程，以事件驱动 Flows 支持确定性流程；可先用 Crew 处理开放任务，再用 Flows 固化步骤。AMP 平台提供部署、追踪、评估与 HITL，适合业务团队按场景切换模式。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>Temporal 不限定协作模式，而是提供持久执行与重试、超时、补偿、人审等原语；无论提示链还是主管模式，其状态都能跨故障保存。2026 年提供 OpenAI Agents SDK 集成，适合把选定模式做成可恢复的长流程。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>Dify 以节点与分支表达提示链、路由与并行，New Agent 把模型、提示、Skill 与工具封装为可复用组件；同一流程中可混用确定性节点与 Agent Task，2026 年入选 Gartner AI Agent 管理平台魔力象限。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>新任务默认从最简单的结构开始，每次增加复杂度都要说明它解决了什么问题。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>默认从最简单的结构开始</h3>
+          <p>新任务先尝试单 Agent 加固定步骤，记录失败原因后再升级到路由、并行或主管结构；每次升级都写清解决的是什么问题。避免开局就搭多 Agent 图，调试与成本都会失控。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>为每种模式准备验收方式</h3>
+          <p>提示链看每步输出格式与衔接，路由看分类准确率与误分流率，并行看依赖与合并完整度，主管模式看分派与验收记录，评估循环看标准是否稳定。模式与验收方式配套，选择才有依据。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把选择依据写成小册子</h3>
+          <p>把团队常见任务与选用模式、成本、返工情况整理成一页对照表，随流程模板一起维护。新成员按表选择，例外需要说明理由；定期用实际回执校正，避免方法论与真实数据脱节。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph: Agent Orchestration Framework for Reliable AI Agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="orchestration-routing.html">路由</a><a href="orchestration-supervisor.html">主管 Agent</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

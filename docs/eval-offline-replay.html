@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>离线回放 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="离线回放把候选版本放回固定数据集、配置与环境重跑，保留完整 trace，让变更的影响可比较、可归因。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">离线回放</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>离线回放</h1>
+    <p class="lede">离线回放把候选版本放回固定数据集、配置与环境重跑，保留完整 trace，让变更的影响可比较、可归因。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">离线回放</span><span class="tag">Trace</span><span class="tag">实验</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>离线回放把版本比较放回固定环境，是归因、回归与发布门禁的共同前提。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>变更后要有可比基线</h3>
+          <p>提示词、模型、工具与权限的任何改动都会改变输出，只看新版本表现无法判断是进步还是退化。离线回放把候选版本放回同一批案例与同一环境中运行，得到与基线可比的分数，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>没有轨迹就无法归因</h3>
+          <p>分数下降并不等于知道原因：可能是工具选择错了、参数错了，也可能是环境不稳定。回放要保留每次运行的模型调用、工具调用与中间产物，让失败能定位到具体步骤，参见 <a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a>。</p>
+        </li>
+        <li>
+          <h3>回放是门禁的前置</h3>
+          <p>发布门禁与回归测试都依赖一个稳定可重复的回放过程；如果每次结果依赖当时的临时环境，门禁就会变成随机数。把回放脚本、数据集版本与运行环境固定下来，阈值才有意义，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>离线回放是在固定数据集、配置与环境下重跑历史任务并保留 trace 的过程。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>回放要固定三件事</h3>
+          <p>离线回放要固定三件事：数据集版本、运行配置（模型、提示、工具、权限）与环境快照。三项中任何一项漂移，分数差异就无法归因；因此每次实验都要记录配置与输入，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>完整轨迹是回放产物</h3>
+          <p>回放不只产出分数，还要产出完整 trace：每步输入输出、工具调用与返回、转交与人审、耗时与费用。trace 让评审者能重看失败过程，也方便把失败样本转为新的案例，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>边界不是线上复刻</h3>
+          <p>离线环境无法复刻真实流量、用户行为与生产依赖，回放结果不能替代在线实验。它擅长回答「改动的相对影响」，线上实验回答「真实收益与风险」，两者应接力而非互相取代，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>固定配置与环境、批量重跑、接入流水线，再把失败案例消化掉。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>固化运行配置与环境快照</h3>
+          <p>每次回放记录数据集版本、模型与参数、提示词版本、工具清单与权限范围，并用容器或固定依赖固化运行环境。回放前校验这些字段与基线一致，不一致就标记为不可比，避免把环境差异当成模型进步，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>批量重跑并保存完整 trace</h3>
+          <p>对候选版本批量重跑评测集，记录每个案例的输出、评分与完整轨迹；失败案例保留原始输入与错误信息。结果写入实验记录并与基线并排展示，方便按案例查看差异，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>在 CI 中自动触发回放</h3>
+          <p>把回放接进合并请求与定时任务：改动涉及提示、工具或模型时自动运行核心集，关键指标回退即阻断并附上失败 trace。先用 Langfuse 或 Promptfoo 在 CI 中跑通，再按团队流水线扩展，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>保留失败轨迹供人工复核</h3>
+          <p>回放中失败的案例不要直接丢弃：保留输入、trace、期望与当前输出，标注是环境问题、工具问题还是模型问题。确认后的失败进入样本回流流程，修复后作为回归案例保留，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 把实验定义为在数据集上运行特定版本并记录输出、评估分数与轨迹；回放可复用 trace 中的输入重建案例，用于对比提示、模型与代码改动，并支持在线问题回到离线回放。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 用数据集、评分器与实验组成回放流程：同一数据集上运行多组配置，保存输出与评分，在 CI/CD 中对比基线并用质量门禁阻断退化，适合把回放作为发布前置。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 以生产 trace 为素材，用 Signal 持续审查、聚类失败并给根因，再用 Agent 实验对比完整 Agent harness 的行为；回放与线上发现相连，适合以失败驱动改进的团队。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 用数据集与实验回放固定样本，支持在 CI 中运行实验并在回归时阻断部署；每次运行留下 trace 与 score，开源与自托管便于在内网复现敏感任务。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 用 YAML 声明提示、测试用例与判分，命令行批量运行即可得到逐例结果，适合在开发机上快速回放并与多个模型或 Agent 对照；也可接入 CI 与 PR。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>把离线回放做成每次变更的默认动作，而不是临时跑一次的脚本。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>搭最小可重复回放链</h3>
+          <p>固定 Q3 PRD 评测集版本、模型与工具配置，写一个能在开发机重复执行的回放脚本，输出逐例结果与完整 trace，并把结果与基线并排展示。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把回放接进合并请求</h3>
+          <p>改动涉及提示、工具或模型时，在合并请求中自动运行核心集，关键指标低于基线就阻断合并，并在评论里附上失败案例的 trace 链接与负责人。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>为失败案例建档</h3>
+          <p>为每个失败案例记录输入、trace、期望与当前输出，标注根因并分配负责人；修复后保留为回归案例，每月复盘回放失败的分布与变化趋势。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-datasets.html">评测集</a><a href="eval-regression.html">回归测试</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

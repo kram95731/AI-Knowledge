@@ -1,0 +1,760 @@
+[
+  {
+    "slug": "layer-knowledge",
+    "title": "知识与上下文",
+    "group": "layer-knowledge",
+    "groupLabel": "知识与上下文",
+    "kicker": "04 / KNOWLEDGE · LAYER",
+    "tags": [
+      "上下文",
+      "知识",
+      "记忆"
+    ],
+    "lede": "知识与上下文层决定 Agent 在什么事实上工作：把文档、代码、需求与会议沉淀为可授权的事实源，再按任务检索、召回经验并约束上下文预算。它上接模型层，下接数据底座。",
+    "why": {
+      "intro": "模型能力趋同后，Agent 在研发任务上的差距更多来自上下文：事实是否新鲜、有权限、够用，以及经验能否跨会话复用。",
+      "points": [
+        {
+          "title": "上下文预算比窗口更稀缺",
+          "body": "上下文窗口变长，不等于回答更可靠。把整份 PRD、群聊与代码同时塞进提示，关键约束会被淹没（[上下文工程](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)）。Q3 迭代中需求与评审不断累积，没有预算与淘汰规则，小艾的回答会越来越不可控。"
+        },
+        {
+          "title": "跨系统事实缺少可信入口",
+          "body": "研发事实散在需求单、代码库、群聊与会议纪要中，同一口径常有多个版本。微软在 2026 年 Ignite 发布 Microsoft IQ，把 Work IQ、Fabric IQ、Foundry IQ、Web IQ 与 350+ 连接器组合为企业上下文层（[Microsoft IQ](https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/)），单点搜索已不够；没有统一授权与版本层，Agent 会把过期结论当现状。"
+        },
+        {
+          "title": "经验沉淀缺少可审查路径",
+          "body": "把群聊自动写成记忆，容易固化个人口径与越权信息；Skill 不经审阅就被复用，错误流程会被反复执行（[Zep Agent Skills](https://www.getzep.com/blog/introducing-zep-agent-skills/)）。Q3 迭代结束后若不做复盘与晋升，经验只留在人脑里，Agent 永远从零开始。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "这一层把分散的研发信息装配成 Agent 每轮可用的事实、引用与流程；它决定上下文如何被组织、授权、检索与回收，但不替代底层存储与模型推理。",
+      "points": [
+        {
+          "title": "四类对象构成上下文供给",
+          "body": "对象有四类：作为权威事实的知识库、按任务取用的 RAG 片段、跨会话的团队记忆，以及封装流程的 Skill。Anthropic 用含 SKILL.md 的文件夹定义 Skill，支持按需加载（[Agent Skills](https://claude.com/resources/articles/skills)）；四类对象共享权限与版本，但不共用写入方式。"
+        },
+        {
+          "title": "交付物是可追溯的上下文包",
+          "body": "每次回答前应交付一个上下文包：按任务裁剪的片段、文档版本、引用位置、权限校验与 token 预算。Azure 的 RAG 文档把查询理解、多源接入、token 约束与安全治理列为核心挑战（[Azure 文档](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview)）。缺少版本与出处的包既不能签核，也无法留存。"
+        },
+        {
+          "title": "边界在装配，不在存储推理",
+          "body": "它上接模型的上下文窗口，下接数据底座的索引与存储，不负责抓取原始数据，也不决定模型选型。SharePoint 把自己定位为 Copilot 与 Agent 的知识平台（[官方定位](https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration)），但承载它的仍是站点、文件与列表。我们的边界是把装配、授权与治理做对，而不是再造一个向量库。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一层怎么设计：事实源、检索与记忆如何分工，怎样判断上下文是否可信。",
+      "steps": [
+        {
+          "title": "先把上下文预算算清楚",
+          "body": "上下文窗口不是越大越好。Chroma 的测试显示，输入变长后模型在简单任务上的可靠性也会下降（[报告](https://www.trychroma.com/research/context-rot)）。Anthropic 因此主张每轮只保留最小的高信号 token；团队应把系统提示、工具、历史与外部资料分开计量，为 Q3 PRD 这类任务定预算与淘汰规则。"
+        },
+        {
+          "title": "事实源、检索、记忆分治",
+          "body": "三者写入方式不同：知识库承担权威事实，要求责任人与评审；RAG 面向任务按需取片段，要求引用与新鲜度；记忆存放跨会话的经验与口径，要求归属与冲突处理。SharePoint 把自己定位为 Copilot 与 Agent 的知识平台（[官方定位](https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration)），说明事实源仍是 Agent 的地基。"
+        },
+        {
+          "title": "权限与出处要先于答案",
+          "body": "企业 RAG 的难点不是索引更多文档，而是同一问题对不同人给出不同范围的可信答案。Azure 的 RAG 指南把查询理解、多源接入、token 约束、时延与安全治理列为核心挑战，并强调权限裁剪与引用（[文档](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview)）。先做权限裁剪，再生成回答。"
+        },
+        {
+          "title": "让经验回流为可审查 Skill",
+          "body": "任务结束后，哪些结论值得写回团队记忆、哪些能固化为 Skill，应由人审而不是自动沉淀。Anthropic 的 Agent Skills 用含 SKILL.md 的文件夹封装流程，按需加载；2025 年 12 月其规范开放为跨平台标准（[说明](https://claude.com/resources/articles/skills)）。我们可以先要求每条记忆带来源，再按 Q3 复盘评审晋升为 Skill。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "以 SharePoint 作为 Copilot 与 Agent 的知识底座；2026 年 Ignite 发布 Microsoft IQ，把 Work IQ、Fabric IQ、Foundry IQ、Web IQ 与 350+ 连接器组合为企业上下文层，强调权限继承与跨源检索。",
+          "source": {
+            "title": "Introducing the new Microsoft IQ: Putting your organization's intelligence to work in every agent",
+            "url": "https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/"
+          }
+        },
+        {
+          "name": "Glean",
+          "layout": "从企业搜索起家，2025 年 9 月推出第三代 Assistant 与 Enterprise Graph，2026 年发布 Enterprise Context，把连接器、索引、记忆、知识图谱与动作统一为 Agent 的上下文层，强调权限感知。",
+          "source": {
+            "title": "Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise",
+            "url": "https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise"
+          }
+        },
+        {
+          "name": "Atlassian",
+          "layout": "把 Confluence、Jira 等系统内的知识与工作流作为上下文来源，Rovo 提供企业搜索、聊天与 Agent；2025 年 Team '25 后 Rovo 面向所有客户，并与 Jira、Confluence、Loom 组成 Teamwork Collection。",
+          "source": {
+            "title": "Rovo: Unlock organizational knowledge with GenAI",
+            "url": "https://www.atlassian.com/software/rovo"
+          }
+        },
+        {
+          "name": "Anthropic",
+          "layout": "Anthropic 从模型侧推动上下文工程：2025 年 9 月推出 Team/Enterprise 记忆，10 月推出 Agent Skills，用 SKILL.md 封装流程并按需加载，12 月将规范开放为跨平台标准。",
+          "source": {
+            "title": "Introducing Agent Skills",
+            "url": "https://claude.com/resources/articles/skills"
+          }
+        },
+        {
+          "name": "Zep",
+          "layout": "以时序知识图谱 Graphiti 为核心构建 Agent 记忆层，2026 年扩展为 Context Lake 与 Agent Skills：从经过验证的运行轨迹编译可版本化的 SKILL.md，并提供权限治理与审计。",
+          "source": {
+            "title": "Announcing Zep Agent Skills",
+            "url": "https://www.getzep.com/blog/introducing-zep-agent-skills/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "这一层是整个 AI 原生团队的上下文供给，切口应落在可授权、可追溯、可回流。",
+      "items": [
+        {
+          "title": "为 Q3 PRD 建上下文账本",
+          "body": "把需求群结论、PRD 版本、评审意见、相关代码与历史复盘按任务装配，标明来源、版本与权限；模型每轮只拿到当前决策需要的片段。这样林岚在群里问进度时，小艾给出的是有出处的现状，而不是把整个知识库倒进上下文。"
+        },
+        {
+          "title": "知识、记忆、Skill 分层写入",
+          "body": "知识库只收经过评审的事实；RAG 负责按任务取用；记忆与 Skill 承接跨会话经验，并保留写入人和审阅链。对研发团队，需求口径、发布清单、故障复盘天然适合这种分层，关键是别让聊天记录直接变成团队记忆。"
+        },
+        {
+          "title": "把上下文纳入治理",
+          "body": "为每次回答记录检索了哪些文档、引用了哪个版本、用了谁的权限；对超期文档与冲突口径给出提示，并让 Skill 的升迁经过人审。上下文层如果不可审计，越强的模型只会把过期信息说得更自信。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "publisher": "Anthropic",
+        "date": "2025-09"
+      },
+      {
+        "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+        "url": "https://www.trychroma.com/research/context-rot",
+        "publisher": "Chroma",
+        "date": "2025-07"
+      },
+      {
+        "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)",
+        "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+        "publisher": "Microsoft Learn",
+        "date": "2026-12"
+      },
+      {
+        "title": "Introducing the new Microsoft IQ: Putting your organization's intelligence to work in every agent",
+        "url": "https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/",
+        "publisher": "Microsoft Azure Blog",
+        "date": "2026-11"
+      },
+      {
+        "title": "Microsoft SharePoint: The knowledge platform for Copilot and agents",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration",
+        "publisher": "Microsoft",
+        "date": "2026"
+      },
+      {
+        "title": "Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise",
+        "url": "https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise",
+        "publisher": "Glean",
+        "date": "2025-09"
+      },
+      {
+        "title": "Rovo: Unlock organizational knowledge with GenAI",
+        "url": "https://www.atlassian.com/software/rovo",
+        "publisher": "Atlassian",
+        "date": "n.d."
+      },
+      {
+        "title": "Introducing Agent Skills",
+        "url": "https://claude.com/resources/articles/skills",
+        "publisher": "Anthropic",
+        "date": "2025-10"
+      },
+      {
+        "title": "Announcing Zep Agent Skills",
+        "url": "https://www.getzep.com/blog/introducing-zep-agent-skills/",
+        "publisher": "Zep",
+        "date": "2026-11"
+      }
+    ],
+    "related": [
+      "knowledge-base",
+      "rag",
+      "team-memory-skill"
+    ]
+  },
+  {
+    "slug": "knowledge-base",
+    "title": "知识库",
+    "group": "layer-knowledge",
+    "groupLabel": "知识与上下文",
+    "kicker": "04 / KNOWLEDGE · CAPABILITY",
+    "tags": [
+      "文档",
+      "代码",
+      "需求",
+      "复盘",
+      "会议"
+    ],
+    "lede": "知识库把散落在文档、代码库、需求单、复盘和会议纪要里的信息，收拢成有结构、有责任人、可授权的团队事实源。它解决去哪儿找、以谁为准、谁有权看，是 RAG 与团队记忆的上游。",
+    "why": {
+      "intro": "研发团队每天都在产生需求、评审与复盘，但能被 Agent 放心引用的事实源很少；内容散落、口径不一、责任不清时，每次提问都要重新核对一遍。",
+      "points": [
+        {
+          "title": "找得到不等于敢引用",
+          "body": "同一字段在 PRD、群聊与代码注释里出现三种说法时，检索越顺，错误越快扩散。飞书知识库用知识空间、页面树与精细权限组织内容（[飞书知识库](https://www.feishu.cn/product/wiki)），但结构与责任人缺位时，它仍只是文件堆。Agent 无法判断以谁为准，核对成本最终退回给林岚。"
+        },
+        {
+          "title": "过期知识会被 Agent 放大",
+          "body": "Notion 3.0 把 Agent 放进工作区，让它用页面与数据库做记忆（[Notion 3.0](https://www.notion.com/releases/2025-09-18)）。当知识页没有 owner 与复审周期，Agent 会把一年前的评审结论当作当前决策依据，而且语气比人更确定。Q3 迭代周期短，一次过期接口约定就可能让实现返工。"
+        },
+        {
+          "title": "知识助手放大了治理缺口",
+          "body": "Notion AI 把企业搜索、会议记录与问答放进工作区（[Notion AI](https://www.notion.com/product/ai)），问答越自然，用户越容易默认答案可信。知识库若不对冲突口径、失效页面与权限继承做显式处理，第二大脑只会把旧结论包装得更像结论。治理是知识库被 Agent 采用的前提。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "知识库是团队事实源的载体：用知识空间、页面树、结构化条目与权限模型，把稳定事实、过程知识与经验组织成可检索、可追责的内容。",
+      "points": [
+        {
+          "title": "三类知识用三种生命周期",
+          "body": "研发知识至少分三类：制度、术语与接口约定是稳定事实，需求与评审是过程知识，复盘与事故是经验。三类的 owner、复审周期与可见范围不同，不能用同一棵目录树管理。Atlassian 在 Confluence 与 Jira 之上提供 Rovo 搜索、问答与 Agent（[Rovo](https://www.atlassian.com/software/rovo)），底层知识仍需按用途分层维护。"
+        },
+        {
+          "title": "责任人与复审记录是交付物",
+          "body": "知识库的交付物不只有页面正文，还包括 owner、版本、最后更新时间、复审日期、替代关系与权限状态。Glean 把连接器、索引、记忆与动作统一为上下文层，并以权限感知为前提（[Glean](https://www.glean.com/platform/enterprise-context)）。没有这些字段，Agent 无法判断内容是否仍有效，人也不敢把回答当作决策依据。"
+        },
+        {
+          "title": "知识库位于 RAG 上游",
+          "body": "知识库负责保存和授权事实，RAG 负责按任务取片段并附引用，团队记忆负责跨会话经验；三者混成一个库，权限、版本与新鲜度会互相牵制。微软把 SharePoint 定位为 Copilot 与 Agent 的知识平台（[官方定位](https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration)），其边界是站点、文件与列表，不是查询规划与重排。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节回答：研发团队该把什么放进知识库，怎样让它持续可信、可被 Agent 使用。",
+      "steps": [
+        {
+          "title": "按用途分层，不按部门堆放",
+          "body": "先分清三层：制度、术语与接口约定是稳定事实；需求、方案与评审记录是过程知识；复盘与事故记录是经验。生命周期不同，不应堆进同一棵目录树。SharePoint 已把自己定位为 Copilot 与 Agent 的知识平台（[官方定位](https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration)），强调授权来源而非文件堆。"
+        },
+        {
+          "title": "让权限成为知识库骨架",
+          "body": "知识库的目录结构应映射组织关系与权限边界：空间、页面树、数据库行级权限共同决定谁能看、谁能改。Notion 在 3.0 中把数据库行级权限与 Agent 一起发布，强调 Agent 只在用户权限内取上下文（[发布说明](https://www.notion.com/releases/2025-09-18)）；飞书知识库也以精细权限管控为卖点。脱离权限的全员知识库最后只会被绕过。"
+        },
+        {
+          "title": "让沉淀发生在工作流里",
+          "body": "知识库最大的敌人是额外誊写。应在需求评审、站会、代码评审与故障复盘中直接生成草稿，由责任人确认后入库；飞书把 AI 知识库做成可问答的知识助手（[介绍](https://www.feishu.cn/content/article/7594770730974252246)），Notion 也把 AI Meeting Notes 放进工作区。至少保留原文链接与决议人，避免二手摘要替代事实源。"
+        },
+        {
+          "title": "用责任人与评审对抗过期",
+          "body": "每篇知识页要有 owner、复审周期与替代关系，发布前去重、发布后监测引用与过期；Agent 回答时带出最后更新时间和来源。Glean 把连接器、索引、记忆与动作统一为上下文层，并以权限感知为前提（[产品页](https://www.glean.com/platform/enterprise-context)）；知识库的竞争力在新鲜与可信，不在条目数。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "SharePoint 是微软面向 Copilot 与 Agent 的知识平台：站点、页面、文件与列表构成可授权的知识源，Work IQ 把组织知识接入 Copilot，并支持按知识范围创建自定义 Agent。",
+          "source": {
+            "title": "Microsoft SharePoint: The knowledge platform for Copilot and agents",
+            "url": "https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration"
+          }
+        },
+        {
+          "name": "Atlassian",
+          "layout": "Confluence 承载需求、方案、决策与复盘，Rovo 在其上提供企业搜索、问答与 Agent；2025 年 Team '25 后 Rovo 面向所有客户，并与 Jira、Confluence、Loom 组成 Teamwork Collection。",
+          "source": {
+            "title": "Rovo: Unlock organizational knowledge with GenAI",
+            "url": "https://www.atlassian.com/software/rovo"
+          }
+        },
+        {
+          "name": "Notion",
+          "layout": "Notion 把文档、数据库与页面树做成工作区事实源；2025 年 3.0 将 AI 重构为 Agent，用页面与数据库做记忆，并有 Enterprise Search 跨 Slack、Drive、GitHub 检索。",
+          "source": {
+            "title": "Notion 3.0: Agents",
+            "url": "https://www.notion.com/releases/2025-09-18"
+          }
+        },
+        {
+          "name": "Glean",
+          "layout": "Glean 以 275+ 连接器聚合文档、IM、工单、CRM 与代码平台，提供权限感知的搜索和问答；2025 年 9 月推出第三代 Assistant 与 Enterprise Graph，2026 年进一步推出基于企业上下文的自主 Agent。",
+          "source": {
+            "title": "Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise",
+            "url": "https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise"
+          }
+        },
+        {
+          "name": "飞书",
+          "layout": "飞书知识库用知识空间、页面树与精细权限组织知识，并与云文档、词典、全局搜索打通；2026 年把知识库升级为支持问答的 AI 知识库，让沉淀内容变成可追问、可引用的知识助手。",
+          "source": {
+            "title": "飞书AI知识库：支持问答的AI知识库，打造真正可用的第二大脑",
+            "url": "https://www.feishu.cn/content/article/7594770730974252246"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "机会在于把知识库从文档仓库变成 Q3 PRD 这类任务可直接调用、可追责的研发事实源。",
+      "items": [
+        {
+          "title": "把需求、代码与复盘连成一张网",
+          "body": "知识库不只存 PRD 正文，还应把需求条目、接口约定、相关 PR 与故障复盘双向关联。这样林岚追问这个字段为什么改时，小艾能沿着需求—代码—复盘链路给出证据，而不是只搜到一份过期文档。"
+        },
+        {
+          "title": "在群聊和评审会里完成沉淀",
+          "body": "把需求群结论、评审意见与会议决议直接转成带出处的知识草稿，责任人一键确认入库。研发团队最难的不是写文档，而是愿意持续写；把写入嵌进现有协作动作，才可能积累出可用的团队知识。"
+        },
+        {
+          "title": "用责任人和新鲜度做差异",
+          "body": "为大厂知识库难以覆盖的中小研发团队提供轻量治理：owner、复审日期、冲突提示、过期标记与引用追踪。知识库的价值不在条目数量，而在 Agent 敢不敢拿它作为回答依据。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Microsoft SharePoint: The knowledge platform for Copilot and agents",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration",
+        "publisher": "Microsoft",
+        "date": "2026"
+      },
+      {
+        "title": "Rovo: Unlock organizational knowledge with GenAI",
+        "url": "https://www.atlassian.com/software/rovo",
+        "publisher": "Atlassian",
+        "date": "n.d."
+      },
+      {
+        "title": "Notion 3.0: Agents",
+        "url": "https://www.notion.com/releases/2025-09-18",
+        "publisher": "Notion",
+        "date": "2025-09"
+      },
+      {
+        "title": "Notion AI: Meet your AI team",
+        "url": "https://www.notion.com/product/ai",
+        "publisher": "Notion",
+        "date": "n.d."
+      },
+      {
+        "title": "Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise",
+        "url": "https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise",
+        "publisher": "Glean",
+        "date": "2025-09"
+      },
+      {
+        "title": "Enterprise context for AI",
+        "url": "https://www.glean.com/platform/enterprise-context",
+        "publisher": "Glean",
+        "date": "n.d."
+      },
+      {
+        "title": "飞书AI知识库：支持问答的AI知识库，打造真正可用的第二大脑",
+        "url": "https://www.feishu.cn/content/article/7594770730974252246",
+        "publisher": "飞书",
+        "date": "2026-01"
+      },
+      {
+        "title": "飞书知识库：AI 赋能的企业级结构化知识管理工具",
+        "url": "https://www.feishu.cn/product/wiki",
+        "publisher": "飞书",
+        "date": "n.d."
+      }
+    ],
+    "related": [
+      "layer-knowledge",
+      "rag",
+      "collab-entry",
+      "team-memory-skill"
+    ]
+  },
+  {
+    "slug": "rag",
+    "title": "RAG 检索",
+    "group": "layer-knowledge",
+    "groupLabel": "知识与上下文",
+    "kicker": "04 / KNOWLEDGE · CAPABILITY",
+    "tags": [
+      "切分",
+      "向量",
+      "混合检索",
+      "引用"
+    ],
+    "lede": "RAG 检索在生成前把与问题相关的片段找出来，并附上出处，让模型基于团队自己的文档、代码与会议记录回答。它连接知识库与模型，核心是切分、召回、重排与引用的工程化。",
+    "why": {
+      "intro": "研发问答的瓶颈已从模型能不能答，转向它凭什么答：片段是否召回、引用是否可核对、版本是否最新，任何一项失守，输出都无法进入评审。",
+      "points": [
+        {
+          "title": "参数记忆装不下最新事实",
+          "body": "模型的参数记忆覆盖不了上周刚改的接口和今天的评审结论；没有检索接地，它会把相似但过期的做法讲得很自信。RAG 论文把检索器与生成器联合建模，用外部文档支撑知识密集型任务（[RAG 论文](https://arxiv.org/abs/2005.11401)）。Q3 迭代中字段与流程持续变化，回答若不能回到 PRD 或代码，只能算草稿。"
+        },
+        {
+          "title": "召回漏一次，返工一轮",
+          "body": "研发语料里错误码、接口名与版本号混排，通用向量检索常漏掉精确标识符；漏掉的片段不会以空白呈现，而会变成看似合理的错答。Anthropic 的 Contextual Retrieval 为每个块补充文档级上下文，并结合 BM25 与重排降低检索失败率（[Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval)）。对以字段准确性为交付标准的团队，召回质量直接影响返工率。"
+        },
+        {
+          "title": "检索走向多语言与多模态",
+          "body": "检索的竞争已扩展到多语言与多模态：Elastic 在 2025 年 10 月完成对 Jina AI 的收购，把多语言、多模态的 embedding 与 reranker 并入搜索栈（[收购公告](https://ir.elastic.co/news/news-details/2025/Elastic-Completes-Acquisition-of-Jina-AI-a-Leader-in-Frontier-Models-for-Multimodal-and-Multilingual-Search/default.aspx)）。研发语料中英混排，接口文档、截图与代码并存；只做单语言文本向量召回会漏掉大量线索，Q3 PRD 的附件与历史工单应由同一次检索覆盖。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "RAG 检索在生成前从团队语料中找出相关片段并附上出处；它由切分、混合召回、重排与引用四段工程组成，交付的是可核对证据，而非最终判断。",
+      "points": [
+        {
+          "title": "一次检索的四个环节",
+          "body": "一次检索包含查询理解、召回、重排与引用组装：改写与过滤确定范围，混合召回取候选，重排收窄到 top-K，引用把片段映射回版本与位置。RAG 论文把这类方法抽象为检索器与生成器联合建模（[RAG 论文](https://arxiv.org/abs/2005.11401)）。四段都应能单独替换与评测，否则调参只能靠猜。"
+        },
+        {
+          "title": "混合召回加语义重排",
+          "body": "只靠向量会漏掉错误码、接口名与版本号，只靠关键词又理解不了改写。常见做法是 BM25 与向量混合召回，再用语义排序或重排模型收敛到 top-K；Anthropic 的测试显示，为块补充上下文并加入 BM25 与重排能降低检索失败率（[Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval)）。中文研发语料还要处理中英混排与标识符切分。"
+        },
+        {
+          "title": "交付引用，不交付结论",
+          "body": "检索层交付的是片段、引用、版本与权限状态，不替业务拍板；口径冲突时并列来源，由人或上层 Agent 裁决。Azure 的 RAG 文档强调权限裁剪与引用追踪（[Azure](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview)），没有引用的回答只能算建议。Q3 PRD 的结论应能回到具体段落或代码行。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节回答：一套可用的 RAG 该怎样切、怎样搜、怎样证明答案有依据。",
+      "steps": [
+        {
+          "title": "切分要保留文档级语境",
+          "body": "按标题层级、段落与代码结构切，比固定字数更可靠；对跨段指代，可在块前补一段文档级上下文。Anthropic 的 Contextual Retrieval 报告称，为每个块补上说明后，配合 BM25 与重排可把 top-20 检索失败率从 5.7% 降到 1.9%（[方法](https://www.anthropic.com/research/contextual-retrieval)）。复杂 PDF 与表格则要先做解析。"
+        },
+        {
+          "title": "混合检索，再交给重排",
+          "body": "只用向量会漏掉错误码、接口名与版本号，只用关键词又理解不了改写。常见做法是 BM25 加向量混合召回，再用语义排序或重排模型收到 top-K。Azure RAG 文档把混合查询与语义排序列为提升召回的手段（[文档](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview)）；中文研发语料还要显式处理中英混排。"
+        },
+        {
+          "title": "让答案能回到原文与版本",
+          "body": "RAG 的原始动机之一就是给生成结果提供 provenance，让知识可更新、可核查（[RAG 论文](https://arxiv.org/abs/2005.11401)）。企业实现应把引用做到块、段落或代码行，并带文档版本与权限；没有引用的回答只能当建议。Azure 的 Agentic Retrieval 也把结构化响应与引用追踪作为默认能力。"
+        },
+        {
+          "title": "用评测集驱动检索迭代",
+          "body": "切分、embedding、混合权重与 top-K 应由评测决定。用真实问题建黄金集，记录 recall@k、引用命中率与成本，每次改动跑回归；Azure 给出方案设计与评估指南（[指南](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide)），可直接借用指标与流程。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "Azure AI Search 以索引、混合检索和语义排序为核心；2026 年以 Foundry IQ 形态提供知识源、知识库与 Agentic Retrieval，能规划子查询、并行检索、返回引用，并继承 Entra 与 SharePoint 权限。",
+          "source": {
+            "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)",
+            "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview"
+          }
+        },
+        {
+          "name": "Google Cloud",
+          "layout": "Vertex AI RAG Engine 是托管 RAG 编排：覆盖数据接入、切分、向量化与检索，可自选模型、向量库与数据源；2025 年 1 月发布，面向希望快速搭建并保留架构选择的开发团队。",
+          "source": {
+            "title": "Introducing Vertex AI RAG Engine: Scale your Vertex AI RAG pipeline with confidence",
+            "url": "https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine"
+          }
+        },
+        {
+          "name": "Amazon",
+          "layout": "Bedrock Knowledge Bases 提供托管 RAG，把数据源、切分、embedding 与向量存储串起来；2025 年 3 月 GraphRAG 正式可用，将图数据纳入检索以改善关系型与多跳问题，适合已在 AWS 上的团队。",
+          "source": {
+            "title": "Amazon Bedrock Knowledge Bases supports GraphRAG now generally available",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-bedrock-knowledge-bases-graphrag-generally-available/"
+          }
+        },
+        {
+          "name": "LlamaIndex",
+          "layout": "LlamaIndex 从开源 RAG 与 Agent 框架转向文档解析与上下文准备，LlamaParse 把 PDF、表格、扫描件转成 Agent-ready 上下文，同时保留切分、索引与检索组件，适合文档形态复杂的团队。",
+          "source": {
+            "title": "LlamaIndex: Turn documents into AI-ready context",
+            "url": "https://www.llamaindex.ai/"
+          }
+        },
+        {
+          "name": "Elastic",
+          "layout": "Elasticsearch 把 BM25、向量与混合检索放在同一引擎，用 Jina AI 的 embedding、reranker 补强相关性（2025 年 10 月完成收购），并以 Agent Builder 连接 Agent，适合已有日志与文档资产的团队。",
+          "source": {
+            "title": "What is RAG? Retrieval augmented generation explained",
+            "url": "https://www.elastic.co/what-is/retrieval-augmented-generation"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对研发团队，RAG 的差异不在接了多少模型，而在中文研发语料上的召回与可验证。",
+      "items": [
+        {
+          "title": "为中文研发语料调检索",
+          "body": "需求文档、接口说明、错误码与代码标识符混排，通用 embedding 往往召不回那个字段。应把结构化切分、BM25、向量与重排组合起来，并用 Q3 PRD 与历史工单建评测集持续回归。"
+        },
+        {
+          "title": "引用到行，证据到版本",
+          "body": "回答必须能点回 PRD 段落、评审记录或代码行，并显示版本与更新时间；发生口径冲突时并列呈现，而不是替用户裁决。这比答得像更能让研发团队把 RAG 当交付物的一部分。"
+        },
+        {
+          "title": "检索与 Agent 搜索混合",
+          "body": "代码库更适合按需的文件与符号检索（grep、glob、代码搜索），文档与规范走 RAG；让 Agent 在运行时按任务选择，而不是把所有内容预先索引。Anthropic 的上下文工程强调这种预取加即时探索的混合策略。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "url": "https://arxiv.org/abs/2005.11401",
+        "publisher": "arXiv / NeurIPS 2020",
+        "date": "2020"
+      },
+      {
+        "title": "Introducing Contextual Retrieval",
+        "url": "https://www.anthropic.com/research/contextual-retrieval",
+        "publisher": "Anthropic",
+        "date": "2024-09"
+      },
+      {
+        "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)",
+        "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+        "publisher": "Microsoft Learn",
+        "date": "2026-12"
+      },
+      {
+        "title": "Design and develop a RAG solution",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide",
+        "publisher": "Microsoft Learn",
+        "date": "n.d."
+      },
+      {
+        "title": "Introducing Vertex AI RAG Engine: Scale your Vertex AI RAG pipeline with confidence",
+        "url": "https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine",
+        "publisher": "Google Cloud Blog",
+        "date": "2025-01"
+      },
+      {
+        "title": "Amazon Bedrock Knowledge Bases supports GraphRAG now generally available",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-bedrock-knowledge-bases-graphrag-generally-available/",
+        "publisher": "AWS",
+        "date": "2025-03"
+      },
+      {
+        "title": "What is RAG? Retrieval augmented generation explained",
+        "url": "https://www.elastic.co/what-is/retrieval-augmented-generation",
+        "publisher": "Elastic",
+        "date": "n.d."
+      },
+      {
+        "title": "Elastic Completes Acquisition of Jina AI, a Leader in Frontier Models for Multimodal and Multilingual Search",
+        "url": "https://ir.elastic.co/news/news-details/2025/Elastic-Completes-Acquisition-of-Jina-AI-a-Leader-in-Frontier-Models-for-Multimodal-and-Multilingual-Search/default.aspx",
+        "publisher": "Elastic Investor Relations",
+        "date": "2025-10"
+      },
+      {
+        "title": "LlamaIndex: Turn documents into AI-ready context",
+        "url": "https://www.llamaindex.ai/",
+        "publisher": "LlamaIndex",
+        "date": "2026"
+      }
+    ],
+    "related": [
+      "layer-knowledge",
+      "knowledge-base",
+      "vector-db-datasets"
+    ]
+  },
+  {
+    "slug": "team-memory-skill",
+    "title": "团队记忆 / Skill",
+    "group": "layer-knowledge",
+    "groupLabel": "知识与上下文",
+    "kicker": "04 / KNOWLEDGE · CAPABILITY",
+    "tags": [
+      "经验",
+      "口径",
+      "模板",
+      "评测集"
+    ],
+    "lede": "团队记忆保存跨会话、跨任务的经验与口径，Skill 把反复验证过的流程封装成可复用的指令、脚本与参考资料。两者让 Agent 不只会查文档，还能按团队的做事方式持续改进。",
+    "why": {
+      "intro": "模型每次对话都从零开始，团队的口径、踩过的坑与验证过的流程若不沉淀，就会被反复讨论；Agent 越自主，记忆与 Skill 的治理越重要。",
+      "points": [
+        {
+          "title": "每次从零开始最昂贵",
+          "body": "同一份 Q3 PRD 被不同人反复解释，Agent 每次都要重新检索、重新猜测口径，时间花在补齐上下文而不是决策。Anthropic 在 2025 年 9 月把记忆扩展到 Team 与 Enterprise，让团队与项目上下文可以跨会话延续（[Claude 记忆](https://claude.com/resources/articles/memory)）。没有团队级记忆，个人效率的提升无法变成组织能力，交接仍靠口口相传。"
+        },
+        {
+          "title": "无归属的记忆会污染口径",
+          "body": "记忆不是聊天记录的堆积。谁的需求口径、哪一版的发布规则、何时失效，若不在写入时记录，旧结论会与新决定并存。Mem0 从对话中抽取、合并并检索显著信息（[Mem0](https://arxiv.org/abs/2504.19413)）；缺少归属与时效规则，这种抽取只会加速错误扩散。"
+        },
+        {
+          "title": "经验无法复用就持续失血",
+          "body": "复盘里可复用的检查顺序，如果只留在文档里，下一次迭代仍靠人提醒。Anthropic 用 SKILL.md 文件夹封装流程，并按需加载脚本与参考资料（[Agent Skills](https://claude.com/resources/articles/skills)）。Q3 复盘若不产出可执行 Skill，经验会随人员流动而流失；而未经评审的 Skill 一旦被 Agent 复用，错误流程也会被固化。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "团队记忆是跨会话保留的经验与口径，Skill 是把已验证流程封装成可加载的指令、脚本与资料；两者共同构成 Agent 的程序性上下文。",
+      "points": [
+        {
+          "title": "记忆分三类，归属分三层",
+          "body": "长期记忆通常分为语义记忆（事实）、情节记忆（经历）与程序记忆（做法）；写入范围则按用户、团队与项目隔离。LangMem 把长期记忆拆成这三类，并提供 namespace 隔离（[LangMem](https://www.langchain.com/blog/langmem-sdk-launch)）。研发团队应让接口约定属于团队、个人偏好属于用户、发布流程属于项目；混在一个无归属的池子里，冲突时无人能裁决。"
+        },
+        {
+          "title": "Skill 是带加载策略的封装",
+          "body": "Skill 以文件夹交付：SKILL.md 写指令与元数据，脚本与资料按需加载，把隐性经验变成可版本化、可评审的资产。Anthropic 已把 Agent Skills 捐赠给 Agentic AI Foundation（[捐赠公告](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)）。团队采用时应保留 owner、版本与失败案例，避免 Skill 退化为无人维护的脚本集合。"
+        },
+        {
+          "title": "记忆与知识库各管一段",
+          "body": "团队记忆保存跨会话的偏好、口径与经验，知识库保存经授权的权威事实；前者强调归属、时效与冲突处理，后者强调版本与责任。Skill 则把流程固化为可执行指令，不承担事实查询。Letta 用可读写的记忆块与上下文仓库管理 Agent 状态，并用 git 做版本化（[Letta](https://www.letta.com/blog/context-repositories/)），说明记忆层的交付物是可审计的状态变更，而不是又一份文档。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节回答：什么值得记住、谁来写、怎样把经验变成可审查的 Skill。",
+      "steps": [
+        {
+          "title": "先分清记忆类型与归属",
+          "body": "LangMem 把长期记忆分为语义（事实）、情节（经历）与程序（做法）三类，并强调用 namespace 隔离用户、团队与应用范围（[发布说明](https://www.langchain.com/blog/langmem-sdk-launch)）。研发团队也应明确：需求口径属于团队，个人偏好属于用户，发布流程属于项目，不能共用一个无归属的记忆池。"
+        },
+        {
+          "title": "写入要有冲突与时效规则",
+          "body": "记忆不是只追加。Mem0 从对话中抽取、合并并检索显著信息（[论文](https://arxiv.org/abs/2504.19413)）；Zep 用时序知识图谱记录事实何时为真、何时获知，新信息与旧事实冲突时保留历史（[论文](https://arxiv.org/abs/2501.13956)）。团队口径变更时应能追溯到旧版本，而不是静默覆盖。"
+        },
+        {
+          "title": "用 Skill 固化已验证流程",
+          "body": "Anthropic 的 Agent Skills 把流程封装为含 SKILL.md 的文件夹，可按需加载脚本与参考资料；2025 年 10 月随 Claude 推出，12 月开放为跨平台标准（[介绍](https://claude.com/resources/articles/skills)）。从 Q3 复盘到发布检查清单，都应先小范围试用，再晋升为团队 Skill。"
+        },
+        {
+          "title": "用评测集做记忆的验收线",
+          "body": "记忆与 Skill 都需要回归测试：用历史问题、已知错答和口径变更构造评测集，衡量回忆准确率、过期信息比例与越权概率；每次新增记忆或修改 Skill 都跑一遍。Mem0 与 Zep 的论文分别用 LOCOMO、DMR 与 LongMemEval 评测长期记忆（[Zep 论文](https://arxiv.org/abs/2501.13956)），团队也应维护自己的小评测集，而不是只看演示效果。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Anthropic",
+          "layout": "Anthropic 把 Agent Skills 作为可复用的流程单元：2025 年 10 月随 Claude 推出，以 SKILL.md 文件夹封装指令、脚本与资料并按需加载；12 月开放为跨平台标准，配套 Claude 的团队 memory 覆盖个人与项目记忆。",
+          "source": {
+            "title": "Introducing Agent Skills",
+            "url": "https://claude.com/resources/articles/skills"
+          }
+        },
+        {
+          "name": "Mem0",
+          "layout": "Mem0 以独立的记忆层切入：从对话中抽取、合并与检索长期记忆，并提供图记忆变体；论文报告在 LOCOMO 上相对 OpenAI 基线有 26% 的 LLM-as-Judge 相对提升，同时显著降低延迟与 token 成本。",
+          "source": {
+            "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+            "url": "https://arxiv.org/abs/2504.19413"
+          }
+        },
+        {
+          "name": "Zep",
+          "layout": "Zep 定位企业上下文层：Graphiti 时序知识图谱记录事实的时间线，2026 年扩展 Context Lake 与 Agent Skills，从有验证结果的运行轨迹编译 SKILL.md，并提供权限治理与审计。",
+          "source": {
+            "title": "Announcing Zep Agent Skills",
+            "url": "https://www.getzep.com/blog/introducing-zep-agent-skills/"
+          }
+        },
+        {
+          "name": "Letta",
+          "layout": "Letta 由 MemGPT 团队创立，走有状态 Agent 路线：把记忆做成可读写的记忆块与上下文仓库，2026 年发布 Context Repositories，用 git 对记忆做版本化，并探索记忆子 Agent 与记忆 Skill。",
+          "source": {
+            "title": "Introducing Context Repositories: Git-based Memory for Coding Agents",
+            "url": "https://www.letta.com/blog/context-repositories/"
+          }
+        },
+        {
+          "name": "LangChain",
+          "layout": "LangChain 的 LangMem SDK 提供语义、情节、程序三类长期记忆的抽取、检索与更新能力，按 namespace 隔离，2025 年 2 月发布并与 LangGraph 长期记忆层原生集成，适合已有 LangChain 栈的团队。",
+          "source": {
+            "title": "LangMem SDK for agent long-term memory",
+            "url": "https://www.langchain.com/blog/langmem-sdk-launch"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "研发团队真正稀缺的不是模型，而是可追责的口径、可复用的流程和能验证的经验。",
+      "items": [
+        {
+          "title": "先定口径，再谈记忆",
+          "body": "团队记忆最难的是谁说了算：需求口径、命名约定、发布规则都应有归属与变更记录。为每条记忆保存来源、写入人、生效范围和失效条件，Agent 在冲突时展示差异而不是自行裁决。"
+        },
+        {
+          "title": "把 Q3 复盘变成 Skill",
+          "body": "复盘里真正有价值的是可重复的检查顺序与判断规则。选取高频、易错、可验证的流程，由负责人写成 SKILL.md，经小范围试用与评审后发布；Skill 带版本、负责人和失败案例，才敢让 Agent 自动执行。"
+        },
+        {
+          "title": "用小评测集守住记忆质量",
+          "body": "为团队建一个几十题的评测集：包含历史决策、口径变更、错答与越权问题，每次记忆或 Skill 更新都回归。指标不只看答对率，还要看过期信息、错误引用和隐私越界；这比追求记得多更能建立信任。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+        "url": "https://arxiv.org/abs/2504.19413",
+        "publisher": "arXiv",
+        "date": "2025-04"
+      },
+      {
+        "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory",
+        "url": "https://arxiv.org/abs/2501.13956",
+        "publisher": "arXiv",
+        "date": "2025-01"
+      },
+      {
+        "title": "LangMem SDK for agent long-term memory",
+        "url": "https://www.langchain.com/blog/langmem-sdk-launch",
+        "publisher": "LangChain",
+        "date": "2025-02"
+      },
+      {
+        "title": "Introducing Agent Skills",
+        "url": "https://claude.com/resources/articles/skills",
+        "publisher": "Anthropic",
+        "date": "2025-10"
+      },
+      {
+        "title": "Bringing memory to Claude",
+        "url": "https://claude.com/resources/articles/memory",
+        "publisher": "Anthropic",
+        "date": "2025-09"
+      },
+      {
+        "title": "Donating Agent Skills to the Agentic AI Foundation",
+        "url": "https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation",
+        "publisher": "Anthropic",
+        "date": "2026"
+      },
+      {
+        "title": "Announcing Zep Agent Skills",
+        "url": "https://www.getzep.com/blog/introducing-zep-agent-skills/",
+        "publisher": "Zep",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing Context Repositories: Git-based Memory for Coding Agents",
+        "url": "https://www.letta.com/blog/context-repositories/",
+        "publisher": "Letta",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-knowledge",
+      "rag",
+      "knowledge-base",
+      "agent"
+    ]
+  }
+]

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 能力全景｜AI 原生团队</title>
+<meta name="description" content="AI 能力全景：LLM、Agent、Agent 编排、知识库、数据底座与连接治理，一张可点击的能力地图。">
+<meta name="theme-color" content="#ffffff">
+<style>
+  @font-face {
+    font-family: "Geist";
+    src: url("assets/fonts/geist-latin-wght-normal.BgDaEnEv.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Geist Mono";
+    src: url("assets/fonts/geist-mono-latin-400-normal.DTRLJnHl.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Geist Mono";
+    src: url("assets/fonts/geist-mono-latin-500-normal.YINYabwD.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f6f5f1;
+    --paper: #f7f6f2;
+    --ink: #1e2124;
+    --ink-2: #3b3f43;
+    --muted: #636363;
+    --line: #d8d6ce;
+    --line-2: #e7e5de;
+    --accent: #2b5945;
+    --accent-hover: #1f4334;
+    --accent-soft: #eef3f0;
+    --on-accent: #ffffff;
+    --font-sans: "Geist", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Geist Mono", "SFMono-Regular", Consolas, "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg); }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink-2); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  a { color: inherit; }
+  button { font: inherit; }
+  svg { display: block; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+  .topbar {
+    position: fixed; inset: 0 0 auto 0; height: 60px; z-index: 60; display: flex; align-items: center;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { width: min(1440px, calc(100% - 64px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+  .brand-mark { width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600; letter-spacing: -.03em; }
+  .brand-name { color: var(--ink); font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  .brand-slash { color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  .brand-sub { color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+  .nav { display: flex; align-items: center; gap: 28px; }
+  .nav a { color: var(--muted); text-decoration: none; font-size: 13px; padding: 20px 0; transition: color .2s; }
+  .nav a:hover { color: var(--ink); }
+  .nav a.is-active { color: var(--accent); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex: none; }
+  .topbar-cta { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .2s, border-color .2s; }
+  .topbar-cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .home { width: min(1440px, calc(100% - 64px)); margin: 0 auto; padding: 82px 0 0; }
+  .footer { margin-top: 42px; padding: 22px 24px 26px; background: #161718; color: #a7a7a1; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: var(--font-mono); font-size: 10px; }
+  .footer .f-brand { color: #f3f2ed; }
+  .footer .f-links { display: flex; gap: 18px; }
+  .footer a { color: #c9c8c2; text-decoration: none; }
+  .footer a:hover { color: #ffffff; }
+  .ico-stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- 可点击 AI 能力全景（页面内真实 DOM，不再用 PNG 展示） ---------- */
+  .capmap {
+    position: relative; overflow: hidden; display: block; padding: 42px 56px 34px;
+    border: 1px solid var(--line); background: var(--paper);
+  }
+  .capmap::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(to right, rgba(30,33,36,.035) 1px, transparent 1px);
+    background-size: 8.3333% 100%;
+  }
+  .capmap > * { position: relative; z-index: 1; }
+  .capmap-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 16px; }
+  .capmap-eyebrow { color: var(--accent); font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .capmap-title { margin: 9px 0 0; color: var(--ink); font-family: var(--font-sans); font-size: clamp(36px, 4.2vw, 56px); line-height: 1.02; font-weight: 500; letter-spacing: -.045em; }
+  .capmap-sub { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .capmap-meta { flex: none; padding-bottom: 4px; color: var(--muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.7; letter-spacing: .1em; text-align: right; text-transform: uppercase; }
+
+  .capmap-stack { display: flex; flex-direction: column; border-top: 1px solid var(--ink); }
+  .layer { display: grid; grid-template-columns: 220px minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+  .layer-label { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 16px 10px 0; border-right: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .18s; }
+  a.layer-label:hover, a.layer-label:focus-visible { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  a.layer-label:hover .layer-name, a.layer-label:focus-visible .layer-name { color: var(--accent); }
+  a.layer-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .layer-ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent); }
+  .layer-ico svg { width: 18px; height: 18px; }
+  .layer-copy { display: block; min-width: 0; }
+  .layer-kicker { display: block; color: var(--c); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; line-height: 1.2; }
+  .layer-name { display: block; margin-top: 3px; color: var(--ink); font-size: 19px; font-weight: 500; line-height: 1.15; letter-spacing: -.015em; transition: color .18s; }
+  .layer-desc { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+
+  .layer-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; align-items: stretch; min-width: 0; padding: 12px 0 12px 20px; }
+  .cap-card {
+    position: relative; display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 8px 28px 8px 12px; border: 1px solid var(--line); background: var(--bg);
+    color: inherit; text-decoration: none;
+    transition: border-color .18s, background .18s, box-shadow .18s;
+  }
+  .cap-card.key { background: var(--accent-soft); border-color: #c8d8cf; box-shadow: inset 3px 0 0 var(--accent); }
+  .cap-card:hover, .cap-card:focus-visible { border-color: var(--accent); background: #ffffff; box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px rgba(43,89,69,.10); }
+  .cap-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cap-card::after {
+    content: "↗"; position: absolute; top: 7px; right: 9px; color: var(--muted); opacity: .4;
+    font-family: var(--font-mono); font-size: 10px; line-height: 1;
+    transition: color .18s, opacity .18s, transform .18s;
+  }
+  .cap-card:hover::after, .cap-card:focus-visible::after { color: var(--accent); opacity: 1; transform: translate(1px, -1px); }
+  .cap-ico { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent); }
+  .cap-card.key .cap-ico { color: var(--accent); box-shadow: inset 0 0 0 1px rgba(43,89,69,.28); }
+  .cap-ico svg { width: 15px; height: 15px; }
+  .cap-copy { display: block; min-width: 0; }
+  .cap-title { display: block; color: var(--ink); font-size: 15.5px; font-weight: 500; line-height: 1.2; letter-spacing: -.01em; transition: color .18s; }
+  .cap-card:hover .cap-title, .cap-card:focus-visible .cap-title { color: var(--accent); }
+  .cap-tags { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+  .cap-stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .cap-stack > .cap-card { flex: 1; }
+  .cap-subs { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px 2px 2px; }
+  .cap-sub { display: inline-flex; align-items: center; padding: 3px 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); font-size: 10px; line-height: 1.3; text-decoration: none; transition: border-color .18s, color .18s, background .18s; }
+  .cap-sub:hover, .cap-sub:focus-visible { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .cap-sub:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .capmap-base { display: grid; grid-template-columns: 220px minmax(0, 1fr); border-bottom: 1px solid var(--line); background: #f1f0ea; }
+  .capmap-base .layer-label { border-right: 1px solid var(--line); padding: 10px 16px 10px 0; }
+  .base-items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0 10px 20px; }
+  .base-item { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); font-family: var(--font-mono); font-size: 10px; text-decoration: none; transition: border-color .18s, color .18s, background .18s; }
+  .base-item:hover, .base-item:focus-visible { border-color: var(--accent); background: #ffffff; color: var(--accent); }
+  .base-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .base-item svg { width: 12px; height: 12px; color: var(--muted); }
+  .base-item:hover svg, .base-item:focus-visible svg { color: var(--accent); }
+
+  .capmap-foot { display: flex; justify-content: space-between; gap: 24px; padding-top: 12px; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+  .capmap-foot b { color: var(--accent); font-weight: 500; }
+  .capmap-foot .flowline { color: var(--ink-2); }
+
+  .ico { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  [hidden] { display: none !important; }
+
+  /* ---------- 文档模式：全景收进左侧目录树，右侧显示文档 ---------- */
+  .doc-view { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .doc-tree {
+    position: sticky; top: 78px; max-height: calc(100vh - 96px); overflow: auto;
+    border: 1px solid var(--line); background: var(--paper);
+  }
+  .tree-head { padding: 16px 16px 14px; border-bottom: 1px solid var(--ink); }
+  .tree-back { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+  .tree-back:hover { text-decoration: underline; }
+  .tree-title { margin-top: 10px; color: var(--ink); font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+  .tree-sub { margin-top: 3px; color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .03em; }
+  .tree-group { border-bottom: 1px solid var(--line-2); }
+  .tree-group:last-child { border-bottom: 0; }
+  .tree-toggle { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px 12px 10px 14px; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; transition: background .18s; }
+  .tree-toggle:hover { background: rgba(30,33,36,.035); }
+  .tree-dot { width: 7px; height: 7px; flex: none; background: var(--c); }
+  .tree-toggle-copy { display: block; min-width: 0; flex: 1; }
+  .tree-kicker { display: block; color: var(--c); font-family: var(--font-mono); font-size: 8px; letter-spacing: .07em; line-height: 1.2; }
+  .tree-name { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.3; }
+  .tree-chevron { color: var(--muted); font-family: var(--font-mono); font-size: 12px; line-height: 1; transition: transform .18s; }
+  .tree-toggle[aria-expanded="true"] .tree-chevron { transform: rotate(90deg); }
+  .tree-items { list-style: none; margin: 0; padding: 0 0 8px; }
+  .tree-toggle[aria-expanded="false"] + .tree-items { display: none; }
+  .tree-item { display: flex; align-items: center; gap: 7px; padding: 7px 12px 7px 30px; border-left: 2px solid transparent; color: var(--ink-2); font-size: 12.5px; line-height: 1.35; text-decoration: none; transition: color .18s, background .18s, border-color .18s; }
+  .tree-item:hover { color: var(--accent); background: rgba(43,89,69,.05); }
+  .tree-item.is-active { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .tree-item-kind { margin-left: auto; color: var(--muted); font-family: var(--font-mono); font-size: 8px; letter-spacing: .05em; }
+  .tree-item.is-active .tree-item-kind { color: var(--accent); }
+  .tree-row { display: flex; align-items: stretch; }
+  .tree-row .tree-item { flex: 1; min-width: 0; }
+  .tree-doc-toggle { flex: none; width: 28px; padding: 0 8px 0 0; border: 0; background: transparent; color: var(--muted); font-family: var(--font-mono); font-size: 11px; line-height: 1; cursor: pointer; }
+  .tree-doc-toggle:hover { color: var(--accent); }
+  .tree-doc-toggle[aria-expanded="true"] { color: var(--accent); transform: rotate(90deg); }
+  .tree-children { list-style: none; margin: 0; padding: 0 0 4px; }
+  .tree-subitem { padding: 6px 12px 6px 42px; font-size: 11.5px; color: var(--muted); background: transparent; border-left: 2px solid transparent; }
+  .tree-subitem:hover { color: var(--accent); background: rgba(43,89,69,.04); }
+  .tree-subitem.is-active { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .doc-pane-main { min-width: 0; }
+  .doc-pane-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2); color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; }
+  .doc-pane-bar a { color: var(--accent); text-decoration: none; }
+  .doc-pane-bar a:hover { text-decoration: underline; }
+
+  @media (max-width: 1180px) {
+    .capmap { padding: 32px 36px 28px; }
+    .layer, .capmap-base { grid-template-columns: 190px minmax(0, 1fr); }
+    .layer-cards { padding-left: 16px; }
+    .base-items { padding-left: 16px; }
+  }
+  @media (max-width: 960px) {
+    .capmap { padding: 28px 28px 24px; }
+    .capmap-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .capmap-meta { display: none; }
+    .layer, .capmap-base { grid-template-columns: minmax(0, 1fr); }
+    .layer-label, .capmap-base .layer-label { border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .layer-cards { padding: 12px 0 14px; }
+    .base-items { padding: 12px 0 14px; }
+  }
+  @media (max-width: 900px) {
+    .topbar-inner { width: calc(100% - 32px); }
+    .nav { display: none; }
+    .home { width: calc(100% - 32px); padding-top: 78px; }
+    .footer { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 700px) {
+    .topbar-cta { display: none; }
+    .brand-sub, .brand-slash { display: none; }
+    .capmap { padding: 20px 18px 18px; }
+    .capmap-title { font-size: 34px; }
+    .capmap-sub { font-size: 13px; }
+    .layer-cards { grid-template-columns: minmax(0, 1fr); }
+    .capmap-foot { flex-direction: column; gap: 6px; }
+  }
+  @media (max-width: 960px) {
+    .doc-view { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .doc-tree { position: static; max-height: 46vh; }
+  }
+  @media (max-width: 700px) {
+    .doc-pane-bar { flex-wrap: wrap; gap: 6px; }
+  }
+</style>
+<link rel="stylesheet" href="docs/doc-embed.css?v=20261219-21">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="ic-team" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M3 19c.5-3 2.4-4.5 5-4.5s4.5 1.5 5 4.5M11 19c.5-3 2.4-4.5 5-4.5s4.5 1.5 5 4.5"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="ic-flow" viewBox="0 0 24 24"><path d="M4 6h6v4H4zM14 14h6v4h-6z"/><path d="M7 10v4a2 2 0 0 0 2 2h5M14 6h3v2"/><path d="M15 4v4M13 6h4"/></symbol>
+  <symbol id="ic-agent" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="4"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor" stroke="none"/><path d="M12 4v4M10 4h4M8 19v2M16 19v2"/></symbol>
+  <symbol id="ic-orchestrate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.7 6.7l3.2 3.2M17.3 6.7L14.2 9.9M6.7 17.3l3.2-3.2M17.3 17.3l-3.2-3.2"/></symbol>
+  <symbol id="ic-board" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M5.5 9h1M11.5 9h1M17.5 9h1"/></symbol>
+  <symbol id="ic-eval" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="ic-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="ic-route" viewBox="0 0 24 24"><path d="M5 6h6a4 4 0 0 1 4 4v7M5 18h6a4 4 0 0 0 4-4V7"/><path d="M3 4l2 2 2-2M13 15l2 2 2-2"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-vector" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><path d="M8 7l2.5 3M16 7l-2.5 3M8 17l2.5-3M16 17l-2.5-3"/></symbol>
+  <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="5"/><path d="M14 14l5 5M8 9h4M8 11h3"/></symbol>
+  <symbol id="ic-memory" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+  <symbol id="ic-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></symbol>
+  <symbol id="ic-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="ic-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M7 7h.3M7 17h.3M11 7h6M11 17h6"/></symbol>
+  <symbol id="ic-gpu" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M7 11h4M7 13h2M13 12h4M8 20v1M16 20v1M8 3v4M16 3v4"/></symbol>
+  <symbol id="ic-store" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M9 11h6M9 15h4"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html" class="is-active">首页</a>
+      <a href="playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="playground.html">打开 Playground</a>
+    </div>
+  </div>
+</header>
+
+<main class="home" id="top">
+  <div class="map-view" id="mapView">
+  <section class="capmap" aria-labelledby="capmapTitle">
+    <header class="capmap-header">
+      <div>
+        <div class="capmap-eyebrow">AI CAPABILITY MAP</div>
+        <h1 class="capmap-title" id="capmapTitle">AI 能力全景</h1>
+        <p class="capmap-sub">LLM、Agent、Agent 编排、知识库、数据底座与治理，一张图看完。</p>
+      </div>
+      <div class="capmap-meta">AI-NATIVE TEAM<br>CAPABILITY STACK / 2026</div>
+    </header>
+
+    <div class="capmap-stack">
+      <section class="layer" style="--c:#2b5945" aria-labelledby="layer-01">
+        <a class="layer-label" href="docs/layer-entry.html" title="打开「工作场景」文档">
+          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-team"></use></svg></span>
+          <span class="layer-copy">
+            <span class="layer-kicker">01 / APPLICATION</span>
+            <span class="layer-name" id="layer-01">工作场景</span>
+            <span class="layer-desc">人、AI 同事和 Agent 团队的工作现场</span>
+          </span>
+        </a>
+        <div class="layer-cards">
+          <a class="cap-card key" href="docs/ai-native-team.html" title="打开「AI 原生团队」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-team"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">AI 原生团队</span><span class="cap-tags">人 / AI 同事 / Agent 团队</span></span>
+          </a>
+          <a class="cap-card" href="docs/collab-entry.html" title="打开「协作入口」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chat"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">协作入口</span><span class="cap-tags">群聊 / 文档 / 会议 / 手机</span></span>
+          </a>
+          <a class="cap-card" href="docs/dev-scenarios.html" title="打开「研发场景」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-flow"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">研发场景</span><span class="cap-tags">需求 → PRD → 设计 → 开发 → 测试 → 发布</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="layer" style="--c:#3f6d59" aria-labelledby="layer-02">
+        <a class="layer-label" href="docs/layer-agents.html" title="打开「Agent 与编排」文档">
+          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-agent"></use></svg></span>
+          <span class="layer-copy">
+            <span class="layer-kicker">02 / AGENTS</span>
+            <span class="layer-name" id="layer-02">Agent 与编排</span>
+            <span class="layer-desc">拆任务、调工具、对结果负责</span>
+          </span>
+        </a>
+        <div class="layer-cards">
+          <div class="cap-stack">
+            <a class="cap-card key" href="docs/agent.html" title="打开「Agent」文档">
+              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-agent"></use></svg></span>
+              <span class="cap-copy"><span class="cap-title">Agent</span></span>
+            </a>
+            <div class="cap-subs" aria-label="Agent 小项"><a class="cap-sub" href="docs/agent-role-goal.html" title="打开「角色与目标」文档">角色与目标</a><a class="cap-sub" href="docs/agent-instructions.html" title="打开「指令与工作协议」文档">指令与工作协议</a><a class="cap-sub" href="docs/agent-tools.html" title="打开「工具」文档">工具</a><a class="cap-sub" href="docs/agent-skill.html" title="打开「Skill」文档">Skill</a><a class="cap-sub" href="docs/agent-short-term-memory.html" title="打开「短期记忆」文档">短期记忆</a><a class="cap-sub" href="docs/agent-long-term-memory.html" title="打开「长期记忆」文档">长期记忆</a><a class="cap-sub" href="docs/agent-permissions.html" title="打开「权限与凭据」文档">权限与凭据</a><a class="cap-sub" href="docs/agent-budget.html" title="打开「运行预算」文档">运行预算</a><a class="cap-sub" href="docs/agent-guardrails.html" title="打开「护栏」文档">护栏</a><a class="cap-sub" href="docs/agent-versioning.html" title="打开「版本与配置」文档">版本与配置</a></div>
+          </div>
+          <div class="cap-stack">
+            <a class="cap-card key" href="docs/agent-orchestration.html" title="打开「Agent 编排」文档">
+              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-orchestrate"></use></svg></span>
+              <span class="cap-copy"><span class="cap-title">Agent 编排</span></span>
+            </a>
+            <div class="cap-subs" aria-label="Agent 编排 小项"><a class="cap-sub" href="docs/orchestration-task-decomposition.html" title="打开「任务拆解」文档">任务拆解</a><a class="cap-sub" href="docs/orchestration-routing.html" title="打开「路由」文档">路由</a><a class="cap-sub" href="docs/orchestration-parallel.html" title="打开「并行执行」文档">并行执行</a><a class="cap-sub" href="docs/orchestration-merge.html" title="打开「汇合与冲突裁决」文档">汇合与冲突裁决</a><a class="cap-sub" href="docs/orchestration-supervisor.html" title="打开「主管 Agent」文档">主管 Agent</a><a class="cap-sub" href="docs/orchestration-handoff.html" title="打开「交接」文档">交接</a><a class="cap-sub" href="docs/orchestration-human-approval.html" title="打开「人工审批」文档">人工审批</a><a class="cap-sub" href="docs/orchestration-escalation.html" title="打开「异常升级」文档">异常升级</a><a class="cap-sub" href="docs/orchestration-checkpoint.html" title="打开「状态与检查点」文档">状态与检查点</a><a class="cap-sub" href="docs/orchestration-patterns.html" title="打开「协作模式选择」文档">协作模式选择</a><a class="cap-sub" href="docs/orchestration-templates.html" title="打开「编排模板」文档">编排模板</a></div>
+          </div>
+          <div class="cap-stack">
+            <a class="cap-card" href="docs/agent-observability.html" title="打开「运行观测」文档">
+              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-board"></use></svg></span>
+              <span class="cap-copy"><span class="cap-title">运行观测</span></span>
+            </a>
+            <div class="cap-subs" aria-label="运行观测 小项"><a class="cap-sub" href="docs/observability-board.html" title="打开「任务看板」文档">任务看板</a><a class="cap-sub" href="docs/observability-trace.html" title="打开「Trace」文档">Trace</a><a class="cap-sub" href="docs/observability-receipt.html" title="打开「回执」文档">回执</a><a class="cap-sub" href="docs/observability-retry.html" title="打开「重试与恢复」文档">重试与恢复</a><a class="cap-sub" href="docs/observability-cost-latency.html" title="打开「成本与延迟」文档">成本与延迟</a><a class="cap-sub" href="docs/observability-quality-signals.html" title="打开「质量信号」文档">质量信号</a><a class="cap-sub" href="docs/observability-alerting.html" title="打开「告警与归因」文档">告警与归因</a><a class="cap-sub" href="docs/observability-audit-log.html" title="打开「审计日志」文档">审计日志</a><a class="cap-sub" href="docs/observability-failure-replay.html" title="打开「失败样本回流」文档">失败样本回流</a><a class="cap-sub" href="docs/observability-data-retention.html" title="打开「数据保留与脱敏」文档">数据保留与脱敏</a></div>
+          </div>
+          <div class="cap-stack">
+            <a class="cap-card" href="docs/agent-eval.html" title="打开「Agent 实验与测评」文档">
+              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-eval"></use></svg></span>
+              <span class="cap-copy"><span class="cap-title">Agent 实验与测评</span></span>
+            </a>
+            <div class="cap-subs" aria-label="Agent 实验与测评 小项"><a class="cap-sub" href="docs/eval-datasets.html" title="打开「评测集」文档">评测集</a><a class="cap-sub" href="docs/eval-offline-replay.html" title="打开「离线回放」文档">离线回放</a><a class="cap-sub" href="docs/eval-online-ab.html" title="打开「在线 A/B 实验」文档">在线 A/B 实验</a><a class="cap-sub" href="docs/eval-evaluators.html" title="打开「评估器」文档">评估器</a><a class="cap-sub" href="docs/eval-metrics.html" title="打开「质量指标」文档">质量指标</a><a class="cap-sub" href="docs/eval-regression.html" title="打开「回归测试」文档">回归测试</a><a class="cap-sub" href="docs/eval-release-gate.html" title="打开「发布门禁」文档">发布门禁</a><a class="cap-sub" href="docs/eval-red-team.html" title="打开「安全与红队」文档">安全与红队</a><a class="cap-sub" href="docs/eval-sample-feedback.html" title="打开「样本回流」文档">样本回流</a><a class="cap-sub" href="docs/eval-human-labeling.html" title="打开「人工标注」文档">人工标注</a><a class="cap-sub" href="docs/eval-experiments.html" title="打开「实验记录与对比」文档">实验记录与对比</a><a class="cap-sub" href="docs/eval-report.html" title="打开「评测报告」文档">评测报告</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="layer" style="--c:#3f566d" aria-labelledby="layer-03">
+        <a class="layer-label" href="docs/layer-model.html" title="打开「LLM」文档">
+          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chip"></use></svg></span>
+          <span class="layer-copy">
+            <span class="layer-kicker">03 / MODEL</span>
+            <span class="layer-name" id="layer-03">LLM</span>
+            <span class="layer-desc">理解、生成与微调</span>
+          </span>
+        </a>
+        <div class="layer-cards">
+          <a class="cap-card key" href="docs/llm.html" title="打开「LLM」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chip"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">LLM</span><span class="cap-tags">通用 / 推理 / 代码 / 多模态</span></span>
+          </a>
+          <a class="cap-card" href="docs/model-finetuning.html" title="打开「模型微调」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-tune"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">模型微调</span><span class="cap-tags">SFT / LoRA / DPO / 私有化</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="layer" style="--c:#5b6b5e" aria-labelledby="layer-04">
+        <a class="layer-label" href="docs/layer-knowledge.html" title="打开「知识与上下文」文档">
+          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-book"></use></svg></span>
+          <span class="layer-copy">
+            <span class="layer-kicker">04 / KNOWLEDGE</span>
+            <span class="layer-name" id="layer-04">知识与上下文</span>
+            <span class="layer-desc">把团队知道的东西放进任务</span>
+          </span>
+        </a>
+        <div class="layer-cards">
+          <a class="cap-card key" href="docs/knowledge-base.html" title="打开「知识库」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-book"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">知识库</span><span class="cap-tags">文档 / 代码 / 需求 / 复盘 / 会议</span></span>
+          </a>
+          <a class="cap-card" href="docs/rag.html" title="打开「RAG 检索」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-search"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">RAG 检索</span><span class="cap-tags">切分 / 向量 / 混合检索 / 引用</span></span>
+          </a>
+          <a class="cap-card" href="docs/team-memory-skill.html" title="打开「团队记忆 / Skill」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-memory"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">团队记忆 / Skill</span><span class="cap-tags">经验 / 口径 / 模板 / 评测集</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="layer" style="--c:#4f6574" aria-labelledby="layer-05">
+        <a class="layer-label" href="docs/layer-data.html" title="打开「数据底座」文档">
+          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-db"></use></svg></span>
+          <span class="layer-copy">
+            <span class="layer-kicker">05 / DATA</span>
+            <span class="layer-name" id="layer-05">数据底座</span>
+            <span class="layer-desc">AI 的事实来源与燃料</span>
+          </span>
+        </a>
+        <div class="layer-cards">
+          <a class="cap-card key" href="docs/data-foundation.html" title="打开「数据底座」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-db"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">数据底座</span><span class="cap-tags">数据源 / 集成 / 湖仓 / 指标 / 质量</span></span>
+          </a>
+          <a class="cap-card" href="docs/metadata-lineage.html" title="打开「元数据与血缘」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-tag"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">元数据与血缘</span><span class="cap-tags">目录 / 口径 / 权限 / 追溯</span></span>
+          </a>
+          <a class="cap-card" href="docs/vector-db-datasets.html" title="打开「向量库 / 数据集」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-grid"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">向量库 / 数据集</span><span class="cap-tags">知识切片 / 向量索引 / 评测数据</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="layer" style="--c:#75534d" aria-labelledby="layer-06">
+        <a class="layer-label" href="docs/layer-governance.html" title="打开「连接与治理」文档">
+          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shield"></use></svg></span>
+          <span class="layer-copy">
+            <span class="layer-kicker">06 / CONNECT &amp; GOVERN</span>
+            <span class="layer-name" id="layer-06">连接与治理</span>
+            <span class="layer-desc">可读、可写、可控、可审计</span>
+          </span>
+        </a>
+        <div class="layer-cards">
+          <a class="cap-card" href="docs/connectors-tools.html" title="打开「连接与工具」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-plug"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">连接与工具</span><span class="cap-tags">MCP / API / Jira / Git / 飞书 / 测试平台</span></span>
+          </a>
+          <a class="cap-card" href="docs/ai-governance.html" title="打开「治理」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shield"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">治理</span><span class="cap-tags">身份权限 / 人审 / 评测 / 审计 / 合规</span></span>
+          </a>
+          <a class="cap-card" href="docs/observability.html" title="打开「可观测」文档">
+            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-eye"></use></svg></span>
+            <span class="cap-copy"><span class="cap-title">可观测</span><span class="cap-tags">调用链 / 成本 / 延迟 / 质量</span></span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <div class="capmap-base">
+      <a class="layer-label" href="docs/layer-infra.html" title="打开「基础设施」文档" style="--c:#3b3f43">
+        <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-server"></use></svg></span>
+        <span class="layer-copy">
+          <span class="layer-kicker" style="color:#3b3f43">BASE / INFRA</span>
+          <span class="layer-name" style="font-size:17px">基础设施</span>
+          <span class="layer-desc">算力、存储与运行环境</span>
+        </span>
+      </a>
+      <div class="base-items">
+        <a class="base-item" href="docs/gpu-compute.html" title="打开「GPU / 算力」文档"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gpu"></use></svg>GPU / 算力</a>
+        <a class="base-item" href="docs/model-serving.html" title="打开「模型服务」文档"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chip"></use></svg>模型服务</a>
+        <a class="base-item" href="docs/vector-database.html" title="打开「向量数据库」文档"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-store"></use></svg>向量数据库</a>
+        <a class="base-item" href="docs/storage-network.html" title="打开「存储 / 网络」文档"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-db"></use></svg>存储 / 网络</a>
+        <a class="base-item" href="docs/infra-observability.html" title="打开「运行观测」文档"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-eye"></use></svg>运行观测</a>
+      </div>
+    </div>
+
+    <div class="capmap-foot">
+      <div><b>↑ 向上支撑</b>　<span class="flowline">数据底座 → 知识库 → LLM → Agent → 场景</span></div>
+      <div><b>↓ 向下沉淀</b>　<span class="flowline">运行数据 / 评测 / 复盘 → 数据底座 &amp; 知识库</span></div>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="doc-view" id="docView" hidden>
+    <aside class="doc-tree" id="docTree" aria-label="文档目录"></aside>
+    <div class="doc-pane-main">
+      <div class="doc-pane-bar">
+        <span id="docPaneCrumb">AI 能力全景 / 文档</span>
+        <a id="docStandaloneLink" href="docs/index.html">在独立页面打开 ↗</a>
+      </div>
+      <article class="doc-pane" id="docPane" aria-live="polite"></article>
+    </div>
+  </div>
+</main>
+
+<footer class="footer" id="about">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力全景</div>
+  <div class="f-links">
+    <a href="index.html#top">回到顶部</a>
+    <a href="docs/index.html">全部文档</a>
+    <a href="playground.html">六层接力</a>
+  </div>
+</footer>
+<script src="docs/docs-data.js?v=20261219-29"></script>
+<script src="docs/doc-interactive.js?v=20261219-18"></script>
+<script>
+(() => {
+  'use strict';
+  const data = window.AI_CAPABILITY_DOCS;
+  if (!data || !data.docs) return;
+
+  const mapView = document.getElementById('mapView');
+  const docView = document.getElementById('docView');
+  const docTree = document.getElementById('docTree');
+  const docPane = document.getElementById('docPane');
+  const docPaneCrumb = document.getElementById('docPaneCrumb');
+  const docStandaloneLink = document.getElementById('docStandaloneLink');
+  const baseTitle = document.title;
+
+  let activeSlug = null;
+  let lastMapScroll = 0;
+  const expandedGroups = new Set();
+  const expandedDocs = new Set();
+
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function renderTree() {
+    const renderTreeDoc = (item) => {
+      const children = item.children || [];
+      const header = `<a class="tree-item" href="#doc/${escapeHtml(item.slug)}" data-doc="${escapeHtml(item.slug)}">
+                  <span>${escapeHtml(item.title)}</span>${item.isLayer ? '<span class="tree-item-kind">层概览</span>' : ''}
+                </a>`;
+      if (!children.length) return `<li>${header}</li>`;
+      return `<li class="tree-node">
+                <div class="tree-row">${header}<button class="tree-doc-toggle" type="button" aria-expanded="false" data-doc-toggle="${escapeHtml(item.slug)}" aria-label="展开或收起小项">›</button></div>
+                <ul class="tree-children" data-children="${escapeHtml(item.slug)}" hidden>
+                  ${children.map((child) => `<li><a class="tree-item tree-subitem" href="#doc/${escapeHtml(child.slug)}" data-doc="${escapeHtml(child.slug)}"><span>${escapeHtml(child.title)}</span></a></li>`).join('')}
+                </ul>
+              </li>`;
+    };
+    docTree.innerHTML = `
+      <div class="tree-head">
+        <button class="tree-back" type="button" data-action="back-map">← 返回 AI 能力全景</button>
+        <div class="tree-title">能力文档</div>
+        <div class="tree-sub">${Object.keys(data.docs).length} 篇 · 为什么 / 是什么 / 怎么做</div>
+      </div>
+      ${data.groups.map((group) => `
+        <div class="tree-group" style="--c:${escapeHtml(group.color)}">
+          <button class="tree-toggle" type="button" aria-expanded="false" data-group-toggle="${escapeHtml(group.key)}">
+            <span class="tree-dot" aria-hidden="true"></span>
+            <span class="tree-toggle-copy">
+              <span class="tree-kicker">${escapeHtml(group.kicker)}</span>
+              <span class="tree-name">${escapeHtml(group.label)}</span>
+            </span>
+            <span class="tree-chevron" aria-hidden="true">›</span>
+          </button>
+          <ul class="tree-items">
+            ${group.docs.map(renderTreeDoc).join('')}
+          </ul>
+        </div>`).join('')}`;
+  }
+
+  function syncTree() {
+    docTree.querySelectorAll('.tree-toggle').forEach((btn) => {
+      btn.setAttribute('aria-expanded', expandedGroups.has(btn.dataset.groupToggle) ? 'true' : 'false');
+    });
+    docTree.querySelectorAll('.tree-doc-toggle').forEach((btn) => {
+      const slug = btn.dataset.docToggle;
+      const open = expandedDocs.has(slug);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const children = docTree.querySelector(`.tree-children[data-children="${slug}"]`);
+      if (children) children.hidden = !open;
+    });
+    docTree.querySelectorAll('.tree-item').forEach((link) => {
+      const on = link.dataset.doc === activeSlug;
+      link.classList.toggle('is-active', on);
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function enterDoc(slug) {
+    const doc = data.docs[slug];
+    if (!doc || activeSlug === slug) return;
+    if (!activeSlug) lastMapScroll = window.scrollY || window.pageYOffset || 0;
+    activeSlug = slug;
+    mapView.hidden = true;
+    docView.hidden = false;
+    if (window.closeTurnMax) window.closeTurnMax();
+    docPane.innerHTML = doc.html;
+    if (window.initDocInteractives) window.initDocInteractives(docPane);
+    expandedGroups.add(doc.group);
+    if (doc.parent) expandedDocs.add(doc.parent);
+    syncTree();
+    docPaneCrumb.textContent = `${doc.groupLabel}${doc.parentTitle ? ` / ${doc.parentTitle}` : ''} / ${doc.title}`;
+    docStandaloneLink.href = `docs/${slug}.html`;
+    document.title = `${doc.title} · AI 能力全景文档｜AI 原生团队`;
+    if (window.matchMedia('(max-width: 960px)').matches) {
+      const top = docPane.parentElement.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo(0, Math.max(0, top));
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function leaveDoc() {
+    if (!activeSlug) return;
+    activeSlug = null;
+    if (window.closeTurnMax) window.closeTurnMax();
+    docView.hidden = true;
+    mapView.hidden = false;
+    document.title = baseTitle;
+    window.scrollTo(0, lastMapScroll);
+  }
+
+  function applyHash() {
+    const match = window.location.hash.match(/^#doc\/([a-z0-9-]+)$/);
+    if (match && data.docs[match[1]]) enterDoc(match[1]);
+    else leaveDoc();
+  }
+
+  function goTo(hash) {
+    if (window.location.hash === hash) applyHash();
+    else window.location.hash = hash;
+  }
+
+  renderTree();
+
+  mapView.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="docs/"]');
+    if (!link) return;
+    const slug = link.getAttribute('href').slice('docs/'.length).replace(/\.html$/, '');
+    if (!data.docs[slug]) return;
+    event.preventDefault();
+    goTo(`#doc/${slug}`);
+  });
+
+  docTree.addEventListener('click', (event) => {
+    const back = event.target.closest('[data-action="back-map"]');
+    if (back) { event.preventDefault(); goTo(''); return; }
+    const toggle = event.target.closest('[data-group-toggle]');
+    if (toggle) {
+      const key = toggle.dataset.groupToggle;
+      if (expandedGroups.has(key)) expandedGroups.delete(key);
+      else expandedGroups.add(key);
+      syncTree();
+      return;
+    }
+    const docToggle = event.target.closest('[data-doc-toggle]');
+    if (docToggle) {
+      const slug = docToggle.dataset.docToggle;
+      if (expandedDocs.has(slug)) expandedDocs.delete(slug);
+      else expandedDocs.add(slug);
+      syncTree();
+      return;
+    }
+    const link = event.target.closest('[data-doc]');
+    if (link) { event.preventDefault(); goTo(`#doc/${link.dataset.doc}`); }
+  });
+
+  docPane.addEventListener('click', (event) => {
+    const back = event.target.closest('[data-action="back-map"]');
+    if (back) { event.preventDefault(); goTo(''); return; }
+    const docLink = event.target.closest('[data-doc]');
+    if (docLink) { event.preventDefault(); goTo(`#doc/${docLink.dataset.doc}`); return; }
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor) return;
+    const target = docPane.querySelector('#' + CSS.escape(anchor.getAttribute('href').slice(1)));
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
+})();
+</script>
+</body>
+</html>

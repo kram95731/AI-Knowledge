@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审计日志 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="审计日志保存 Agent 的操作、权限与签核记录，做到不可篡改、可检索与可追责；它面向合规与事后调查。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">审计日志</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>审计日志</h1>
+    <p class="lede">审计日志保存 Agent 的操作、权限与签核记录，做到不可篡改、可检索与可追责；它面向合规与事后调查。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">审计</span><span class="tag">不可篡改</span><span class="tag">合规</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 能改代码、发消息、调外部系统，事后必须能回答谁授权、做了什么、谁签核；这已超出普通可观测性的范围。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>可观测不等于可审计</h3>
+          <p>Trace 为排障可采样、可清理，审计日志却要求完整、连续且能证明未被修改。Datadog 的 Audit Trail 记录用户与 Agent 代为执行的操作，事件可按用户、方法与时间检索，见 <a href="https://docs.datadoghq.com/account_management/audit_trail/" target="_blank" rel="noopener noreferrer">Datadog Audit Trail</a>。</p>
+        </li>
+        <li>
+          <h3>合规要求留下问责线索</h3>
+          <p>NIST 的生成式 AI 风险框架强调在治理与监测中保留人工监督与责任线索；OWASP 也把过度代理与敏感信息泄露列为 LLM 应用的主要风险，见 <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST 生成式 AI 风险框架</a> 与 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+        <li>
+          <h3>审计记录必须防篡改</h3>
+          <p>普通数据库可由管理员改写，事故后难以取信。审计日志要用追加写入、哈希链或外部存证，并限制删除与修改权限；Langfuse 的开源自托管与云服务两种形态，说明数据存放位置本身就是审计边界，见 <a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse 并入 ClickHouse</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>审计日志是围绕身份、动作、对象、结果与审批的只追加记录，覆盖人、Agent 与系统；它是证据，不是排障视图。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>审计事件的五元组</h3>
+          <p>每条事件记录谁（人或 Agent）做了什么、对哪个对象、结果如何、依据哪次授权。Agent 事件还要带父任务与发起人；缺少授权依据的事件无法追责。Datadog 的 Audit Trail 可按用户拆分人和 Agent 代执行的动作，见 <a href="https://docs.datadoghq.com/account_management/audit_trail/" target="_blank" rel="noopener noreferrer">Datadog Audit Trail</a>。</p>
+        </li>
+        <li>
+          <h3>只追加存储与哈希链</h3>
+          <p>日志表只允许插入，不允许更新与删除；每条事件带前一条哈希，定期把根哈希写入外部存证。删除窗口与归档策略要单独审批。NIST 的框架强调持续监测与事件披露，可作为审计策略的依据，见 <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST 生成式 AI 风险框架</a>。</p>
+        </li>
+        <li>
+          <h3>读取权限与保留边界</h3>
+          <p>审计日志的读取也要分级：普通研发看任务相关记录，安全与管理看全量；保留期按合规要求设定并带到期提醒。OWASP 将敏感信息泄露与过度代理列为风险，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地顺序是先定义审计事件模型，再做防篡改存储，最后把审计接入审批、告警与定期核查。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>与身份、权限系统共用事件源</h3>
+          <p>把 Agent 与人的操作统一到身份系统：谁发起、代表谁、哪个 Agent 版本、权限范围。事件在动作发生处同步写入，不依赖事后补齐；Datadog 的 Audit Trail 把用户与 Agent 代执行的动作区分开，可见 <a href="https://docs.datadoghq.com/account_management/audit_trail/" target="_blank" rel="noopener noreferrer">Datadog Audit Trail</a>。</p>
+        </li>
+        <li>
+          <h3>追加写入、锚定外部</h3>
+          <p>使用只追加存储与哈希链，按小时或按事件量把根哈希提交到独立存证；校验任务定期重算。Langfuse 保持开源自托管，可作为观测与审计数据留在内网的部署选项，见 <a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse 并入 ClickHouse</a>。</p>
+        </li>
+        <li>
+          <h3>按风险事件定期核查</h3>
+          <p>每月抽查高权限操作：发布、数据删除、权限变更、外部发送与审批绕过；发现异常启动调查并保留原始记录。OWASP 的过度代理风险提示这类操作需最小权限与人工审批，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 的 trace 与 Engine 提供 Agent 运行证据，但审计不可替代；Engine 在 2026 年自动发现问题、生成修复并监控回归，适合作为审计后的整改手段。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 开源且可自托管，2026 年 1 月并入 ClickHouse 后仍提供云与自托管两种选择；适合把审计与观测数据留在受控环境，满足边界要求。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 与开源 Phoenix 面向生产 Agent 观测评估，Signal 审查 trace 并给出根因；适合为审计调查补足失败证据，而非保存完整操作记录。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>Datadog 提供 Audit Trail 记录用户与 Agent 代执行的操作，可按用户、方法与状态检索并导出；与 Agent 观测结合，可把审计事件关联到调用链。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 把 trace、在线评估与数据集放在同一工作流，Discover 用于发现模式；审计调查时可用于核对模型行为与评估结论，不能替代审计日志。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先保全高权限操作，再把回执与审计的签核记录合并为一份只追加的事实。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先保全高权限操作</h3>
+          <p>第一版只审计发布、改权限、删数据、外部发送与审批动作；记录发起人、Agent 版本、授权依据与结果，先覆盖高权限角色，其他操作后续接入。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>审计与回执共用签核事件</h3>
+          <p>签核动作只写一次，同时进入回执与审计日志，避免两套记录不一致；审计日志只追加，回执可展示摘要，二者用同一事件 id 关联。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>季度做一次取证演练</h3>
+          <p>随机抽取一次任务，要求仅凭审计日志还原授权、执行与签核过程；还原失败的缺口写进整改清单，并补齐事件字段，演练结果向安全负责人汇报。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway</a><span class="src-meta">Langfuse · 2026-11</span></li>
+        <li><a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse joins ClickHouse</a><span class="src-meta">Langfuse · 2026-01</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI</a><span class="src-meta">Braintrust · 2026-02</span></li>
+        <li><a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a><span class="src-meta">OWASP · 2025</span></li>
+        <li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile</a><span class="src-meta">NIST · 2024-07</span></li>
+        <li><a href="https://docs.datadoghq.com/account_management/audit_trail/" target="_blank" rel="noopener noreferrer">Datadog Audit Trail</a><span class="src-meta">Datadog · 2026</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-observability.html">运行观测</a><a href="agent-permissions.html">权限与凭据</a><a href="orchestration-human-approval.html">人工审批</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

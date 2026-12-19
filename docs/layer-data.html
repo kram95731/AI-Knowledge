@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据底座 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="数据底座是六层架构的第五层：它把业务库、日志、文档与代码协作记录汇成可计算、可检索、可审计的资产，向上支撑知识与上下文层，向下依赖治理与基础设施，决定 Agent 拿到的数据是否可信。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <span class="current">数据底座</span><span class="sep">/</span>
+      <span class="current">数据底座</span>
+    </div>
+    <div class="eyebrow">05 / DATA · LAYER</div>
+    <h1>数据底座</h1>
+    <p class="lede">数据底座是六层架构的第五层：它把业务库、日志、文档与代码协作记录汇成可计算、可检索、可审计的资产，向上支撑知识与上下文层，向下依赖治理与基础设施，决定 Agent 拿到的数据是否可信。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-data.html">数据底座</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">数据来源</span><span class="tag">燃料</span><span class="tag">治理</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>数据底座常被看成后台工程，但当 Agent 开始替人做判断，数据的质量、口径与权限就直接决定结论是否可信。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>数据割裂使回答失真</h3>
+          <p>需求散落在项目工具、代码仓库、日志与文档里，口径和权限各不相同。若直接把这些原始数据喂给 Agent，模型只能靠猜测补全上下文，同一个问题在不同会话得到不同答案；错误结论还可能被写回团队记忆，在后续决策中反复引用，纠正成本远高于最初接入数据的成本。<a href="https://martinfowler.com/articles/data-monolith-to-mesh.html" target="_blank" rel="noopener noreferrer">Data Mesh</a>提醒我们，数据要先有域所有者和质量责任，才谈得上被信任。</p>
+        </li>
+        <li>
+          <h3>消费方式转向 Agent 执行</h3>
+          <p>数据的主要消费者正从分析师变成 Agent。Snowflake 的 <a href="https://www.snowflake.com/en/news/press-releases/snowflake-intelligence-brings-agentic-AI-to-the-enterprise/" target="_blank" rel="noopener noreferrer">Snowflake Intelligence</a>与 Microsoft Fabric 的 <a href="https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/" target="_blank" rel="noopener noreferrer">OneLake 更新</a>都把自然语言查询或 AI 检索直接放进数据平台。查询权交给模型后，权限、口径或新鲜度一旦失控，错误会直接进入业务动作，AI 越开放，风险面越大。</p>
+        </li>
+        <li>
+          <h3>可信度决定授权范围</h3>
+          <p>模型可以更换，检索可以调参，但数据没有版本、没有血缘、没有质量契约时，任何评测都无法定位问题出在哪一层。把指标、权限和新鲜度沉淀为可查询的元数据后，团队才能回答「这个结论依据哪份数据、谁授权、何时更新」，Agent 也才敢进入 PRD 评审和发布决策。<a href="https://docs.getdbt.com/docs/mesh/govern/model-contracts" target="_blank" rel="noopener noreferrer">数据契约</a>让这些承诺在构建时被校验。收益不是省下几张报表，而是每个结论都有可复核的证据链。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>这一层由数据存储、元数据与语义、向量与评测数据组成，是六层架构中所有「依据」的出处。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>湖仓承载一份可信数据</h3>
+          <p>数据底座向下收敛到对象存储与开放表格式。<a href="https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf" target="_blank" rel="noopener noreferrer">Lakehouse 论文</a>在对象存储上增加事务、版本与治理，让 BI 与 AI 共用一份数据；2025 年 Databricks 让 Unity Catalog 同时管理 Delta 与 Iceberg 托管表（<a href="https://www.databricks.com/company/newsroom/press-releases/databricks-eliminates-table-format-lock-and-adds-capabilities" target="_blank" rel="noopener noreferrer">Unity Catalog 更新</a>）。边界是「一份存储、一套权限」，而不是维护只服务 AI 的副本库。</p>
+        </li>
+        <li>
+          <h3>语义层是稳定接口</h3>
+          <p>层内对象不仅是表和文件，还包括表结构、任务依赖、血缘、指标口径、业务术语与权限标签。语义层把这些定义编译成稳定的查询接口：<a href="https://www.getdbt.com/blog/open-source-metricflow-governed-metrics" target="_blank" rel="noopener noreferrer">MetricFlow</a>把自然语言请求转成确定的带血缘 SQL，<a href="https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/" target="_blank" rel="noopener noreferrer">Open Semantic Interchange</a>让口径可以跨工具交换。否则 Agent 只能猜表和字段，同一个指标在不同问题里得到不同解释，也无法说明差异来自数据还是定义。</p>
+        </li>
+        <li>
+          <h3>交付物是可验证数据产品</h3>
+          <p>数据底座的产出不是「把数据接进来」，而是一份可复用的数据产品：有 owner、质量契约、新鲜度、访问控制，并能被目录检索。质量契约需要在构建时校验、不满足时失败（<a href="https://docs.getdbt.com/docs/mesh/govern/model-contracts" target="_blank" rel="noopener noreferrer">dbt model contracts</a>），血缘要能追到任务和字段。边界同样明确：这一层不替业务做判断，也不负责知识与上下文的组织方式，它只保证被引用的数据有来源、有版本、有授权。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一层要回答的问题是：数据如何稳定流入，并以统一口径和可追溯的方式服务人和 Agent。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>湖仓一体与开放表格式</h3>
+          <p>湖仓一体的目标是用一套存储同时服务 BI 与 AI，避免数据仓库和数据湖之间的反复搬运。<a href="https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf" target="_blank" rel="noopener noreferrer">Lakehouse 论文</a>提出在对象存储上增加事务、版本与治理能力；2025 年 Databricks 在 Data + AI Summit 上宣布 Unity Catalog 完整支持 Apache Iceberg 托管表，说明开放格式与统一治理正在成为厂商共识。判断标准不是用了哪个引擎，而是数据能否被不同计算引擎按同一份权限和血缘访问。</p>
+        </li>
+        <li>
+          <h3>按数据域划分数据所有权</h3>
+          <p>集中式数据湖容易在源头、加工和消费之间形成瓶颈。<a href="https://martinfowler.com/articles/data-monolith-to-mesh.html" target="_blank" rel="noopener noreferrer">Data Mesh</a>主张按业务域划分数据所有权，把数据当产品，由最了解数据的团队对质量、语义和访问控制负责，平台只提供自助基础设施。对研发团队而言，这意味着需求、代码、测试与发布数据应各有明确 owner，而不是全部堆给一个数据中台；域边界清晰，Agent 的问题才容易路由到正确的数据集。</p>
+        </li>
+        <li>
+          <h3>指标口径下沉到语义层</h3>
+          <p>如果每个报表、每个 Prompt 各自计算指标，同一个「活跃需求数」就会出现多个答案。语义层把指标定义、维度、时间口径与 Join 逻辑集中管理，<a href="https://www.getdbt.com/blog/open-source-metricflow-governed-metrics" target="_blank" rel="noopener noreferrer">MetricFlow</a>把自然语言请求编译为确定的 SQL；Snowflake 等厂商推动的 <a href="https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/" target="_blank" rel="noopener noreferrer">Open Semantic Interchange</a> 则试图让口径跨工具复用。对 Agent 来说，语义层是比原始表更稳定的接口。</p>
+        </li>
+        <li>
+          <h3>以质量契约守住下游信任</h3>
+          <p>质量不能只靠事后抽检。数据契约把产出的列名、类型、约束与新鲜度写成可执行承诺，<a href="https://docs.getdbt.com/docs/mesh/govern/model-contracts" target="_blank" rel="noopener noreferrer">dbt 的 model contract</a>会在构建时校验并在不满足时失败。再叠加行列级血缘与任务状态，团队才能在下游 Agent 引用错误数据之前发现问题。质量规则的粒度应与消费方式匹配：给 BI 用的表强调口径一致，给检索用的数据强调覆盖度与更新时效。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Databricks</h3>
+            <p>以湖仓一体（Lakehouse）与 Unity Catalog 为核心，覆盖 ETL、数据仓库、BI 与机器学习。2025 年宣布托管 Iceberg 表与 Delta 表在同一套目录下治理，强调开放格式与细粒度权限，主要面向希望减少平台割裂的大型数据与 AI 团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.databricks.com/company/newsroom/press-releases/databricks-eliminates-table-format-lock-and-adds-capabilities" target="_blank" rel="noopener noreferrer">Databricks Eliminates Table Format Lock-in and Adds Capabilities for Business Users with Unity Catalog Advancements ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Snowflake</h3>
+            <p>AI Data Cloud 把数据仓库、数据共享与 Cortex AI 放在同一治理边界内；2025 年 Cortex Agents 正式可用，Snowflake Intelligence 让员工用自然语言分析结构化与非结构化数据，并通过托管 MCP Server 把 AI 工具接入受控数据环境。</p>
+            <div class="vendor-source">来源：<a href="https://www.snowflake.com/en/news/press-releases/snowflake-intelligence-brings-agentic-AI-to-the-enterprise/" target="_blank" rel="noopener noreferrer">Snowflake Intelligence Brings Agentic AI to the Enterprise ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft Fabric</h3>
+            <p>Fabric 以 OneLake 为统一数据湖，叠加数据工程、实时智能与 Power BI；2025 年 FabCon 上补充 Oracle、BigQuery 镜像、Graph 与 Maps，并把 Azure AI Search 接入 OneLake，强化数据、AI 与 Agent 共用一套底座。</p>
+            <div class="vendor-source">来源：<a href="https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/" target="_blank" rel="noopener noreferrer">Microsoft leads shift beyond data unification to organization, delivering next-gen AI readiness with new Microsoft Fabric capabilities ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google BigQuery</h3>
+            <p>BigQuery 以无服务器数仓为核心向 AI 原生数据平台演进：Gemini 辅助 SQL 生成与数据准备，数据工程代理帮助构建管道，并与数据画布结合。其优势是与 Gemini、Vertex AI 共享同一治理与计费体系，面向已在 Google Cloud 上的分析团队。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/data-analytics/new-agents-and-ai-foundations-for-data-teams" target="_blank" rel="noopener noreferrer">Redefining enterprise data with agents and AI-native foundations ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>AWS</h3>
+            <p>AWS 用 S3 Tables、Glue Data Catalog 与 SageMaker Lakehouse 组成开放湖仓：S3 上的 Iceberg 表可被 Athena、Redshift 与 SageMaker 直接访问；2025 年 re:Invent 强调统一数据、AI 与治理。</p>
+            <div class="vendor-source">来源：<a href="https://aws.amazon.com/blogs/big-data/aws-analytics-at-reinvent-2025-unifying-data-ai-and-governance-at-scale/" target="_blank" rel="noopener noreferrer">AWS analytics at re:Invent 2025: Unifying Data, AI, and governance at scale ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>数据底座不适合一上来就做全公司平台，我们的切入点是研发团队的最小可信数据集。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>从小湖仓开始，而非大平台</h3>
+          <p>先把 Q3 迭代 PRD、需求单、仓库与 CI 日志放进 bronze、silver、gold 三层，用对象存储加开放表格式落地；等 Agent 真的依赖这些数据，再引入调度、血缘与质量门槛。这样验证周期以周计，而不是以季度计，也更容易在迭代中修正分层边界。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把指标纳入团队记忆</h3>
+          <p>把「需求交付周期」「缺陷逃逸率」等指标的口径写进语义层，并让团队记忆引用同一份定义；这样 Agent 在群里回答进度问题时，不会在不同会话里给出不同数字，人也能一眼看到口径来源与最近一次更新时间。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>质量与权限前置到数据入口</h3>
+          <p>在接入阶段就做列级脱敏、行级权限和新鲜度校验，把结果写进血缘图；PRD 评审时可以直接回答「这个结论基于哪份数据、谁授权、何时更新」，让数据底座成为治理的证据链而不是负担。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf" target="_blank" rel="noopener noreferrer">Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics</a><span class="src-meta">CIDR 2021 · 2021-01</span></li>
+        <li><a href="https://martinfowler.com/articles/data-monolith-to-mesh.html" target="_blank" rel="noopener noreferrer">How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh</a><span class="src-meta">martinfowler.com / Thoughtworks · 2019-05</span></li>
+        <li><a href="https://www.getdbt.com/blog/open-source-metricflow-governed-metrics" target="_blank" rel="noopener noreferrer">Announcing open source MetricFlow: Governed metrics to power trustworthy AI and agents</a><span class="src-meta">dbt Labs · 2025-12</span></li>
+        <li><a href="https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/" target="_blank" rel="noopener noreferrer">Open Semantic Interchange (OSI)</a><span class="src-meta">Snowflake · 2025-09</span></li>
+        <li><a href="https://docs.getdbt.com/docs/mesh/govern/model-contracts" target="_blank" rel="noopener noreferrer">Model contracts</a><span class="src-meta">dbt Docs · n.d.</span></li>
+        <li><a href="https://www.databricks.com/company/newsroom/press-releases/databricks-eliminates-table-format-lock-and-adds-capabilities" target="_blank" rel="noopener noreferrer">Databricks Eliminates Table Format Lock-in and Adds Capabilities for Business Users with Unity Catalog Advancements</a><span class="src-meta">Databricks · 2025-06-11</span></li>
+        <li><a href="https://www.snowflake.com/en/news/press-releases/snowflake-intelligence-brings-agentic-AI-to-the-enterprise/" target="_blank" rel="noopener noreferrer">Snowflake Intelligence Brings Agentic AI to the Enterprise</a><span class="src-meta">Snowflake · 2025-11-04</span></li>
+        <li><a href="https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/" target="_blank" rel="noopener noreferrer">Microsoft leads shift beyond data unification to organization, delivering next-gen AI readiness with new Microsoft Fabric capabilities</a><span class="src-meta">Microsoft · 2025-09-16</span></li>
+        <li><a href="https://cloud.google.com/blog/products/data-analytics/new-agents-and-ai-foundations-for-data-teams" target="_blank" rel="noopener noreferrer">Redefining enterprise data with agents and AI-native foundations</a><span class="src-meta">Google Cloud Blog · 2025-08-06</span></li>
+        <li><a href="https://aws.amazon.com/blogs/big-data/aws-analytics-at-reinvent-2025-unifying-data-ai-and-governance-at-scale/" target="_blank" rel="noopener noreferrer">AWS analytics at re:Invent 2025: Unifying Data, AI, and governance at scale</a><span class="src-meta">AWS Big Data Blog · 2025-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="data-foundation.html">数据底座</a><a href="metadata-lineage.html">元数据与血缘</a><a href="vector-db-datasets.html">向量库 / 数据集</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

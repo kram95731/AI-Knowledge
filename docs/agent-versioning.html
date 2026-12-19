@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>版本与配置 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="版本与配置把 Agent 的提示、模型、工具、Skill、权限与预算作为一组可标识、可回滚的配置发布，让每次行为变化都能被比较、复现和追责。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">版本与配置</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>版本与配置</h1>
+    <p class="lede">版本与配置把 Agent 的提示、模型、工具、Skill、权限与预算作为一组可标识、可回滚的配置发布，让每次行为变化都能被比较、复现和追责。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">版本</span><span class="tag">配置</span><span class="tag">回滚</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 的行为是提示、模型、工具与权限的组合结果；任何一项被改动，都需要留下可比较、可回滚的版本。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>行为由配置组合决定</h3>
+          <p>Agent 的行为由提示、模型、工具、权限与预算共同决定，改任何一项都会改变结果。OpenAI 的 AgentKit 把 Agent Builder 与 Evals 放在同一平台，正是为了把变更放进可验证的流程，见 <a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">AgentKit</a>。</p>
+        </li>
+        <li>
+          <h3>不可回滚无法交付</h3>
+          <p>线上效果变差时，团队必须能回到上一个稳定配置。Anthropic 的 Managed Agents 强调稳定接口，让运行时与上层能力分开演进；没有版本化，排障只能靠猜，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+        <li>
+          <h3>配置漂移侵蚀信任</h3>
+          <p>不同人手工改提示与权限，很快没人说得清线上是哪一版。Claude Agent SDK 把 Agent 循环、工具与上下文管理固定为可复用运行时，配置应像代码一样进入评审与发布，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>版本化对象不止提示：模型参数、工具清单、Skill、权限、预算与护栏规则，以及它们的组合，都需要同一套版本线。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>需要版本化的对象</h3>
+          <p>需要版本化的至少包括系统提示、模型与参数、工具清单、Skill、权限、预算与护栏规则，以及它们之间的组合。AgentKit 把提示、工具、护栏与评测组合在工作台中，变更对象要能一起登记，见 <a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">AgentKit</a>。</p>
+        </li>
+        <li>
+          <h3>草稿审批线上三态</h3>
+          <p>配置应区分草稿、待审批与线上三态，线上版本只读，变更走评审。Agentforce 的 Agent Script 把确定性流程与自然语言推理写成定义，便于像代码一样审阅与比对，见 <a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Agentforce Builder</a>。</p>
+        </li>
+        <li>
+          <h3>回滚与灰度</h3>
+          <p>每个线上版本要可回滚，并能按任务或团队灰度。Managed Agents 的稳定接口让运行能力独立演进；团队仍需为自己的 Agent 配置保留上一稳定版本，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地时把配置做成声明式文件，每次变更附评测对比，发布后保留回执与回滚点。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>配置做成声明式文件</h3>
+          <p>把提示、工具清单、权限与预算写进版本库中的声明式文件，用评审与合并请求管理变更。Claude Agent SDK 把 Agent 循环与上下文管理开放出来，团队可以把它接入自己的版本流程，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+        <li>
+          <h3>变更必须附评测对比</h3>
+          <p>每次配置变更跑固定评测集，比较任务完成率、工具正确率与成本，再决定是否发布。AgentKit 把 Agent Builder 与 Evals 并置，让评测成为发布前的固定步骤，见 <a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">AgentKit</a>。</p>
+        </li>
+        <li>
+          <h3>发布保留回执与回滚点</h3>
+          <p>发布时记录版本号、变更内容、评测结果与负责人；异常时按任务灰度回滚。Managed Agents 用稳定接口隔离变化，团队应把回滚点与回执一起保存，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Anthropic 以 Claude Agent SDK 固定 Agent 循环与上下文管理，Managed Agents 强调稳定接口，把会话、harness 与沙箱解耦，便于运行时与配置分开演进。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>AgentKit 把 Agent Builder、Evals 与护栏放在同一平台，配合 Agents SDK 的追踪，提示与工具变更可以先进入评测再发布，配置演进因此可比较。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Foundry Agent Service 统一托管 prompt、voice 与 hosted Agent，工具池、追踪、身份与 RBAC 由平台配置，适合需要集中治理版本与权限的 Azure 企业。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Gemini Enterprise 把 Agent 开发、编排与治理放进同一平台，ADK 定义 Agent 与工具，Agent Runtime 托管执行，配置与运行分层，便于逐步替换。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce Builder 以主题、指令与动作定义 Agent，2026 年 2 月引入 Agent Script，把确定性流程与自然语言推理写进同一定义，便于审阅与迭代。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先把 Agent 的配置收进版本库，再用评测把关发布，最后用版本回执支撑复盘。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>一个 Agent 一份配置包</h3>
+          <p>把提示、工具、Skill、权限、预算与护栏收进一份配置包，随代码一起评审；任何一项改动都产生新版本号，线上只认已评审版本，避免手工漂移。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>发布前跑回归</h3>
+          <p>固定一组历史任务与越界样本，比较新版本的完成率、人工修正量与成本；指标下降先回滚再排查，不让变更直接进生产，也不靠单次演示决策，评测记录随版本归档。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>保留变更回执</h3>
+          <p>每次发布记录版本、变更说明、评测结论与负责人；事故复盘先查版本差异，再讨论模型能力，让每次行为变化都有据可查，让版本记录成为团队资产。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Building agents with the Claude Agent SDK</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Scaling Managed Agents with stable interfaces</a><span class="src-meta">Anthropic · 2026-04</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-instructions.html">指令与工作协议</a><a href="agent-tools.html">工具</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

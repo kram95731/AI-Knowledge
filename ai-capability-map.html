@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 能力全景图</title>
+<style>
+  @font-face {
+    font-family: "Geist";
+    src: url("assets/fonts/geist-latin-wght-normal.BgDaEnEv.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Geist Mono";
+    src: url("assets/fonts/geist-mono-latin-400-normal.DTRLJnHl.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root {
+    --paper: #f7f6f2;
+    --bg: #ffffff;
+    --ink: #1e2124;
+    --ink-2: #3b3f43;
+    --muted: #636363;
+    --line: #d8d6ce;
+    --line-2: #e7e5de;
+    --accent: #2b5945;
+    --accent-soft: #eef3f0;
+    --font-sans: "Geist", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "Geist Mono", "SFMono-Regular", Consolas, "PingFang SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1600px; height: 1000px; overflow: hidden; background: var(--paper);
+    font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased;
+  }
+  .poster {
+    width: 1600px; height: 1000px; padding: 42px 56px 34px; display: flex; flex-direction: column;
+    background: var(--paper); position: relative; overflow: hidden;
+  }
+  .poster::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(to right, rgba(30,33,36,.035) 1px, transparent 1px);
+    background-size: 133.333px 100%;
+  }
+  .poster > * { position: relative; z-index: 1; }
+
+  .poster-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 16px; flex: none; }
+  .eyebrow { color: var(--accent); font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { margin: 9px 0 0; color: var(--ink); font-family: var(--font-sans); font-size: 56px; line-height: 1.02; font-weight: 500; letter-spacing: -.045em; }
+  .sub { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .poster-meta { flex: none; padding-bottom: 4px; color: var(--muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.7; letter-spacing: .1em; text-align: right; text-transform: uppercase; }
+
+  .stack { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--ink); }
+  .layer { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+  .layer-label { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 16px 10px 0; border-right: 1px solid var(--line); }
+  .layer-ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent); }
+  .layer-ico svg { width: 18px; height: 18px; }
+  .layer-kicker { color: var(--c); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; line-height: 1.2; }
+  .layer-name { margin-top: 3px; color: var(--ink); font-size: 19px; font-weight: 500; line-height: 1.15; letter-spacing: -.015em; }
+  .layer-desc { margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+
+  .layer-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: stretch; min-width: 0; padding: 12px 0 12px 20px; }
+  .cap-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); background: var(--bg); }
+  .cap-card.key { background: var(--accent-soft); border-color: #c8d8cf; box-shadow: inset 3px 0 0 var(--accent); }
+  .cap-ico { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent); }
+  .cap-card.key .cap-ico { color: var(--accent); box-shadow: inset 0 0 0 1px rgba(43,89,69,.28); }
+  .cap-ico svg { width: 15px; height: 15px; }
+  .cap-title { color: var(--ink); font-size: 15.5px; font-weight: 500; line-height: 1.2; letter-spacing: -.01em; }
+  .cap-tags { margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+
+  .base { display: grid; grid-template-columns: 220px minmax(0, 1fr); border-bottom: 1px solid var(--line); background: #f1f0ea; flex: none; }
+  .base .layer-label { border-right: 1px solid var(--line); padding: 10px 16px 10px 0; }
+  .base-items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0 10px 20px; }
+  .base-item { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); font-family: var(--font-mono); font-size: 10px; }
+  .base-item svg { width: 12px; height: 12px; color: var(--muted); }
+
+  .footnote { display: flex; justify-content: space-between; gap: 24px; flex: none; padding-top: 12px; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+  .footnote b { color: var(--accent); font-weight: 500; }
+  .footnote .flowline { color: var(--ink-2); }
+
+  .ico { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="ic-team" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M3 19c.5-3 2.4-4.5 5-4.5s4.5 1.5 5 4.5M11 19c.5-3 2.4-4.5 5-4.5s4.5 1.5 5 4.5"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="ic-flow" viewBox="0 0 24 24"><path d="M4 6h6v4H4zM14 14h6v4h-6z"/><path d="M7 10v4a2 2 0 0 0 2 2h5M14 6h3v2"/><path d="M15 4v4M13 6h4"/></symbol>
+  <symbol id="ic-agent" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="4"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor" stroke="none"/><path d="M12 4v4M10 4h4M8 19v2M16 19v2"/></symbol>
+  <symbol id="ic-orchestrate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.7 6.7l3.2 3.2M17.3 6.7L14.2 9.9M6.7 17.3l3.2-3.2M17.3 17.3l-3.2-3.2"/></symbol>
+  <symbol id="ic-board" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M5.5 9h1M11.5 9h1M17.5 9h1"/></symbol>
+  <symbol id="ic-eval" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="ic-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="ic-route" viewBox="0 0 24 24"><path d="M5 6h6a4 4 0 0 1 4 4v7M5 18h6a4 4 0 0 0 4-4V7"/><path d="M3 4l2 2 2-2M13 15l2 2 2-2"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-vector" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><path d="M8 7l2.5 3M16 7l-2.5 3M8 17l2.5-3M16 17l-2.5-3"/></symbol>
+  <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="5"/><path d="M14 14l5 5M8 9h4M8 11h3"/></symbol>
+  <symbol id="ic-memory" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+  <symbol id="ic-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></symbol>
+  <symbol id="ic-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="ic-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M7 7h.3M7 17h.3M11 7h6M11 17h6"/></symbol>
+  <symbol id="ic-gpu" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M7 11h4M7 13h2M13 12h4M8 20v1M16 20v1M8 3v4M16 3v4"/></symbol>
+  <symbol id="ic-store" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M9 11h6M9 15h4"/></symbol>
+</svg>
+
+<div class="poster">
+  <header class="poster-header">
+    <div>
+      <div class="eyebrow">AI CAPABILITY MAP</div>
+      <h1>AI 能力全景</h1>
+      <div class="sub">LLM、Agent、Agent 编排、知识库、数据底座与治理，一张图看完。</div>
+    </div>
+    <div class="poster-meta">AI-NATIVE TEAM<br>CAPABILITY STACK / 2026</div>
+  </header>
+
+  <div class="stack">
+    <section class="layer" style="--c:#2b5945">
+      <div class="layer-label">
+        <div class="layer-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-team"></use></svg></div>
+        <div>
+          <div class="layer-kicker">01 / APPLICATION</div>
+          <div class="layer-name">工作场景</div>
+          <div class="layer-desc">人、AI 同事和 Agent 团队的工作现场</div>
+        </div>
+      </div>
+      <div class="layer-cards">
+        <div class="cap-card key">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-team"></use></svg></span>
+          <div><div class="cap-title">AI 原生团队</div><div class="cap-tags">人 / AI 同事 / Agent 团队</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-chat"></use></svg></span>
+          <div><div class="cap-title">协作入口</div><div class="cap-tags">群聊 / 文档 / 会议 / 手机</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-flow"></use></svg></span>
+          <div><div class="cap-title">研发场景</div><div class="cap-tags">需求 → PRD → 设计 → 开发 → 测试 → 发布</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" style="--c:#3f6d59">
+      <div class="layer-label">
+        <div class="layer-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-agent"></use></svg></div>
+        <div>
+          <div class="layer-kicker">02 / AGENTS</div>
+          <div class="layer-name">Agent 与编排</div>
+          <div class="layer-desc">拆任务、调工具、对结果负责</div>
+        </div>
+      </div>
+      <div class="layer-cards">
+        <div class="cap-card key">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-agent"></use></svg></span>
+          <div><div class="cap-title">Agent</div><div class="cap-tags">角色 / 目标 / 工具 / 记忆 / 权限</div></div>
+        </div>
+        <div class="cap-card key">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-orchestrate"></use></svg></span>
+          <div><div class="cap-title">Agent 编排</div><div class="cap-tags">任务拆解 / 路由 / 并行 / 异常升级 / 人审</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-board"></use></svg></span>
+          <div><div class="cap-title">运行观测</div><div class="cap-tags">看板 / 进度 / 回执 / 重试</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-eval"></use></svg></span>
+          <div><div class="cap-title">Agent 实验与测评</div><div class="cap-tags">评测集 / 回放 / A/B 实验 / 发布门禁</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" style="--c:#3f566d">
+      <div class="layer-label">
+        <div class="layer-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-chip"></use></svg></div>
+        <div>
+          <div class="layer-kicker">03 / MODEL</div>
+          <div class="layer-name">LLM</div>
+          <div class="layer-desc">理解、生成与微调</div>
+        </div>
+      </div>
+      <div class="layer-cards">
+        <div class="cap-card key">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-chip"></use></svg></span>
+          <div><div class="cap-title">LLM</div><div class="cap-tags">通用 / 推理 / 代码 / 多模态</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-tune"></use></svg></span>
+          <div><div class="cap-title">模型微调</div><div class="cap-tags">SFT / LoRA / DPO / 私有化</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" style="--c:#5b6b5e">
+      <div class="layer-label">
+        <div class="layer-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-book"></use></svg></div>
+        <div>
+          <div class="layer-kicker">04 / KNOWLEDGE</div>
+          <div class="layer-name">知识与上下文</div>
+          <div class="layer-desc">把团队知道的东西放进任务</div>
+        </div>
+      </div>
+      <div class="layer-cards">
+        <div class="cap-card key">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-book"></use></svg></span>
+          <div><div class="cap-title">知识库</div><div class="cap-tags">文档 / 代码 / 需求 / 复盘 / 会议</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-search"></use></svg></span>
+          <div><div class="cap-title">RAG 检索</div><div class="cap-tags">切分 / 向量 / 混合检索 / 引用</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-memory"></use></svg></span>
+          <div><div class="cap-title">团队记忆 / Skill</div><div class="cap-tags">经验 / 口径 / 模板 / 评测集</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" style="--c:#4f6574">
+      <div class="layer-label">
+        <div class="layer-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-db"></use></svg></div>
+        <div>
+          <div class="layer-kicker">05 / DATA</div>
+          <div class="layer-name">数据底座</div>
+          <div class="layer-desc">AI 的事实来源与燃料</div>
+        </div>
+      </div>
+      <div class="layer-cards">
+        <div class="cap-card key">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-db"></use></svg></span>
+          <div><div class="cap-title">数据底座</div><div class="cap-tags">数据源 / 集成 / 湖仓 / 指标 / 质量</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-tag"></use></svg></span>
+          <div><div class="cap-title">元数据与血缘</div><div class="cap-tags">目录 / 口径 / 权限 / 追溯</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-grid"></use></svg></span>
+          <div><div class="cap-title">向量库 / 数据集</div><div class="cap-tags">知识切片 / 向量索引 / 评测数据</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" style="--c:#75534d">
+      <div class="layer-label">
+        <div class="layer-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-shield"></use></svg></div>
+        <div>
+          <div class="layer-kicker">06 / CONNECT &amp; GOVERN</div>
+          <div class="layer-name">连接与治理</div>
+          <div class="layer-desc">可读、可写、可控、可审计</div>
+        </div>
+      </div>
+      <div class="layer-cards">
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-plug"></use></svg></span>
+          <div><div class="cap-title">连接与工具</div><div class="cap-tags">MCP / API / Jira / Git / 飞书 / 测试平台</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-shield"></use></svg></span>
+          <div><div class="cap-title">治理</div><div class="cap-tags">身份权限 / 人审 / 评测 / 审计 / 合规</div></div>
+        </div>
+        <div class="cap-card">
+          <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-eye"></use></svg></span>
+          <div><div class="cap-title">可观测</div><div class="cap-tags">调用链 / 成本 / 延迟 / 质量</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="base">
+    <div class="layer-label">
+      <div class="layer-ico" style="--c:#3b3f43"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-server"></use></svg></div>
+      <div>
+        <div class="layer-kicker" style="color:#3b3f43">BASE / INFRA</div>
+        <div class="layer-name" style="font-size:17px">基础设施</div>
+        <div class="layer-desc">算力、存储与运行环境</div>
+      </div>
+    </div>
+    <div class="base-items">
+      <span class="base-item"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-gpu"></use></svg>GPU / 算力</span>
+      <span class="base-item"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-chip"></use></svg>模型服务</span>
+      <span class="base-item"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-store"></use></svg>向量数据库</span>
+      <span class="base-item"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-db"></use></svg>存储 / 网络</span>
+      <span class="base-item"><svg class="ico" viewBox="0 0 24 24"><use href="#ic-eye"></use></svg>运行观测</span>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <div><b>↑ 向上支撑</b>　<span class="flowline">数据底座 → 知识库 → LLM → Agent → 场景</span></div>
+    <div><b>↓ 向下沉淀</b>　<span class="flowline">运行数据 / 评测 / 复盘 → 数据底座 &amp; 知识库</span></div>
+  </div>
+</div>
+</body>
+</html>

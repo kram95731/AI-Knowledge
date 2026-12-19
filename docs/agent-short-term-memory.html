@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短期记忆 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="短期记忆是 Agent 在当前会话与任务里维护的上下文、中间产物与待办：它决定 Agent 能否在长任务中保持连贯，也决定每一轮模型调用要看到什么。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">短期记忆</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>短期记忆</h1>
+    <p class="lede">短期记忆是 Agent 在当前会话与任务里维护的上下文、中间产物与待办：它决定 Agent 能否在长任务中保持连贯，也决定每一轮模型调用要看到什么。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">短期记忆</span><span class="tag">上下文</span><span class="tag">会话状态</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>模型窗口越来越长，但长任务仍然会失焦；短期记忆要回答的是这一轮到底该把哪些信息放进上下文。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>窗口不等于工作记忆</h3>
+          <p>模型能装下的 token 变多，并不等于能稳定使用其中信息。Anthropic 的上下文工程实践把上下文视为有限资源，只放最小高信号 token；把历史无限追加，精度反而下降，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+        <li>
+          <h3>长任务需要状态外置</h3>
+          <p>编码与调研类任务经常超过单个上下文窗口。Anthropic 建议用压缩、结构化笔记与子 Agent 处理长程任务，把待办与中间产物写到上下文之外，再按需取回，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+        <li>
+          <h3>长上下文存在衰减</h3>
+          <p>Chroma 对 18 个模型的测试显示，输入越长，模型表现越不稳定，即使任务本身很简单。这意味着「都塞进去让模型自己找」不可靠，需要主动裁剪与检索，见 <a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener noreferrer">Context Rot</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>短期记忆是当前任务的工作台：目标、消息、工具结果、待办与关键决策，按需进入上下文，而不是全部堆积。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>会话状态的组成</h3>
+          <p>短期记忆至少包括当前目标、消息历史、工具调用与结果、待办与已完成项、关键决策与未决问题。Claude Agent SDK 把上下文管理作为运行时的一部分，说明这些状态需要统一管理而非散落在提示里，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+        <li>
+          <h3>会话与上下文的边界</h3>
+          <p>会话是可回看的完整记录，上下文是本次推理实际送入的片段，二者不能混为一谈。Managed Agents 把会话日志做成独立于上下文窗口的持久对象，harness 按需读取并决定保留什么，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+        <li>
+          <h3>压缩、笔记与清理</h3>
+          <p>当上下文接近上限，需要摘要压缩、结构化笔记与工具结果清理。Anthropic 的上下文工程实践描述了压缩、笔记与子 Agent 三种做法，并提醒压缩过度会丢掉事后才显重要的细节，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地时先定义状态结构，再决定每轮如何裁剪、哪些信息写进外部笔记、中断后如何恢复。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先定义状态结构</h3>
+          <p>给会话状态定一份最小结构：目标、待办、已完成、关键文件、待确认问题。把状态写成可序列化的对象而不是聊天记录，才能在中断后恢复，也方便人工审阅与跨任务复盘，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+        <li>
+          <h3>每轮裁剪后再调用</h3>
+          <p>每轮调用前按相关性挑选片段，清掉过期工具输出，保留近期改动与未决项。Chroma 的实验显示聚焦输入明显优于全量历史输入，裁剪不是省 token 而是保精度，见 <a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener noreferrer">Context Rot</a>。</p>
+        </li>
+        <li>
+          <h3>长任务用笔记与子 Agent</h3>
+          <p>让 Agent 把阶段进展写入外部笔记，完成后回读；搜索、调研类子任务交给子 Agent 隔离上下文。Anthropic 的实践显示子 Agent 可消耗大量 token 但只回传紧凑摘要，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+        <li>
+          <h3>中断后从状态恢复</h3>
+          <p>在检查点保存状态与待办，恢复时先读状态再继续，而不是重放全部对话。Managed Agents 的会话日志独立保存、可按需读取，为恢复提供了可借鉴的分层，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Claude Agent SDK 自带上下文管理；Managed Agents 把会话日志与上下文窗口解耦，支持压缩、按需读取与 2026 年 5 月加入的 dreaming 记忆整备。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>OpenAI 通过 Agents SDK 的会话与追踪、AgentKit 的 Agent Builder 管理多轮上下文，Agents API 则以托管运行时承接会话与工具调用记录。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Foundry Agent Service 以托管运行时与追踪记录多轮交互，Agent Framework 提供会话原语，让同一 Agent 在对话与任务间保留状态。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Google 以 ADK 的 Session 承载当前对话与状态，Gemini Enterprise 的 Agent Runtime 提供托管执行，Agent 记忆能力与运行时会话分层提供。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce 以 Atlas 推理与 Builder 定义的指令动作处理会话，Data Cloud 提供上下文数据；Einstein Trust Layer 约束会话数据的流转与留存。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先把短期记忆从聊天记录里抽出来，做成显式的任务状态，再按预算裁剪每轮上下文。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先做任务状态对象</h3>
+          <p>把短期记忆做成任务状态对象：目标、待办、已完成、关键文件、待确认。每个检查点保存一次，恢复时只读状态与最近产物，不重放整段对话。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>给上下文定预算</h3>
+          <p>为系统提示、工具输出、历史消息与检索片段分配 token 预算，超限先清工具结果再压缩历史；不把「窗口更大」当作不做裁剪的理由，裁剪规则要写进运行时。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>长任务用笔记兜底</h3>
+          <p>超过单个会话长度的任务，要求 Agent 在关键节点写外部笔记；笔记带时间与来源，恢复时先读笔记再决定重放哪些动作，避免重复踩坑。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Building agents with the Claude Agent SDK</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener noreferrer">Context Rot: How Increasing Input Tokens Impacts LLM Performance</a><span class="src-meta">Chroma · 2025-07</span></li>
+        <li><a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Scaling Managed Agents with stable interfaces</a><span class="src-meta">Anthropic · 2026-04</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-long-term-memory.html">长期记忆</a><a href="agent-instructions.html">指令与工作协议</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

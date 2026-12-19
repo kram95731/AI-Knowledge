@@ -1,0 +1,1854 @@
+[
+  {
+    "slug": "observability-board",
+    "title": "任务看板",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "看板",
+      "进度",
+      "阻塞"
+    ],
+    "lede": "任务看板把 Agent 运行投影成研发任务视图：进度、负责人、阻塞与等待项一屏可见，让人不用追问就能判断下一步。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "并行 Agent 越多，「现在谁在做什么、卡在哪」越难回答。看板是协作界面，不是装饰性的仪表盘。",
+      "points": [
+        {
+          "title": "任务级视图替代调用堆栈",
+          "body": "运维习惯按调用看系统，研发同学却按任务追问。Dify 为每次运行记录入口、日志与追踪，问题常出在共享配置或某个入口；看板应把这些证据收拢到任务卡片上，而不是让人翻日志，见 [Dify Agent](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "进度要可核验可追溯",
+          "body": "Agent 自报的百分比没有约束力。Anthropic 的多 Agent 研究系统让子 Agent 回传引用、由专责 Agent 归因，说明可核验的产物与出处才是进度；看板上的完成应绑定 diff、测试报告或评审记录，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "阻塞要有负责人",
+          "body": "长任务最常见的损耗是等待：等审批、等工具、等上游交接。Datadog 的 Agent 观测用交互图还原输入、工具调用与 Agent 间调用，便于发现死循环与错误工具；看板据此标出等待对象与升级路径，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "任务看板面向具体研发任务，展示状态、负责人、依赖、阻塞与待签核项；它是观测的入口视图，不是指标大屏。",
+      "points": [
+        {
+          "title": "卡片、列与责任字段",
+          "body": "看板的最小单位是任务卡片，至少包含目标、当前阶段、负责人、下一步动作与等待对象；列表示阶段而不是模型。卡片要能下钻到 trace 与回执，否则只是又一个状态表单，参见 [Dify Agent](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "识别阻塞与等待项",
+          "body": "阻塞分四类：缺信息、等工具或数据、等人审批、等上游交接。每类都要写明等待谁、已等多久、超时后升级给谁；只标「进行中」会掩盖真实排队。Arize 的根因分析也强调定位到具体环节，见 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "与编排共用状态源",
+          "body": "看板不应另建一套状态。它应与编排的检查点、交接记录和审批单读同一份状态源，避免「看板上已完成、编排里还在重试」的错位；Temporal 的持久执行把任务状态与重试、超时放在一起，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地顺序是先定任务状态，再定卡片字段，最后把看板接进每日站会与审批流程。",
+      "steps": [
+        {
+          "title": "从任务模板定义状态机",
+          "body": "先为 Q3 迭代 PRD 这类任务写出固定阶段，如澄清、检索、草拟、评审、签核；每阶段定义进入条件、退出产物与负责人。编排模板与检查点共用这套状态，避免每个 Agent 自定义术语，参考 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system) 中计划与子任务交接的做法。"
+        },
+        {
+          "title": "把证据挂在卡片上",
+          "body": "每张卡片必须附可打开的产物与来源：引用了哪些记忆、调用了哪些工具、产出在哪。Dify 的运行记录与追踪说明入口与日志可以定位问题，看板据此把「完成」定义为证据齐备，而不是 Agent 说了完成，见 [Dify Agent](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "让阻塞自动升级",
+          "body": "给每类等待设时限与责任人：审批超时通知签核人，工具失败触发重试与降级，交接卡住升级给主管 Agent。Temporal 把超时、重试与人工介入做成持久执行原语，看板只需展示状态与联系人，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把每次运行落成 trace，并在 2026 年由 Engine 自动发现问题、生成修复与监控回归；看板可把任务卡片直接关联到 trace 与回归结论，让「完成」有证据可查。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 的 AI Gateway 将每次模型调用记为可检索 trace，并允许通过 MCP 与 CLI 让 Agent 读取历史；适合把任务卡片下的调用证据做成自托管或云上的检索入口。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 在 2026 年用 Signal 持续审查生产 trace、聚类失败并给出根因，还提供 Agent 实验与 Agent-as-Judge；看板上的阻塞可以据此定位到具体失败簇。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 AI Agent Monitoring 用交互图展示输入、工具调用、Agent 间调用与输出，并关联质量、安全与成本；看板可把任务挂到这张图上，而不必自建一套调用视图。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把 trace、在线评估与数据集放在同一工作流，并维护 Discover 发现模式；适合把看板中的高风险任务与线上评估结果并排核对。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们先把看板做成研发任务的协作界面，而不是再买一套监控大屏。",
+      "items": [
+        {
+          "title": "任务卡必须能下钻到证据",
+          "body": "Q3 迭代 PRD 的每张卡片都给出负责人、当前阶段、等待对象与可打开产物；没有证据的「进行中」不进入站会汇报。第一版只支持四类研发任务，先把状态与产物字段定稳，再扩展视图。"
+        },
+        {
+          "title": "阻塞升级写进任务模板",
+          "body": "把等审批、等数据、等上游交接的时限与升级人写进任务模板，并与编排的超时、重试和人工审批共用配置；超过时限自动通知责任人，避免看板沦为只读展示。"
+        },
+        {
+          "title": "看板与回执共用同一份事实",
+          "body": "看板展示进度，回执保存谁发起、读了什么、产出什么、谁签核；两者读同一份运行记录，避免各说各话。对跨项目任务只展示摘要，敏感细节按权限下钻。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "observability-trace",
+      "orchestration-supervisor"
+    ]
+  },
+  {
+    "slug": "observability-trace",
+    "title": "Trace",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "Trace",
+      "调用链",
+      "下钻"
+    ],
+    "lede": "Trace 把一次 Agent 运行的模型调用、工具调用、交接、重试与审批串成可下钻的调用链，回答为什么慢、为什么错。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "没有统一 trace，跨模型、工具与子 Agent 的失败只能靠猜，定位一次长尾问题可能耗掉一周。",
+      "points": [
+        {
+          "title": "跨 Agent 的失败难以复现",
+          "body": "子 Agent 并行、交接与上下文压缩让同一输入也可能走出不同路径。Anthropic 指出生产追踪是定位多 Agent 失败的必要手段，因为过程难以复现；trace 至少要保存输入、工具返回与决策节点，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "调用链要跨服务保持上下文",
+          "body": "模型调用常发生在网关、检索与工具服务之间，缺了关联 ID，延迟与费用就变成孤立的点。Datadog 的 Agent 观测以交互图串联输入、工具调用、Agent 间调用与输出，说明链路要跨越组件边界，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "让 Trace 可被 Agent 检索",
+          "body": "排障时不想翻上千条 span。Langfuse 在 2026 年 11 月推出 AI Gateway，把每次调用落成可检索 trace，并支持通过 MCP 与 CLI 让 Agent 读取历史调用；trace 因此从存档变成可查询证据，见 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "Trace 是覆盖模型、工具、检索、交接、重试与审批的调用树，保存时序与输入输出；它不等于指标或审计日志。",
+      "points": [
+        {
+          "title": "每个 span 的必备字段",
+          "body": "每个 span 至少记录类型、起止时间、父节点、模型或工具标识、输入输出摘要、错误与重试次数；模型调用另记 token。字段缺失的 trace 只能看时序，无法做成本与质量归因，可参考 Datadog 的交互图字段设计，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "保存上下文与引用",
+          "body": "检索与工具结果往往决定结论对错，trace 要保存引用来源与版本，而不只是最终提示词。Anthropic 的系统让子 Agent 回传引用并由专责 Agent 归因，说明引用链是决策证据的一部分，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "采样与隐私边界",
+          "body": "全量保存提示词与工具返回既贵又敏感，应按任务等级决定全量或采样，并对凭据、个人信息做脱敏。Langfuse 保持开源自托管，并入 ClickHouse 后仍提供两种部署选择，适合按合规要求控制 trace 存放，见 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地分三步：统一 span 模型，打通跨组件关联，再让 trace 可检索、可下钻到证据与回放。",
+      "steps": [
+        {
+          "title": "先统一 span 与关联 ID",
+          "body": "参照 OpenTelemetry 一类开放追踪约定，为一次运行生成 trace id，并让模型调用入口、工具服务、子 Agent 与审批服务都传递同一个关联 id。上下文字段与事件名先定稿再接入，否则后期清洗成本很高，可参考 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway) 将调用落成可检索 trace 的做法。"
+        },
+        {
+          "title": "用交互图呈现多 Agent 协作",
+          "body": "把并行子 Agent、交接与重试画成图，而不是扁平日志；图上标出每个节点的耗时、错误与费用。Datadog 的 AI Agent Monitoring 用交互图展示输入、工具调用、Agent 间调用与输出，并关联质量、安全与成本，可作为视图设计的参照，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "让 trace 支撑回放与查询",
+          "body": "保存足够的输入、工具返回与配置版本，才能重放失败路径；同时提供按任务、模型、工具与错误的检索。LangSmith Engine 在 2026 年自动发现问题、生成修复并监控回归，前提正是 trace 可被程序消费，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 以 trace 还原 Agent 每一步调用，Evaluation 与 Engine 在此之上工作；2026 年 Engine 能自动发现问题、生成修复并监控回归，适合把 trace 作为排查与修复的共同底稿。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 以 trace 为核心，开源可自托管或云用；2026 年 11 月 AI Gateway 把每次模型调用落成可检索 trace，并支持 MCP 与 CLI 供 Agent 检索历史调用。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 用 Signal 持续审查生产 trace、聚类失败并给出根因，2026 年还推出 Swarm Observability 观察多 Agent 协作；同时维护开源 Phoenix，适合从 trace 直接追到失败簇。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 LLM Observability 在 2025 年扩展出 AI Agent Monitoring，以交互图展示输入、工具调用、Agent 间调用与输出，并关联质量、安全与成本。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把 trace 与在线评估、数据集、Discover 放在同一工作流，2026 年 2 月完成 8000 万美元 B 轮；强项是边看 trace 边验证修复。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们不做通用 APM，而是把 trace 做成研发任务可分享、可回放、可回写的证据链。",
+      "items": [
+        {
+          "title": "一次运行一条可分享的 trace",
+          "body": "把 trace 链接设为任务回执的必填项：研发同学点开就能看到模型、工具、交接与重试的时序，并能跳到原始产出。先在 Q3 迭代 PRD 任务上跑通，再推广到测试与发布流程。"
+        },
+        {
+          "title": "先保存引用，再保存提示词",
+          "body": "对长提示词与代码片段做摘要和引用，保留来源版本与工具返回的关键字段；这样既能支撑排障与回放，也能降低存储与泄露风险，便于后续接入脱敏策略。"
+        },
+        {
+          "title": "让排障结果回写 trace",
+          "body": "每次定位到根因后，在 trace 上标注根因分类、修复动作与验证结果，并汇入质量信号；这样同类失败下次出现时可以直接匹配，而不是重新调查。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "Langfuse joins ClickHouse",
+        "url": "https://langfuse.com/blog/joining-clickhouse",
+        "publisher": "Langfuse",
+        "date": "2026-01"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "observability-receipt",
+      "observability-failure-replay"
+    ]
+  },
+  {
+    "slug": "observability-receipt",
+    "title": "回执",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "回执",
+      "签核",
+      "证据"
+    ],
+    "lede": "回执是一份可验收的任务凭据：谁发起、读了什么、调了哪些工具、产出什么、谁签核；它让自动执行变成可追责的交付。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "Agent 说「做完了」不等于交付。没有回执，任务无法验收，出了问题也说不清是谁授权、基于什么信息决策。",
+      "points": [
+        {
+          "title": "验收需要可核对的事实",
+          "body": "代码评审与需求交付都靠证据说话。回执要列出产物位置、关联 diff、测试结果与审核记录，让验收人不必相信模型叙述；Anthropic 的 CitationAgent 为结论附上来源，正说明出处本身是交付物，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "授权链必须完整留存",
+          "body": "Agent 可能代人调用工具、改数据甚至发起发布，回执必须记录发起人、审批单与签核人。缺少授权链，事后无法回答谁批准了这次操作；Datadog 的 Agent 观测记录 Agent 间调用，为追溯授权边界提供线索，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "回执要能一键复查",
+          "body": "回执若只是文字总结，复查仍要翻日志。应把 trace、产物与签核记录互相链接，支持按任务重放；LangSmith 用 trace 还原每一步，并让 Engine 自动发现问题与监控回归，回执可复用同一套证据，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "回执面向单个任务或一次审批，固定记录发起、读取、执行、产出、签核五段；它可被检索与导出，但不是完整审计日志。",
+      "points": [
+        {
+          "title": "回执的五段固定结构",
+          "body": "回执最少五段：发起人与目标、读取的记忆与资料、工具调用与结果、产物及位置、签核人与结论。每段附时间、版本与责任人；结构固定才能做批量核查与统计。Dify 为每次运行记录入口、日志与追踪，可作为字段来源，见 [Dify Agent](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "读取记录与权限边界",
+          "body": "回执要写清读了哪些项目、文档与记忆，以及是否跨权限边界。对严格隔离的数据，只写引用 ID 与校验值，不复制原文；Langfuse 的自托管与云服务选择决定了这些记录存放在哪里，见 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        },
+        {
+          "title": "签核不是点确认",
+          "body": "签核要绑定具体版本与产物哈希：谁在何时、看过哪一版、同意了什么。条件签核要写明前提与遗留项；签核后任何再修改都应生成新回执。Temporal 的持久执行把人工介入做成原语，可借其状态机保证签核只发生一次，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地要把回执变成任务完成的必要条件：结构固定、证据可打开、签核可验证、过期可重签。",
+      "steps": [
+        {
+          "title": "在任务模板里定义回执字段",
+          "body": "与任务模板一起定义回执的必填字段：发起人、读取清单、工具调用摘要、产物链接、签核人与结论。字段由系统从 trace 与编排状态自动填充，只在缺失时要求人补充，避免靠 Agent 手写总结，参考 [Dify Agent](https://dify.ai/blog/introducing-new-dify-agent) 的运行记录方式。"
+        },
+        {
+          "title": "用签名与哈希绑定版本",
+          "body": "对产物生成哈希，对签核记录做签名，并把算法、时间与密钥标识一并保存；重签必须留痕。Temporal 的持久执行可保证签核步骤在失败后恢复到同一状态，避免重复签核或漏签，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "让回执进入验收与复盘",
+          "body": "把回执链接放进需求单、PR 与站会材料；验收以回执中的产物和测试结论为准，复盘以读取记录与工具结果为准。LangSmith 把 trace 与评估、自动修复放在同一流程，回执可引用这些结论而不必另建报告，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 用 trace 保存每一步，Engine 能自动发现问题、生成修复并监控回归；回执可以引用其 trace 与评估结论作为产物证据，减少人工整理。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 记录模型调用与提示版本，可自托管或云用；并入 ClickHouse 后仍是开源项目，AI Gateway 还支持 Agent 通过 MCP 与 CLI 读取历史，便于回执核对。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 面向生产 Agent 观测与评估，Signal 审查 trace 并给根因、Agent-as-Judge 生成评估信号；回执中的质量结论可直接引用这些发现。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 Agent 观测以交互图还原输入、工具调用、Agent 间调用与输出，并关联质量、安全与成本；适合为回执提供跨服务的调用证据。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把 trace、在线评估与数据集放进同一工作流，并维护 Discover；回执中的评估结论可以引用同一份实验记录，方便验收与复审。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们先让回执成为 Q3 迭代 PRD 每次 Agent 交付的附件，而不是事后补写的总结。",
+      "items": [
+        {
+          "title": "回执先服务 Q3 PRD 验收",
+          "body": "把回执作为 Q3 迭代 PRD 每次 Agent 交付的附件：列出读取的需求文档、生成的草稿、开过的评审与签核人。验收人只看回执与产物，不再依赖对话记录。"
+        },
+        {
+          "title": "签核与权限系统打通",
+          "body": "签核人来自权限系统，签核动作写回审批单；Agent 只能在授权范围内执行，越权请求直接拒绝。回执保存授权来源，便于审计与追责。"
+        },
+        {
+          "title": "回执可导出、可撤销",
+          "body": "支持按任务导出回执包，含 trace 链接与产物校验值；审批未完成或发现泄露时，标记录入撤销状态并保留原始记录，避免改写历史。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "Langfuse joins ClickHouse",
+        "url": "https://langfuse.com/blog/joining-clickhouse",
+        "publisher": "Langfuse",
+        "date": "2026-01"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "observability-audit-log",
+      "orchestration-human-approval"
+    ]
+  },
+  {
+    "slug": "observability-retry",
+    "title": "重试与恢复",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "重试",
+      "恢复",
+      "退避"
+    ],
+    "lede": "重试与恢复管理 Agent 任务的重试预算、退避、超时、幂等与断点续跑；它把失败从终点变成有边界的下一步。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "Agent 调用外部模型与工具，失败是常态。没有预算与断点，重试会放大成本，恢复会从零开始。",
+      "points": [
+        {
+          "title": "失败是常态，重试要有边界",
+          "body": "工具超时、限流与模型格式错误都会发生，无限重试会把小故障放大成费用与延迟事故。需要按任务设次数、退避与预算上限；Temporal 把自动重试、超时与人工介入做成持久执行原语，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "恢复不等于从头重跑",
+          "body": "长任务重跑会重复检索、重复写文件，甚至重复发消息。恢复要基于检查点续跑，并保证写入幂等；Anthropic 的多 Agent 研究系统把计划保存在外部存储、由子 Agent 回传结果，说明状态外置是恢复的前提，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "把失败路径留成证据",
+          "body": "每次重试的决定、间隔与结果都应写回 trace 与回执，否则团队不知道哪些失败来自偶发、哪些来自配置。Datadog 的观测关联错误工具调用与死循环，可用于区分重试与真正修复，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "重试与恢复是编排与观测的交界：它规定何时重试、如何退避、从哪续跑、何时升级；产出是任务最终状态与失败记录。",
+      "points": [
+        {
+          "title": "重试策略的四个参数",
+          "body": "至少定义可重试错误、最大次数、退避方式与总预算。对模型限流用指数退避加抖动，对参数错误直接失败；工具调用需带幂等键。Temporal 把这些控制做成任务代码之外的原语，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "检查点保存什么",
+          "body": "检查点要保存已完成步骤、中间产物、工具返回摘要、待审批项与上下文位置；恢复时只重放未完成部分。检查点过大反而拖慢写入，应保存引用与摘要；编排层的检查点与这里共用一套格式，参考 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system) 的计划与记忆做法。"
+        },
+        {
+          "title": "重试的升级与降级",
+          "body": "达到重试上限、连续同类错误或等待超过时限时应停止重试，升级给人或降级到确定性流程。升级要带已尝试路径与建议下一步；Datadog 的观测能指出死循环与错误工具调用，帮助判断是否该降级，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地时先定义错误分类，再把重试参数写进任务模板，最后让检查点与幂等写入成为默认能力。",
+      "steps": [
+        {
+          "title": "按错误类型分流",
+          "body": "先枚举可重试、不可重试与需人工三类错误：限流、超时、临时网络属于第一类，权限与参数错误属于第二类，数据冲突与审批阻塞属于第三类。每类绑定处理动作与预算，避免统一无脑重试；Temporal 的重试与超时原语可作为状态机骨架，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "检查点外置、写入幂等",
+          "body": "把步骤状态与中间产物写入持久存储，每次写入带任务 id 与步骤幂等键；恢复时先核对已提交结果再继续。Anthropic 的多 Agent 系统把计划与子任务结果放到上下文之外，正是为了压缩上下文并支持续跑，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "记录每次尝试并设置熔断",
+          "body": "每次重试写入 trace 事件，记录原因、等待时长与结果；同一任务在窗口内失败次数超阈值即熔断并升级。超时与人工升级应进入通知渠道并留下事件记录，相关做法可参考 [Temporal AI 方案](https://temporal.io/solutions/ai) 与 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的 trace 保留每一步与重试记录，Engine 在 2026 年自动发现问题、生成修复并监控回归；适合把失败与修复过程放在同一视图里核对。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 记录模型调用与提示版本，可自托管或云用；AI Gateway 将每次调用落成可检索 trace，便于追查重试由限流还是工具错误触发。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 用 Signal 持续审查生产 trace、聚类失败并给出根因，Agent-as-Judge 生成新评估信号；重试后仍失败的样本可直接进入调查。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 AI Agent Monitoring 关联延迟、错误工具调用、死循环与成本，能在交互图里看到重试发生在哪个节点；底层基于 OpenTelemetry。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把 trace、在线评估与数据集放在同一工作流，重试后的结果可以与修复前版本并排比较；Discover 用于发现反复出现的问题模式。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们先给最常失败的三类研发任务设重试预算，再把检查点与幂等做成默认能力。",
+      "items": [
+        {
+          "title": "先给三类任务设重试预算",
+          "body": "为检索类、代码生成类与审批类任务分别设定重试次数、超时与预算上限，并在看板标出已消耗预算；超过预算自动升级，不再静默重试。"
+        },
+        {
+          "title": "检查点进入任务模板",
+          "body": "把检查点写入与幂等键设为任务模板的默认字段，恢复时由编排读取上次检查点，失败时先核对已提交步骤再继续；禁止 Agent 自行决定是否从头重跑。"
+        },
+        {
+          "title": "把重试轨迹计入成本与质量",
+          "body": "统计每次重试带来的 token、费用与延迟增量，并把反复重试的任务列入失败样本；长期重试但最终成功的任务同样需要复盘，避免用重试掩盖配置问题。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "orchestration-checkpoint",
+      "orchestration-escalation"
+    ]
+  },
+  {
+    "slug": "observability-cost-latency",
+    "title": "成本与延迟",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "成本",
+      "延迟",
+      "Token"
+    ],
+    "lede": "成本与延迟把 Agent 运行拆到任务、模型与工具维度，统计 token、费用、等待与耗时，找出贵而慢的环节。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "Agent 的一次任务可能调用数十次模型与工具，账单和耗时都分散在各处；不按任务归集，就无法判断钱花得值不值。",
+      "points": [
+        {
+          "title": "账单不等于成本归因",
+          "body": "模型账单只按账号给出总额，团队需要知道哪个任务、哪个 Agent 用了多少。按任务、模型与工具打标签并汇总 token，才能找到最贵的步骤；Langfuse 的 AI Gateway 把每次模型调用落成可检索 trace，可作归集依据，见 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway)。"
+        },
+        {
+          "title": "延迟不只发生在模型",
+          "body": "端到端耗时由模型推理、工具等待、检索、排队与人工审批共同组成。只看模型延迟会误判，需把等待与执行分开统计。Datadog 的交互图能定位调用耗时与错误工具调用，便于判断慢在生成还是在等待，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "预算要前置而非事后",
+          "body": "只做事后报表无法阻止超支。应在任务发起时给出预算与告警阈值，运行中累计消耗，超限即暂停或升级。Datadog 把成本与延迟、质量、安全放在同一观测视图，说明成本要与其他结果一起判断，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "成本与延迟以任务为归集单位，向下拆到模型、工具、检索与人工等待；它既是账单视图，也是容量与体验指标。",
+      "points": [
+        {
+          "title": "需要计量的四类对象",
+          "body": "至少统计四类消耗：模型 token 与费用、工具调用次数与费用、检索与存储、人工审批等待。每类记录数量、单价与时间窗；没有单价的数据只能看趋势，不能做预算。Langfuse 的调用级 trace 可作为 token 归集的起点，见 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway)。"
+        },
+        {
+          "title": "延迟耗时的拆分口径",
+          "body": "把耗时拆成排队、模型、工具、检索、人工五段，并给出 P50 与 P95；对长尾任务单独看。只报平均值会掩盖少数慢任务，尤其是有多次重试或审批等待的任务。Datadog 的交互图与延迟指标可用于这个拆分，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "预算分配与配额约束",
+          "body": "预算按团队、项目与任务类型分配，配额限制单任务上限和并发；超限时暂停并通知。成本数据要与权限系统打通，避免个人 Agent 绕过配额。Temporal 的持久任务状态可用于在超限时安全暂停并恢复，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地从统一标签开始，再到运行中累计，最后把成本与延迟接进告警、预算和复盘。",
+      "steps": [
+        {
+          "title": "统一标签与计价口径",
+          "body": "所有模型与工具调用带任务 id、项目、Agent 与模型版本标签；费用按供应商单价折算并保留原始用量。对缓存、重试、失败调用分别计量，避免把重试成本摊进正常任务。参考 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway) 的调用级记录思路。"
+        },
+        {
+          "title": "运行中累计、超限即停",
+          "body": "编排在每个步骤后累加 token、费用与耗时，达到预算阈值发出预警，达到硬上限则暂停并升级；暂停点写入检查点。Temporal 的持久执行保证暂停与恢复不会丢状态，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "用任务与模型维度复盘",
+          "body": "按任务类型比较平均成本、P95 延迟与完成率，找出高成本低产出的组合；再决定换模型、缩减上下文或调整工具。Datadog 的观测把成本与质量、安全放在一起，适合作为复盘视图的参照，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的 trace 保留每次模型调用，Evaluation 管理数据集与评分；Engine 在 2026 年自动发现问题并监控回归，可把成本异常与质量变化放在同一排查中。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 的 AI Gateway 把每次模型调用落成可检索 trace，并可自托管或云用；调用级记录让团队按任务、模型与提示版本统计 token 与耗时。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 面向生产 Agent 的观测与评估，Signal 审查 trace、Agent-as-Judge 生成评估信号；适合把高成本或高延迟任务与质量结论一起分析。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 AI Agent Monitoring 在交互图中关联延迟、错误工具调用、死循环与质量、安全、成本，底层基于 OpenTelemetry；可直接复用其延迟与成本视图。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以观测—评估—发现定位生产 AI 基础设施，2026 年 2 月完成 8000 万美元 B 轮；产品覆盖 trace、在线评估与 Discover，便于并排比较成本与质量。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们先让每个任务有一张成本单，再把预算写进任务发起页，而不是月底才对账。",
+      "items": [
+        {
+          "title": "先看每任务账单",
+          "body": "为 Q3 迭代 PRD 的每个 Agent 任务生成成本单：模型、工具、重试各占多少，P95 延迟在哪一段；金额与用时同时展示，避免只看总账单。"
+        },
+        {
+          "title": "预算写进任务发起页",
+          "body": "发起任务时填写预算、时限与超限动作，如暂停或降级；系统在运行时累计并在超限时通知负责人，并按团队汇总；不做运行时拦截的预算只是建议。"
+        },
+        {
+          "title": "把高成本任务列入复盘",
+          "body": "每周挑出成本或延迟异常的任务，核对产出与人工替代成本，决定是否换模型、缩上下文或改用确定性流程；结论写回模板与团队记忆。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "agent-budget",
+      "observability-trace"
+    ]
+  },
+  {
+    "slug": "observability-quality-signals",
+    "title": "质量信号",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "评估",
+      "反馈",
+      "写回"
+    ],
+    "lede": "质量信号把评估结果、用户反馈与异常检测写回运行记录，让每个任务的质量有分数、有来源、能进入下一轮改进。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "任务跑完不等于做对。没有把质量写回运行记录，评估停在离线，线上问题只能靠人反复发现。",
+      "points": [
+        {
+          "title": "质量不能只在离线测评",
+          "body": "离线评测集覆盖已知场景，生产里的新输入、工具组合与权限边界才是长尾风险。Arize 在 2026 年用 Signal 持续审查生产 trace、聚类失败并给出根因，再以 Agent-as-Judge 生成新的评估信号，见 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "反馈不写回就会丢失",
+          "body": "用户在群里说「这段不对」，如果没有绑定到任务与 trace，很快被新消息淹没。要支持按任务收集评分、修正与原因，并写回运行记录；LangSmith 把 trace 与评估放在同一平台，便于回写，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        },
+        {
+          "title": "异常检测要找根因",
+          "body": "质量下降可能是模型升级、工具失败或检索漂移。仅看分数不够，要能下钻到失败样本与调用链。Datadog 在 2025 年扩展 Agent 观测时关联质量、安全与成本，说明质量信号需要与运行上下文一起看，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "质量信号是附着在任务与 trace 上的结论，来源含人工、自动评估、用户反馈与异常检测，带分数、原因与证据。",
+      "points": [
+        {
+          "title": "质量信号的四个来源",
+          "body": "人工复核、代码与 LLM 评估器、用户反馈、运行时异常各给一类信号；每类记录来源、评估人、时间与置信度。不同来源不直接求平均，按任务类型设权重与门槛。Braintrust 把 trace、在线评估与数据集放在同一工作流，见 [Braintrust B 轮](https://www.braintrust.dev/blog/announcing-series-b)。"
+        },
+        {
+          "title": "信号要能定位到片段",
+          "body": "只给整条任务打分会掩盖问题出在检索、工具还是生成。评估应能定位到具体片段与工具结果；Arize 的 Signal 将失败聚类并给出根因、Agent-as-Judge 生成评估信号，正是这种粒度，见 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "质量信号的写回与权限",
+          "body": "反馈可能含用户原文与敏感信息，回写前要脱敏并限定可见范围。评估规则与分数也要版本化，避免旧规则误伤新任务。Langfuse 可自托管或云用，适合把质量数据留在受控环境，见 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地先把任务完成定义成分数，再接入三类评估源，最后让低分任务自动进入复盘与样本库。",
+      "steps": [
+        {
+          "title": "定义可执行的评分表",
+          "body": "按任务类型定义完成度、正确性、引用充分性、安全与体验五类标准，每项给出可判定的 rubric 与证据要求；评分表版本化，变更要重跑基准。可参考 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax) 从真实行为生成评估信号的做法。"
+        },
+        {
+          "title": "在运行中采集反馈",
+          "body": "任务回执里放一键反馈与修正框，把评分、原因与修正后的产物绑定到 trace；自动评估器定期抽样复核。LangSmith 把评估与 trace 相连，可作为回写路径的参照，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        },
+        {
+          "title": "低分任务驱动复盘与回流",
+          "body": "低分或异常任务自动进入复盘队列，定位是模型、提示、工具还是数据问题；确认后的样本与修正写入评测集和团队记忆。Braintrust 的 Discover 用于发现模式，说明质量信号应能反哺数据集，见 [Braintrust B 轮](https://www.braintrust.dev/blog/announcing-series-b)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 提供 trace、Evaluation 与 Engine；Engine 在 2026 年自动发现问题、生成修复并监控回归，质量信号可以直接产生修复任务。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 是开源的 LLM 工程平台，覆盖 tracing、评估、提示管理与监控，可自托管或云用；2026 年并入 ClickHouse 后仍保持开源。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 用 Signal 持续审查生产 trace、聚类失败给根因，并以 Agent-as-Judge 生成评估信号；同时维护开源 Phoenix，强项是发现失败并验证修复。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 AI Agent Monitoring 把质量、安全与成本关联到同一条 Agent 调用链，并可检测错误工具调用与死循环；适合做线上质量信号的统一入口。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以观测—评估—发现定位生产 AI 基础设施，2026 年 2 月完成 8000 万美元 B 轮，客户包括 Notion、Replit、Cloudflare；强项是评估与生产观测同一工作流。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们先在回执上放质量栏，再把用户反馈入口放到产出旁边，让信号随手产生。",
+      "items": [
+        {
+          "title": "每张回执有质量栏",
+          "body": "在任务回执中固定展示完成度、正确性与人工评分，低分标红并要求说明；Q3 迭代 PRD 任务先试运行，一周后回看评分分布。"
+        },
+        {
+          "title": "反馈入口放在用户手边",
+          "body": "在群聊与文档的 Agent 产出旁放「有用 / 待修正」入口，反馈自动关联任务、trace 与产物版本，避免事后回忆；敏感内容先脱敏再入库。"
+        },
+        {
+          "title": "评估结论进发布与复盘",
+          "body": "把质量信号按周汇总成趋势，与发布记录对齐；连续下降时触发评审，并检查是模型、工具还是数据变更导致，结论写进复盘，避免拿单次演示解释。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "Langfuse joins ClickHouse",
+        "url": "https://langfuse.com/blog/joining-clickhouse",
+        "publisher": "Langfuse",
+        "date": "2026-01"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "agent-eval",
+      "observability-failure-replay"
+    ]
+  },
+  {
+    "slug": "observability-alerting",
+    "title": "告警与归因",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "告警",
+      "根因",
+      "通知"
+    ],
+    "lede": "告警与归因在失败、超时或成本异常时触发通知，并把告警定位到具体任务、调用与根因，避免只报出错了。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "告警多了会被忽略，少了又漏掉事故。关键不是有告警，而是每条告警都能追到责任人与根因。",
+      "points": [
+        {
+          "title": "告警必须带上下文",
+          "body": "只发「任务失败」的通知无法行动。告警应带任务 id、失败步骤、最近一次错误、重试次数与责任人链接，让收到的人能直接下钻。Datadog 用交互图定位错误工具调用与死循环，可作为告警上下文的来源，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "根因在链路里，不在指标里",
+          "body": "延迟升高可能来自工具等待、模型限流或人工审批；只看聚合指标会指错方向。需要把告警关联到 span 与失败聚类；Arize 的 Signal 持续审查生产 trace、聚类失败并给出根因，见 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "通知要闭环到处置",
+          "body": "告警发出后必须有认领、升级与关闭动作，否则会堆积。要定义严重级别、通知渠道、响应时限与升级人；Temporal 把超时与人工介入做成持久执行原语，适合保证告警后续步骤不丢，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "告警与归因由阈值、检测、根因定位、通知与处置记录组成；它消费观测数据，产出可追踪的事件单。",
+      "points": [
+        {
+          "title": "阈值分静态与动态",
+          "body": "静态阈值用于预算与超时，动态基线用于发现相对平常的异常；两类告警要分开设，避免互相淹没。阈值要按任务类型与时间窗调整。Datadog 的观测覆盖延迟、错误工具调用与死循环等信号，可作阈值来源，见 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "根因定位的三个层次",
+          "body": "第一层定位任务与步骤，第二层定位模型、工具、检索或人工等待，第三层定位变更，包括提示、模型版本、权限或数据。告警单要记录归因结论与证据链接；Arize 的失败聚类与根因分析提供了逐层下钻的样例，见 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "通知路由与超时升级",
+          "body": "按任务负责人、项目值班与严重级别路由，避免所有告警发给所有人；未认领超时就升级。通知内容应屏蔽敏感字段，只给链接与摘要。Langfuse 的自托管选择允许把告警数据留在受控环境，见 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "先把告警对象定义清楚，再建立归因流程与处置闭环，最后用复盘降低重复告警。",
+      "steps": [
+        {
+          "title": "按任务设 SLO 与告警等级",
+          "body": "为任务定义完成时限、失败率与单任务成本上限，分为提示、预警与事故三级；每级对应通知渠道与响应时限。阈值先在少量任务上试跑，再推广到全团队，可参考 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/) 的延迟与错误指标。"
+        },
+        {
+          "title": "自动归因到步骤与变更",
+          "body": "告警触发时自动附带失败 span、最近一次配置变更、模型与工具版本及重试记录；能聚类的先聚类再通知。Arize 的 Signal 持续审查 trace 并给出根因，说明自动归因可以减少人工分诊，见 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "把处置写回并复盘",
+          "body": "认领、降级、回滚与关闭都记录在事件单，并关联回执与 trace；同类告警重复出现时触发根因修复。Temporal 的持久执行保证升级与人工介入不会因进程重启而丢失，见 [Temporal AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的 Engine 在 2026 年自动发现问题、生成修复并监控回归，适合把告警后续的修复与验证串起来；trace 提供告警上下文。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 的 trace 与 AI Gateway 记录每次模型调用，可通过 MCP 与 CLI 让 Agent 读取历史，便于告警分诊时查询；自托管适合数据受控场景。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 的 Signal 持续审查生产 trace、聚类失败并给出根因，2026 年还推出 Swarm Observability；适合把告警从「有异常」推进到「哪里坏」。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 AI Agent Monitoring 监测延迟、错误工具调用、死循环，并关联质量、安全与成本，依托既有告警体系通知责任人；底层基于 OpenTelemetry。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把 trace、在线评估与 Discover 放在同一工作流，可对质量变化做持续观察；2026 年 2 月完成 8000 万美元 B 轮。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们只发可行动的告警，先把成本异常与审批阻塞两类场景做出闭环。",
+      "items": [
+        {
+          "title": "告警只发可行动项",
+          "body": "每条告警写明谁、在什么任务、哪一步、建议动作；无法给出下一步的阈值先不启用，避免噪音。先在成本与审批阻塞两类场景试点，再扩展。"
+        },
+        {
+          "title": "建立值班与升级表",
+          "body": "按项目设第一响应人与升级人，规定认领与关闭时限；超时自动升级并记录在事件单，避免告警无主。第一响应人须在值班表中可见，升级路径写进运行手册。"
+        },
+        {
+          "title": "告警复盘进入团队记忆",
+          "body": "每周汇总重复告警与根因，把有效修法写入运行手册与团队记忆，并同步调整阈值；对长期无行动的阈值直接下线，让告警数量随治理成熟而下降。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "Langfuse joins ClickHouse",
+        "url": "https://langfuse.com/blog/joining-clickhouse",
+        "publisher": "Langfuse",
+        "date": "2026-01"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "orchestration-escalation",
+      "observability-trace"
+    ]
+  },
+  {
+    "slug": "observability-audit-log",
+    "title": "审计日志",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "审计",
+      "不可篡改",
+      "合规"
+    ],
+    "lede": "审计日志保存 Agent 的操作、权限与签核记录，做到不可篡改、可检索与可追责；它面向合规与事后调查。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "Agent 能改代码、发消息、调外部系统，事后必须能回答谁授权、做了什么、谁签核；这已超出普通可观测性的范围。",
+      "points": [
+        {
+          "title": "可观测不等于可审计",
+          "body": "Trace 为排障可采样、可清理，审计日志却要求完整、连续且能证明未被修改。Datadog 的 Audit Trail 记录用户与 Agent 代为执行的操作，事件可按用户、方法与时间检索，见 [Datadog Audit Trail](https://docs.datadoghq.com/account_management/audit_trail/)。"
+        },
+        {
+          "title": "合规要求留下问责线索",
+          "body": "NIST 的生成式 AI 风险框架强调在治理与监测中保留人工监督与责任线索；OWASP 也把过度代理与敏感信息泄露列为 LLM 应用的主要风险，见 [NIST 生成式 AI 风险框架](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) 与 [OWASP LLM Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)。"
+        },
+        {
+          "title": "审计记录必须防篡改",
+          "body": "普通数据库可由管理员改写，事故后难以取信。审计日志要用追加写入、哈希链或外部存证，并限制删除与修改权限；Langfuse 的开源自托管与云服务两种形态，说明数据存放位置本身就是审计边界，见 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "审计日志是围绕身份、动作、对象、结果与审批的只追加记录，覆盖人、Agent 与系统；它是证据，不是排障视图。",
+      "points": [
+        {
+          "title": "审计事件的五元组",
+          "body": "每条事件记录谁（人或 Agent）做了什么、对哪个对象、结果如何、依据哪次授权。Agent 事件还要带父任务与发起人；缺少授权依据的事件无法追责。Datadog 的 Audit Trail 可按用户拆分人和 Agent 代执行的动作，见 [Datadog Audit Trail](https://docs.datadoghq.com/account_management/audit_trail/)。"
+        },
+        {
+          "title": "只追加存储与哈希链",
+          "body": "日志表只允许插入，不允许更新与删除；每条事件带前一条哈希，定期把根哈希写入外部存证。删除窗口与归档策略要单独审批。NIST 的框架强调持续监测与事件披露，可作为审计策略的依据，见 [NIST 生成式 AI 风险框架](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)。"
+        },
+        {
+          "title": "读取权限与保留边界",
+          "body": "审计日志的读取也要分级：普通研发看任务相关记录，安全与管理看全量；保留期按合规要求设定并带到期提醒。OWASP 将敏感信息泄露与过度代理列为风险，见 [OWASP LLM Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地顺序是先定义审计事件模型，再做防篡改存储，最后把审计接入审批、告警与定期核查。",
+      "steps": [
+        {
+          "title": "与身份、权限系统共用事件源",
+          "body": "把 Agent 与人的操作统一到身份系统：谁发起、代表谁、哪个 Agent 版本、权限范围。事件在动作发生处同步写入，不依赖事后补齐；Datadog 的 Audit Trail 把用户与 Agent 代执行的动作区分开，可见 [Datadog Audit Trail](https://docs.datadoghq.com/account_management/audit_trail/)。"
+        },
+        {
+          "title": "追加写入、锚定外部",
+          "body": "使用只追加存储与哈希链，按小时或按事件量把根哈希提交到独立存证；校验任务定期重算。Langfuse 保持开源自托管，可作为观测与审计数据留在内网的部署选项，见 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        },
+        {
+          "title": "按风险事件定期核查",
+          "body": "每月抽查高权限操作：发布、数据删除、权限变更、外部发送与审批绕过；发现异常启动调查并保留原始记录。OWASP 的过度代理风险提示这类操作需最小权限与人工审批，见 [OWASP LLM Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的 trace 与 Engine 提供 Agent 运行证据，但审计不可替代；Engine 在 2026 年自动发现问题、生成修复并监控回归，适合作为审计后的整改手段。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 开源且可自托管，2026 年 1 月并入 ClickHouse 后仍提供云与自托管两种选择；适合把审计与观测数据留在受控环境，满足边界要求。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 与开源 Phoenix 面向生产 Agent 观测评估，Signal 审查 trace 并给出根因；适合为审计调查补足失败证据，而非保存完整操作记录。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 提供 Audit Trail 记录用户与 Agent 代执行的操作，可按用户、方法与状态检索并导出；与 Agent 观测结合，可把审计事件关联到调用链。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把 trace、在线评估与数据集放在同一工作流，Discover 用于发现模式；审计调查时可用于核对模型行为与评估结论，不能替代审计日志。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们先保全高权限操作，再把回执与审计的签核记录合并为一份只追加的事实。",
+      "items": [
+        {
+          "title": "先保全高权限操作",
+          "body": "第一版只审计发布、改权限、删数据、外部发送与审批动作；记录发起人、Agent 版本、授权依据与结果，先覆盖高权限角色，其他操作后续接入。"
+        },
+        {
+          "title": "审计与回执共用签核事件",
+          "body": "签核动作只写一次，同时进入回执与审计日志，避免两套记录不一致；审计日志只追加，回执可展示摘要，二者用同一事件 id 关联。"
+        },
+        {
+          "title": "季度做一次取证演练",
+          "body": "随机抽取一次任务，要求仅凭审计日志还原授权、执行与签核过程；还原失败的缺口写进整改清单，并补齐事件字段，演练结果向安全负责人汇报。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "Langfuse joins ClickHouse",
+        "url": "https://langfuse.com/blog/joining-clickhouse",
+        "publisher": "Langfuse",
+        "date": "2026-01"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      },
+      {
+        "title": "OWASP Top 10 for LLM Applications 2025",
+        "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+        "publisher": "OWASP",
+        "date": "2025"
+      },
+      {
+        "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "publisher": "NIST",
+        "date": "2024-07"
+      },
+      {
+        "title": "Datadog Audit Trail",
+        "url": "https://docs.datadoghq.com/account_management/audit_trail/",
+        "publisher": "Datadog",
+        "date": "2026"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "agent-permissions",
+      "orchestration-human-approval"
+    ]
+  },
+  {
+    "slug": "observability-failure-replay",
+    "title": "失败样本回流",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "失败样本",
+      "评测集",
+      "团队记忆"
+    ],
+    "lede": "失败样本回流把失败 trace、人工修正与审核结论送入评测集和团队记忆，让一次排障变成可复用的组织经验。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "失败处理完往往就结束了，下次遇到同类问题仍从零排查；回流机制决定团队是积累经验，还是重复交学费。",
+      "points": [
+        {
+          "title": "失败 trace 是稀缺资产",
+          "body": "生产失败包含真实输入、工具组合与边界条件，离线很难构造。Arize 在 2026 年用 Signal 审查 trace、聚类失败并给出根因，并以 Agent-as-Judge 生成新评估信号；把失败自动回流，系统才越用越聪明，见 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "人工修正是高质量标签",
+          "body": "工程师在群里纠正的一段话、改过的一版 PRD 或测试用例，往往比打分更有价值。若修正只留在对话里，就不会进入回归集；要把修正与失败 trace 成对保存，参考 [Datadog Agent 观测](https://www.datadoghq.com/products/ai/agent-observability/) 把输入、工具调用与输出连起来的做法。"
+        },
+        {
+          "title": "修复效果需要被验证",
+          "body": "样本回流后应触发回归与版本比较，确认修复有效且没有引入新问题。LangSmith Engine 在 2026 年自动发现问题、生成修复并监控回归，说明失败样本只有进入验证流程才算闭环，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "失败样本回流是一条从运行记录到评测资产的处理链，包含失败判定、人工修正、脱敏、标注、入集与回归验证。",
+      "points": [
+        {
+          "title": "失败样本的固定结构",
+          "body": "每条样本由输入、期望输出、实际轨迹、失败类型、修正与标注人组成，并保留来源任务与模型版本。缺修正的样本只能做负例，不能做回归。可参考 [Arize AX](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax) 将失败聚类与评估信号关联的做法。"
+        },
+        {
+          "title": "入集前的筛选与去重",
+          "body": "不是所有失败都值得入集：偶发网络错误、一次性权限问题优先级低；重复模式优先。入集前做去重、脱敏与置信度标注，避免评测集被噪声淹没。Braintrust 把数据集、评分器与实验串成流程，见 [Braintrust B 轮](https://www.braintrust.dev/blog/announcing-series-b)。"
+        },
+        {
+          "title": "同时写回团队记忆",
+          "body": "失败模式、修复方案与审核结论要写进团队记忆，供后续 Agent 检索；记忆条目要带来源与适用范围。Langfuse 通过 MCP 与 CLI 让 Agent 读取历史调用，说明运行证据可以成为检索对象，见 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地要给失败一个固定入口：从 trace 标记失败，经人工修正与筛选，再进入评测集、回归与记忆。",
+      "steps": [
+        {
+          "title": "在 trace 上标记失败",
+          "body": "在回执与 trace 上增加失败标记与失败类型，包括理解错误、工具错误、越权、格式与超时，允许 reviewer 一键转样本。Anthropic 的系统要求子 Agent 回传引用，失败样本也应保留原始来源，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "人工修正并脱敏",
+          "body": "把修正后的产物与理由一起记录，去掉密钥、客户数据与个人信息；对不确定的修正标注置信度。Dify 为每次运行记录入口、日志与追踪，可作为导出原始上下文的入口，见 [Dify Agent](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "进入回归集与门禁",
+          "body": "高价值样本进入按任务类型分组的回归集，每次提示、工具或模型变更都重跑；关键样本不通过则阻断发布。LangSmith 的评估与 Engine 回归监控、Braintrust 的数据集与实验可作参照，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine) 与 [Braintrust B 轮](https://www.braintrust.dev/blog/announcing-series-b)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的 Evaluation 管理数据集与评分，Engine 在 2026 年自动发现问题、生成修复并监控回归；失败 trace 可直接转为回归用例。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 提供 tracing、评估与提示管理，AI Gateway 落成可检索 trace，并支持 MCP 与 CLI 供 Agent 读取历史；适合回查失败样本的原始调用。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 在 2026 年用 Signal 审查生产 trace、聚类失败并给出根因，Agent-as-Judge 生成评估信号；强项正是把生产失败变回评估资产。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 的 AI Agent Monitoring 用交互图还原输入、工具调用、Agent 间调用与输出，并关联质量与成本；失败样本可沿图截取完整上下文。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以观测—评估—发现定位生产 AI 基础设施，产品覆盖 trace、在线评估、数据集与 Discover；适合把失败样本沉淀为可比较的数据集。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们要求每个失败在关闭前留下一条样本，并让样本同时进入评测集与团队记忆。",
+      "items": [
+        {
+          "title": "失败必须带一条样本",
+          "body": "任务失败关闭前，责任人要提交失败类型与修正建议，系统自动生成样本草稿；没有样本的失败不计入闭环，周会直接对这些任务提问。"
+        },
+        {
+          "title": "评测集与团队记忆同源",
+          "body": "样本入集时同时生成记忆条目，两者共用来源、权限与版本；项目记忆只在项目内可见，避免敏感修正跨项目扩散；记忆条目要定期复核有效性。"
+        },
+        {
+          "title": "用回归门禁防止复发",
+          "body": "把高频失败样本设为发布门禁用例，提示词、工具或模型变化都要重跑并对比指标；连续通过的样本定期复核是否过时，过时的移出回归集。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "agent-eval",
+      "eval-datasets"
+    ]
+  },
+  {
+    "slug": "observability-data-retention",
+    "title": "数据保留与脱敏",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": [
+      "保留",
+      "脱敏",
+      "合规"
+    ],
+    "lede": "数据保留与脱敏规定观测数据存多久、谁能看、如何脱敏与清理，在排障价值和合规风险之间划出边界。",
+    "kind": "sub",
+    "parent": "agent-observability",
+    "why": {
+      "intro": "观测数据里混着提示词、代码、客户信息与密钥。全量永久保存既增加泄露面，也让合规无法交代。",
+      "points": [
+        {
+          "title": "观测数据本身是敏感数据",
+          "body": "提示词可能带客户数据、内部代码与凭据，工具返回可能含个人信息。OWASP 将敏感信息泄露列为 LLM 应用的主要风险，观测系统必须默认最小化采集并脱敏，见 [OWASP LLM Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)。"
+        },
+        {
+          "title": "不清理就是持续积累风险",
+          "body": "日志与 trace 的价值随时间下降，泄露风险却持续存在。按数据类型设保留期、到期自动清理、保留必要统计，是观测系统的默认设置而非可选项。NIST 的生成式 AI 框架强调生命周期内的风险监测，见 [NIST 生成式 AI 风险框架](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)。"
+        },
+        {
+          "title": "存放位置决定合规边界",
+          "body": "数据留在境内还是境外、在云上还是内网，决定了适用的合规要求。Langfuse 保持开源自托管，2026 年并入 ClickHouse 后仍提供云与自托管两种选择，可按边界选择部署形态，见 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "数据保留与脱敏覆盖采集、存储、访问、导出与销毁五个环节，对象包括 trace、日志、回执、评估样本与备份。",
+      "points": [
+        {
+          "title": "数据分级与分类口径",
+          "body": "按敏感程度分四级：公开、内部、机密、受限，其中受限级含个人信息与密钥；每级对应采集范围、加密方式、可见角色与保留期。分类要在采集时完成，不能等出事再补。OWASP 的敏感信息泄露风险提示了源头治理的必要，见 [OWASP LLM Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)。"
+        },
+        {
+          "title": "脱敏在入口完成",
+          "body": "在 trace 写入前对密钥、身份证、手机号、客户名单做掩码或哈希，保留可关联的替代标识；对需要原文排障的场景走临时授权与到期回收。Langfuse 的 AI Gateway 把调用落成可检索 trace，脱敏必须在写入这类系统前完成，见 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway)。"
+        },
+        {
+          "title": "保留期、归档与销毁",
+          "body": "按类型设定保留期：trace 短期、回执中期、审计日志长期且不可改；到期转为统计后删除原文，销毁要能证明。备份与导出同样受保留期约束。NIST 强调生命周期监测与事件披露，可作为策略依据，见 [NIST 生成式 AI 风险框架](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地顺序是先做数据分类与采集清单，再在写入前脱敏，最后配置保留期、销毁与例行核查。",
+      "steps": [
+        {
+          "title": "先列数据清单与来源",
+          "body": "逐项列出 trace、日志、回执、样本、备份里存了什么、从哪来、给谁看；标注含个人信息与密钥的字段。清单与权限系统绑定，新字段接入前必须补登记。OWASP 的 LLM 风险清单可作为起点，见 [OWASP LLM Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)。"
+        },
+        {
+          "title": "写入前脱敏与最小化",
+          "body": "在 SDK 与网关层做字段白名单，默认不采集原文；对必要字段做掩码、哈希或令牌化，保留关联能力。脱敏规则版本化，规则变更需回归验证不影响排障。可参考 [Langfuse AI Gateway](https://langfuse.com/blog/introducing-gateway) 把每次调用落成 trace 的方式。"
+        },
+        {
+          "title": "设保留期、自动清理与核查",
+          "body": "按分类设置保留期与归档策略，到期自动删除或聚合；审计日志单独长期保存。每季度抽样核查残留敏感信息与超期数据，结果纳入合规报告并保留核查记录，参考 [Langfuse 并入 ClickHouse](https://langfuse.com/blog/joining-clickhouse) 中的部署选择。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 覆盖 trace 与评估数据集，Engine 自动发现并监控回归；评估数据集往往保留真实输入，接入前需确认脱敏、访问范围与保留期。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 开源、可自托管或云用，2026 年 1 月并入 ClickHouse 后仍保持开源；可按合规要求选择数据存放位置，并通过 AI Gateway 记录可检索 trace。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 与开源 Phoenix 面向生产 Agent 观测评估，Signal 审查 trace 并生成评估信号；使用时要明确保留原始 trace 的必要性与脱敏边界。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "Datadog 把 Agent 观测纳入既有可观测平台，底层基于 OpenTelemetry；选择它意味着观测数据的保留与访问要沿用平台侧的治理策略。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把 trace、在线评估与数据集放在同一工作流，2026 年 2 月完成 8000 万美元 B 轮；数据集是长期资产，需在采集与保留策略中单独管理。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们先把脱敏放在采集入口，再把保留期写进数据字典，最后用季度核查兜底。",
+      "items": [
+        {
+          "title": "先做脱敏再谈全量",
+          "body": "上线前即启用字段白名单与掩码，密钥与个人信息不入原文；需要原文排障的走临时授权。Q3 迭代 PRD 的 trace 先按内部级管理，客户数据按受限级。"
+        },
+        {
+          "title": "保留期写进数据字典",
+          "body": "为 trace、日志、回执、样本与审计日志分别写明保留期、归档与销毁方式；到期自动清理并生成记录，按季度复核，避免无限增长。"
+        },
+        {
+          "title": "每季度做一次合规核查",
+          "body": "抽查访问日志、导出记录与残留敏感字段；发现越权或超期立即整改，并把规则变更同步给评测集与团队记忆，形成整改单，保持边界一致。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "Langfuse joins ClickHouse",
+        "url": "https://langfuse.com/blog/joining-clickhouse",
+        "publisher": "Langfuse",
+        "date": "2026-01"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      },
+      {
+        "title": "OWASP Top 10 for LLM Applications 2025",
+        "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+        "publisher": "OWASP",
+        "date": "2025"
+      },
+      {
+        "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "publisher": "NIST",
+        "date": "2024-07"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-observability",
+      "agent-permissions",
+      "observability-audit-log"
+    ]
+  }
+]

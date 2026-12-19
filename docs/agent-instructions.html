@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指令与工作协议 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="指令与工作协议把角色目标翻译成 Agent 每次运行都要遵守的任务边界、输出格式、停止条件与升级规则，是 Agent 可被复现、可被追责的文本依据。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">指令与工作协议</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>指令与工作协议</h1>
+    <p class="lede">指令与工作协议把角色目标翻译成 Agent 每次运行都要遵守的任务边界、输出格式、停止条件与升级规则，是 Agent 可被复现、可被追责的文本依据。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">指令</span><span class="tag">工作协议</span><span class="tag">停止条件</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>提示词只在演示里够用；一旦 Agent 要反复运行并与他人协作，指令就必须先成为可评审、可版本化的工作协议。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>自然语言提示难以复现</h3>
+          <p>同一句提示在不同运行中给出不同结果，团队无法说明为何这次做得不同。OpenAI 实践指南把指令列为 Agent 的基础构件，强调清晰的任务描述与边界；没有稳定协议，结果只能靠运气，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">OpenAI 实践指南</a>。</p>
+        </li>
+        <li>
+          <h3>协作需要显式协议</h3>
+          <p>Agent 交接给下一位执行者或人审时，接收方需要知道目标、产物、未决问题与停止条件。Claude Agent SDK 把运行时与上下文管理开放出来，让这些约定能在不同任务之间复用，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+        <li>
+          <h3>出错时需要归因文本</h3>
+          <p>当 Agent 越界或漏做，团队要能回到指令定位是边界没写清还是执行偏离。Managed Agents 把会话日志独立于上下文窗口保存，让每次运行都可回看，指令文本因此成为归因的第一落点，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>指令与工作协议是一组分层文本：系统角色、任务步骤、输出格式、停止与升级规则，缺一层都会引出歧义。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>任务边界与输入</h3>
+          <p>协议先限定任务范围、可用输入与前置条件，避免 Agent 自行扩大问题。Agentforce 的 Agent Script 把确定性流程与自然语言推理写进同一定义，边界与自由度的配比可以在定义层写清，见 <a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Agentforce Builder</a>。</p>
+        </li>
+        <li>
+          <h3>输出格式与证据位</h3>
+          <p>输出要规定结构、字段与必须附带的证据，例如改动文件、测试结果或引用来源。OpenAI 的 AgentKit 把 Agent Builder 与 Evals 放在同一平台，说明格式与质量需要同时被定义，见 <a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">AgentKit</a>。</p>
+        </li>
+        <li>
+          <h3>停止、升级与交接</h3>
+          <p>这是指令里最容易被省略的部分：做到什么程度停、遇到阻塞找谁、交给下一位时留下什么。Anthropic 建议设置最大迭代与人类检查点，升级与交接规则应写成明确的触发条件，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>写协议时按「角色—任务—格式—停止—升级」五段起草，再用历史任务回放检验每一段是否真正约束了行为。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先写不变量再写步骤</h3>
+          <p>不变的是角色、边界与证据要求，可变的是具体操作步骤。Claude Agent SDK 让开发者把系统指令、工具与上下文组织成可复用配置，协议中的不变量应与可变步骤分开维护，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+        <li>
+          <h3>给输出定结构与证据</h3>
+          <p>要求 Agent 按固定字段输出，并为结论留下证据位，如文件路径、测试命令或来源链接。OpenAI 实践指南强调清晰指令与明确工具描述，结构化输出本身就是减少歧义的一种指令，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">OpenAI 实践指南</a>。</p>
+        </li>
+        <li>
+          <h3>用回放测协议边界</h3>
+          <p>把历史任务和典型越界场景放进回放，观察 Agent 是否在应该停下的地方停下。Managed Agents 的会话日志独立于上下文，能按任务回看哪一步偏离了协议，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+        <li>
+          <h3>把升级写成真规则</h3>
+          <p>不要写「必要时升级」，要写清权限不足、信息冲突、多次重试仍失败等可判定条件及对应责任人。OpenAI 实践指南把护栏与人工介入视为 Agent 的基本组成，升级规则属于同一层约束，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">OpenAI 实践指南</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Claude Agent SDK 以系统指令、允许工具与权限模式组织 Agent 循环；Managed Agents 把会话与 harness 分离，检查点与重启都围绕稳定协议展开。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>Agents SDK 用指令、工具与护栏驱动循环；AgentKit 的 Agent Builder 把提示、工具与评测放在同一工作台，指令变更可直接进入 Evals 对比。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Foundry Agent Service 的 prompt Agent 以指令定义行为，hosted Agent 允许自带代码；平台统一提供工具池与追踪，便于把指令效果与执行记录对齐。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Gemini Enterprise 与 ADK 用声明式 Agent 定义承载指令、工具与回调，Agent Runtime 负责执行，便于把同一份指令复用到不同环境。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce Builder 用主题、指令与动作定义 Agent，Agent Script 把规则写成可读文本，确定性流程与自然语言推理可以在同一份定义里约束。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先为每类 Agent 写一页工作协议，把它当作与生产代码同级的资产来评审和发布。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先写一页工作协议</h3>
+          <p>每类 Agent 先有一页协议：角色、任务边界、输出字段、停止条件与升级对象。先供人评审，再翻译成系统的提示与配置，避免直接在提示框里改。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把协议纳入评审</h3>
+          <p>让产品、研发与安全一起评审协议，重点看输出格式能否验收、升级条件是否可判定；评审记录与协议版本一起保存，便于线上出问题时追责，并把结论同步给值班同学。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用回放定位协议漏洞</h3>
+          <p>每月挑失败任务回放，判断问题出在指令、工具还是权限；只修指令能解决的，不要把问题推给更长上下文或更强模型，并定期更新回放案例集。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">A practical guide to building agents</a><span class="src-meta">OpenAI · 2025</span></li>
+        <li><a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Building agents with the Claude Agent SDK</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Scaling Managed Agents with stable interfaces</a><span class="src-meta">Anthropic · 2026-04</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-role-goal.html">角色与目标</a><a href="agent-tools.html">工具</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

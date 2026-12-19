@@ -1,0 +1,824 @@
+[
+  {
+    "slug": "layer-entry",
+    "title": "工作场景",
+    "group": "layer-entry",
+    "groupLabel": "工作场景",
+    "kicker": "01 / APPLICATION · LAYER",
+    "tags": [
+      "入口",
+      "协作",
+      "场景"
+    ],
+    "lede": "工作场景是六层协作架构的第一层：它决定人在哪里发起任务、上下文从哪里来、结果回到哪里验收。入口若只剩一个对话框，后面的 Agent、知识与治理都拿不到真实任务。",
+    "why": {
+      "intro": "Agent 能执行多步任务，但任务若不能在工作现场被发起、被授权、被验收，能力就停在演示里，团队得到的只是更快的聊天，而不是可追责的交付。",
+      "points": [
+        {
+          "title": "Agent 离场就失去上下文",
+          "body": "Slack 在 2026 年的更新里指出，Agent 若被隔离在浏览器标签页、脱离团队工作现场，就缺少共享上下文，只能给出泛化结果，投入很难转化为回报（[Slack 2026](https://slack.com/blog/news/slack-is-where-agents-work)）。放到 Q3 迭代，需求若只停在群聊口头阶段，Agent 拿不到评审结论与历史约束，只能反复追问、反复补材料。"
+        },
+        {
+          "title": "协作平台已变成派工台",
+          "body": "入口的职责正在扩展：Slack 把 Agent 的管理收进频道，Slackbot 通过 MCP 客户端路由请求并编排多步流程（[Slack 2026](https://slack.com/blog/news/slack-is-where-agents-work)）；Atlassian 允许在 Jira 中把编码任务分配给 Rovo，并计划接入第三方 Agent（[Teamwork Collection](https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection)）。如果入口仍只负责聊天，任务会在别的系统里被分派，团队上下文也随之流失。"
+        },
+        {
+          "title": "入口集中放大治理风险",
+          "body": "Microsoft 在 Ignite 2025 把 Agent 365 定义为智能体的控制面：登记全部 Agent、限制访问范围、观察行为；微软同时警告，缺乏治理的 Agent 会成为新的影子 IT（[Microsoft Ignite 2025](https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/)）。入口是 Agent 最密集的地方，若发起记录不携带身份与授权，治理只能补录，且无法还原谁授权了哪个 Agent。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "入口层把群聊、文档、会议与手机接成任务入口：发起任务、装配上下文、分派 Agent、回写结果，不承担模型推理、Agent 调度与权限裁决。",
+      "points": [
+        {
+          "title": "层内对象：任务卡与会话",
+          "body": "这一层的对象不是对话框，而是任务卡（目标、负责人、截止时间、验收标准）、会话（上下文快照、事件与产物版本）和审批记录。Slack 让 Slackbot 在频道内路由请求、编排多步流程并交还结果（[Slack 2026](https://slack.com/blog/news/slack-is-where-agents-work)）；豆包工作伙伴把在飞书里接任务、看进展、验收结果变成日常动作（[豆包工作伙伴](https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt)）。聊天只是界面，这三类对象才是可交接的交付物。"
+        },
+        {
+          "title": "交付物：可签核的任务记录",
+          "body": "入口层的交付物应让接手者不看聊天记录也能判断状态：原始诉求与补充约束、Agent 身份与可用工具、产物版本与验证结果、签核人与时间。GitHub 在 2026 年让同一云 Agent 会话在手机、VS Code、CLI 与网页间延续（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)），说明跨端延续的是会话与权限，而不是某一端的屏幕；任务记录必须随会话一起流转。"
+        },
+        {
+          "title": "边界：入口不替 Agent 执行",
+          "body": "入口层不负责模型调用、工具执行与队列调度，也不替代身份与权限系统。它只做三件事：把现场信息变成结构化输入，把 Agent 的身份与授权带进任务，把结果与状态送回原处。Agent 365 的注册表、访问控制与安全能力属于治理控制面（[Microsoft Ignite 2025](https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/)），入口若自建一套平行账本，只会多一处信息孤岛。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一层回答：怎样让群聊、文档、会议与手机成为可执行、可追溯的任务入口。",
+      "steps": [
+        {
+          "title": "让任务从工作现场发起",
+          "body": "入口层的首要判断不是界面是否漂亮，而是任务是否在上下文发生地发起。Slack 把频道、搜索与 Agentforce 智能体放进同一工作界面，让 Agent 围绕真实对话获取上下文（[Slack 的 Agentic OS](https://slack.com/blog/news/dreamforce-slack-native-ai)）；离开现场的入口只能拿到二手描述。"
+        },
+        {
+          "title": "文档和会议要能被执行",
+          "body": "文档与会议是研发团队最密集的上下文，但如果只能被搜索、不能被调用，就仍是静态档案。Google Workspace Studio 让用户在 Workspace 内用自然语言创建、管理和分享 Agent，调用 Gmail、Chat、Docs 等既有数据（[Workspace Studio 更新](https://workspaceupdates.googleblog.com/2025/12/workspace-studio.html)）。入口的合格线，是会议结论能否直接生成任务。"
+        },
+        {
+          "title": "从提问走向可验收交付",
+          "body": "入口的第二次进化，是从「问 AI」变成「派任务」。Atlassian 允许在 Jira 中把编码等任务分配给 Rovo 智能体，并计划接入第三方 Agent（[Teamwork Collection](https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection)）；Slackbot 则路由请求、编排多步流程并交还结果。入口必须展示进度、中间产物与验收点，否则用户不会把关键任务交出去。"
+        },
+        {
+          "title": "手机是接力端而非缩小版",
+          "body": "移动端常被当作桌面功能的缩水版，但在研发里它承担「随时接力」：会中收到问题、通勤时确认方案、发布前签核。GitHub 在 2026 年让同一云 Agent 会话在手机、VS Code 与网页间延续（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)）。入口应保证上下文、权限与人工确认跨端一致。"
+        },
+        {
+          "title": "入口越方便越需要治理",
+          "body": "入口聚集了最多 Agent，也最容易失控。Microsoft 在 Ignite 2025 推出 Agent 365，把智能体纳入类似员工的身份、权限与安全体系（[Microsoft Ignite 2025](https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/)）；飞书也强调统一查看 Agent 来源、所有者与可用范围。入口若不记录这些元数据，后面的治理只能补票。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "以 Teams 群聊、会议与文档为入口，把 Copilot 嵌入日常协作；2026 年推出 Microsoft 365 E7 Frontier Suite，将 E5、Copilot 与 Agent 365 打包，为「人主导、Agent 运行」的企业提供统一入口与 Agent 控制面。",
+          "source": {
+            "title": "Introducing the First Frontier Suite built on Intelligence + Trust",
+            "url": "https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/"
+          }
+        },
+        {
+          "name": "Slack",
+          "layout": "以频道和搜索为核心入口，2025 年把 Slackbot 重建为个人 AI 伙伴并推出 Agentforce Channel Expert；2026 年让 Slackbot 通过 MCP 客户端编排跨系统 Agent，并以统一 Agent 浏览器管理生态。",
+          "source": {
+            "title": "Slack is where your team works. Now it's where your agents work too.",
+            "url": "https://slack.com/blog/news/slack-is-where-agents-work"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "依托 Gmail、Meet、Docs、Chat 的既有入口，Gemini 提供写作、搜索与会议辅助；2025 年 12 月推出 Workspace Studio，让用户用自然语言创建、管理和分享 Agent，2026 年 3 月扩大到所有发布轨道域名，强调无需编程与跨应用上下文。",
+          "source": {
+            "title": "Introducing Google Workspace Studio to automate everyday work with AI agents",
+            "url": "https://workspace.google.com/blog/product-announcements/introducing-google-workspace-studio-agents-for-everyday-work"
+          }
+        },
+        {
+          "name": "Atlassian",
+          "layout": "把入口放在 Jira、Confluence 与 Loom 等研发工作流中，Rovo 智能体可被分配任务、读取项目上下文；Teamwork Collection 与 Software Collection 把 Agent 嵌入需求、文档与开发流程，主张「AI 队友」而非独立聊天窗口。",
+          "source": {
+            "title": "Move Faster and Work Smarter with Atlassian's AI-Powered Teamwork Collection",
+            "url": "https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection"
+          }
+        },
+        {
+          "name": "飞书",
+          "layout": "覆盖群聊、云文档、会议与手机端的完整入口，2025 年发布知识问答、AI 会议与 aily；2026 年 aily 升级为「豆包工作伙伴」，以常驻飞书的 AI 同事身份加入群聊、会议和文档，支持多 Agent 分工，并在后台统一查看来源、额度与可用范围。",
+          "source": {
+            "title": "欢迎使用「豆包工作伙伴」",
+            "url": "https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对我们而言，入口层的机会不在再造一个聊天工具，而在把研发任务入口做深、做可治理。",
+      "items": [
+        {
+          "title": "把 PRD 群变成任务入口",
+          "body": "以 Q3 版本需求群为起点，让 @小艾 接住需求、生成结构化任务卡并追踪到签核；入口不在新 App，而在团队原本活跃的群聊与文档。我们要补的是任务卡、@ 机制与结果回写，而不是另一个即时通讯工具。"
+        },
+        {
+          "title": "入口处完成上下文装配",
+          "body": "群聊只给出碎片，真正执行还需要需求文档、历史版本、设计稿与代码库。把「选中消息—附带文档—指定 Agent」做成入口动作，并在发起时校验权限，可减少后续反复补材料。Slack 与飞书已证明入口能聚合 Agent，研发语义仍需我们定义。"
+        },
+        {
+          "title": "让交付与签核在入口可见",
+          "body": "入口层必须承担信任：显示 Agent 的运行状态、产物、耗时与成本，把 PRD 定稿、测试结论、发布等关键节点设为人工确认。DORA 把 AI 视为组织能力的放大器（[DORA 2025](https://dora.dev/research/2025/dora-report/)），我们更应让入口暴露流程瓶颈，而不是用一键生成掩盖它。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Introducing the Agentic OS: How Slack Is Reimagining Work for the AI Era",
+        "url": "https://slack.com/blog/news/dreamforce-slack-native-ai",
+        "publisher": "Slack",
+        "date": "2025-10"
+      },
+      {
+        "title": "Slack is where your team works. Now it's where your agents work too.",
+        "url": "https://slack.com/blog/news/slack-is-where-agents-work",
+        "publisher": "Slack",
+        "date": "2026-04"
+      },
+      {
+        "title": "Now available: Create AI agents to automate work with Google Workspace Studio",
+        "url": "https://workspaceupdates.googleblog.com/2025/12/workspace-studio.html",
+        "publisher": "Google Workspace Updates",
+        "date": "2025-12"
+      },
+      {
+        "title": "Introducing Google Workspace Studio to automate everyday work with AI agents",
+        "url": "https://workspace.google.com/blog/product-announcements/introducing-google-workspace-studio-agents-for-everyday-work",
+        "publisher": "Google Workspace Blog",
+        "date": "2025-12"
+      },
+      {
+        "title": "Move Faster and Work Smarter with Atlassian's AI-Powered Teamwork Collection",
+        "url": "https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection",
+        "publisher": "Atlassian",
+        "date": "2025-10"
+      },
+      {
+        "title": "Introducing the First Frontier Suite built on Intelligence + Trust",
+        "url": "https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/",
+        "publisher": "The Official Microsoft Blog",
+        "date": "2026-03"
+      },
+      {
+        "title": "欢迎使用「豆包工作伙伴」",
+        "url": "https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt",
+        "publisher": "飞书",
+        "date": "2026-10"
+      },
+      {
+        "title": "GitHub Universe 2026: Evolving every layer of the stack",
+        "url": "https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/",
+        "publisher": "GitHub Blog",
+        "date": "2026-10"
+      },
+      {
+        "title": "Microsoft Ignite 2025: Empowering the Frontier Firm with AI Agents and Copilot",
+        "url": "https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/",
+        "publisher": "Microsoft News",
+        "date": "2025-11"
+      },
+      {
+        "title": "State of AI-assisted Software Development 2025",
+        "url": "https://dora.dev/research/2025/dora-report/",
+        "publisher": "Google Cloud DORA",
+        "date": "2025"
+      }
+    ],
+    "related": [
+      "ai-native-team",
+      "collab-entry",
+      "dev-scenarios",
+      "layer-agents"
+    ]
+  },
+  {
+    "slug": "ai-native-team",
+    "title": "AI 原生团队",
+    "group": "layer-entry",
+    "groupLabel": "工作场景",
+    "kicker": "01 / APPLICATION · CAPABILITY",
+    "tags": [
+      "人 / AI 同事 / Agent 团队"
+    ],
+    "lede": "AI 原生团队不是给每个人配一个聊天机器人，而是把 AI 同事与 Agent 团队纳入编制：有身份、有权限、有交接，也有责任人与验收。它决定协作流程如何被重写，位于工作场景层的能力侧。",
+    "why": {
+      "intro": "AI 同事与 Agent 团队正在进入编制，但多数团队只把 AI 当个人工具；角色、流程与验收不重写，采用率越高，协作摩擦与责任真空越大。",
+      "points": [
+        {
+          "title": "角色结构已经先变化",
+          "body": "微软《2025 工作趋势指数》提出 Frontier Firm：组织围绕按需智能重排，员工成为「agent boss」，要构建、委派和管理智能体（[Work Trend Index 2025](https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born)）。这说明变化不是多了一个工具，而是团队第一次出现不占编制、却承担产出的成员；若岗位、权限与交接仍按旧结构设计，这类成员只能游离在流程之外。"
+        },
+        {
+          "title": "组织准备度决定回报",
+          "body": "《2026 工作趋势指数》把 AI 影响的最大变量归于组织，而不是个人（[Work Trend Index 2026](https://news.microsoft.com/annual-work-trend-index-2026/)）；麦肯锡也指出，释放 AI 的放大作用需要重写工作流、培养新技能，并把治理与领导力纳入设计（[Superagency](https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/superagency-in-the-workplace-empowering-people-to-unlock-ais-full-potential-at-work)）。同一模型在不同团队产出悬殊，差别通常在流程与职责，而不是采购清单。"
+        },
+        {
+          "title": "委派已发生，责任未落位",
+          "body": "Slack 对 5,000 名知识工作者的调查显示，40% 用过 AI Agent 聊天机器人，23% 已经把任务交给 Agent 代为完成（[The New AI Advantage](https://slack.com/blog/news/the-new-ai-advantage)）。当委派成为日常动作，却没有岗位说明、验收人和审计记录，团队就无法判断哪些结果可信、哪些必须回退；这才是 AI 原生团队当下最紧迫的缺口。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "AI 原生团队是在人类成员之外，按岗位配置有身份、有权限、有交接的 AI 同事与 Agent 团队，并以可验收的交付和责任人界定协作边界。",
+      "points": [
+        {
+          "title": "成员构成：三类协作主体",
+          "body": "一类是人，负责目标、判断与签核；一类是 AI 同事，拥有独立身份、常驻工作环境，能读授权范围内的上下文、接任务、回写结果并保留交接记录；一类是 Agent 团队，按调研、PRD、设计、开发、测试、发布等阶段拆角色并行协作。豆包工作伙伴支持在群聊里布置任务、查看进展、验收结果，并可把多个 Agent 组成固定团队共同完成复杂任务（[豆包工作伙伴](https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt)）。"
+        },
+        {
+          "title": "团队资产：岗位与交接协议",
+          "body": "团队要沉淀的不是提示词，而是四类资产：岗位说明书，写清可执行动作、禁止事项、升级路径与责任人；任务交接单，记录输入、约束、当前状态与下一位接手者；团队记忆，保存决策、变更、评审结论与例外；验收记录，留下产物版本、验证证据与签核人。缺少这些，AI 同事每次接力都要重新认识团队，规模化协作也就无从谈起。"
+        },
+        {
+          "title": "边界：团队级而非个人助理",
+          "body": "AI 原生团队不是给每个人发一个通用助手，也不是用 Agent 替代编制。它要求 Agent 的岗位、可访问数据与人工确认点由团队统一约定，签字责任仍由人承担。Slack 的 Agentic OS 把频道、上下文、Agent 与工作流放到同一平台（[Slack Agentic OS](https://slack.com/blog/news/dreamforce-slack-native-ai)），但工具只是底座；边界在于我们是否把职责、权限和验收写进团队制度。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节回答：团队如何从「人用 AI」走到「人、AI 同事与 Agent 团队共同交付」。",
+      "steps": [
+        {
+          "title": "先承认团队的角色结构已变",
+          "body": "微软《2025 工作趋势指数》提出 Frontier Firm：组织围绕按需智能重排，员工成为「agent boss」，负责构建、委派和管理智能体（[Work Trend Index 2025](https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born)）。这不是工具升级，而是角色结构变化——团队里第一次出现不占编制、却承担产出的成员。"
+        },
+        {
+          "title": "价值差异更多来自组织准备度",
+          "body": "《2026 工作趋势指数》以人类能动性与「新能动性方程」描述人机协作，并指出 AI 回报的差异更多来自组织而非个人：调查中只有少数用户进入「前沿」区间（[Work Trend Index 2026](https://news.microsoft.com/annual-work-trend-index-2026/)）。同一模型在不同团队产出悬殊，原因常在流程、权限与验收方式没有跟着变。"
+        },
+        {
+          "title": "重写工作流而非堆叠工具",
+          "body": "麦肯锡的 Superagency 研究强调，企业要释放 AI 对人的放大作用，必须重写工作流、培养新技能，并把治理与领导力纳入设计，而不是只采购工具（[Superagency in the workplace](https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/superagency-in-the-workplace-empowering-people-to-unlock-ais-full-potential-at-work)）。判断一个团队是否 AI 原生，看它是否改了流程与职责，而不是看装了多少个助手。"
+        },
+        {
+          "title": "委派已经在日常工作中发生",
+          "body": "Slack 的 Workforce Index 对 5,000 名知识工作者的调查显示，40% 用过 AI Agent 聊天机器人，23% 已把任务交给 Agent 代为完成；日均 AI 使用率半年内上升 233%（[The New AI Advantage](https://slack.com/blog/news/the-new-ai-advantage)）。采用已经不是问题，问题是如何让委派可控、可验收。"
+        },
+        {
+          "title": "先给 AI 同事身份再谈协作",
+          "body": "飞书的「豆包工作伙伴」被定义为常驻团队的 AI 同事：团队成员拥有独立员工身份，可加入群聊、参加会议、操作云文档与日历，多位成员可布置任务并接力；管理后台则查看 Agent 来源、所有者与用量（[豆包工作伙伴](https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt)）。身份与权限不清，协作就无法规模化。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "从《工作趋势指数》提出 Frontier Firm 与「agent boss」，到 2026 年发布 Microsoft 365 E7 Frontier Suite，把身份、Copilot 与 Agent 365 打包，为「人主导、Agent 运行」的组织提供编制、权限与安全方案。",
+          "source": {
+            "title": "Introducing the First Frontier Suite built on Intelligence + Trust",
+            "url": "https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/"
+          }
+        },
+        {
+          "name": "Atlassian",
+          "layout": "以 Rovo 作为「AI 队友」进入 Jira、Confluence 与 Loom，可把工作直接分配给 Agent；同时用《State of Teams 2025》对 1.2 万名知识工作者与 200 名高管的调查，输出团队协作方法论，把研究与产品绑定。",
+          "source": {
+            "title": "State of Teams 2025",
+            "url": "https://www.atlassian.com/blog/state-of-teams-2025"
+          }
+        },
+        {
+          "name": "Slack",
+          "layout": "把 Slackbot 重建为个人 AI 伙伴，Agentforce Channel Expert 在频道内提供知识；2026 年支持在 Slack 内构建、部署与治理 Agent，并以 AgentExchange 统一管理生态，其 Workforce Index 持续追踪 Agent 采用情况。",
+          "source": {
+            "title": "Slack is where your team works. Now it's where your agents work too.",
+            "url": "https://slack.com/blog/news/slack-is-where-agents-work"
+          }
+        },
+        {
+          "name": "Notion",
+          "layout": "2025 年 9 月发布 Notion 3.0，把 Notion AI 重写为 Agents：Agent 可在页面、数据库与连接工具上执行二十分钟以上的多步任务，并逐步支持自定义 Agent；它面向希望把团队知识空间变成执行者的知识型团队。",
+          "source": {
+            "title": "Notion 3.0: Agents",
+            "url": "https://www.notion.com/releases/2025-09-18"
+          }
+        },
+        {
+          "name": "飞书",
+          "layout": "将 aily 升级为「豆包工作伙伴」，定位为 7×24 在线的 AI 同事：有独立员工身份，可加入群聊、参会、操作文档与日历，并在同事之间接力任务；后台集中呈现 Agent 来源、所有者、额度与可用范围，强调「看得清、管得住」。",
+          "source": {
+            "title": "欢迎使用「豆包工作伙伴」",
+            "url": "https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们的切入点，是把「AI 同事」落到有职责、有权限、有交接的研发团队，而不是泛化的办公助手。",
+      "items": [
+        {
+          "title": "给 AI 同事一份岗位说明书",
+          "body": "把「小艾」定义为 Q3 迭代中的固定角色：接收需求、拆解任务、追踪进度、回写记忆，而不是随机应答的机器人。岗位说明书应包含可执行动作、禁止事项、升级路径与责任人，这是团队敢于委派任务的前提。"
+        },
+        {
+          "title": "按交付阶段组织 Agent 团队",
+          "body": "研发任务天然分阶段：调研、PRD、设计、开发、测试、发布。与其造一个全能 Agent，不如让不同 Agent 组成小队，由协调者拆解、分派、汇总，并允许跨岗位接力；平台层已支持多 Agent 协作，缺口在研发语义与交付标准。"
+        },
+        {
+          "title": "让交接与团队记忆可审计",
+          "body": "AI 同事的价值取决于它是否记得上一轮决策。Atlassian 的调查显示，团队约有四分之一的工作时间耗在寻找信息上（[State of Teams 2025](https://www.atlassian.com/blog/state-of-teams-2025)）；把需求变更、评审结论与例外写入可检索的团队记忆，并记录授权与验收，才能让协作可复用、可追责。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "The 2025 Annual Work Trend Index: The Frontier Firm is Born",
+        "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born",
+        "publisher": "Microsoft WorkLab",
+        "date": "2025-04"
+      },
+      {
+        "title": "2026 Work Trend Index Annual Report: Agents, Human Agency, and the Opportunity for Every Organization",
+        "url": "https://news.microsoft.com/annual-work-trend-index-2026/",
+        "publisher": "Microsoft WorkLab",
+        "date": "2026"
+      },
+      {
+        "title": "Superagency in the workplace: Empowering people to unlock AI's full potential at work",
+        "url": "https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/superagency-in-the-workplace-empowering-people-to-unlock-ais-full-potential-at-work",
+        "publisher": "McKinsey & Company",
+        "date": "2025-01"
+      },
+      {
+        "title": "The New AI Advantage: Daily AI-Users Feel More Productive, Effective, and Satisfied at Work",
+        "url": "https://slack.com/blog/news/the-new-ai-advantage",
+        "publisher": "Slack",
+        "date": "2025-06"
+      },
+      {
+        "title": "欢迎使用「豆包工作伙伴」",
+        "url": "https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt",
+        "publisher": "飞书",
+        "date": "2026-10"
+      },
+      {
+        "title": "State of Teams 2025",
+        "url": "https://www.atlassian.com/blog/state-of-teams-2025",
+        "publisher": "Atlassian",
+        "date": "2025"
+      },
+      {
+        "title": "Notion 3.0: Agents",
+        "url": "https://www.notion.com/releases/2025-09-18",
+        "publisher": "Notion",
+        "date": "2025-09"
+      },
+      {
+        "title": "Introducing the First Frontier Suite built on Intelligence + Trust",
+        "url": "https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/",
+        "publisher": "The Official Microsoft Blog",
+        "date": "2026-03"
+      },
+      {
+        "title": "Slack is where your team works. Now it's where your agents work too.",
+        "url": "https://slack.com/blog/news/slack-is-where-agents-work",
+        "publisher": "Slack",
+        "date": "2026-04"
+      },
+      {
+        "title": "Introducing the Agentic OS: How Slack Is Reimagining Work for the AI Era",
+        "url": "https://slack.com/blog/news/dreamforce-slack-native-ai",
+        "publisher": "Slack",
+        "date": "2025-10"
+      }
+    ],
+    "related": [
+      "layer-entry",
+      "collab-entry",
+      "team-memory-skill",
+      "agent"
+    ]
+  },
+  {
+    "slug": "collab-entry",
+    "title": "协作入口",
+    "group": "layer-entry",
+    "groupLabel": "工作场景",
+    "kicker": "01 / APPLICATION · CAPABILITY",
+    "tags": [
+      "群聊",
+      "文档",
+      "会议",
+      "手机"
+    ],
+    "lede": "协作入口把群聊、文档、会议与手机变成任务的发起、跟进与验收点。它看似只是界面问题，实则决定上下文采集、权限边界与人工确认能否发生在团队原本的动作里。",
+    "why": {
+      "intro": "群聊、文档、会议与手机承载了研发团队大部分上下文，但结论与行动分裂在不同工具里；入口若不把现场信号变成可执行任务，Agent 只能拿到碎片。",
+      "points": [
+        {
+          "title": "上下文散落，Agent 拿到碎片",
+          "body": "Slack 2026 年的更新指出，组织在 AI 上投入不小，但 Agent 常被隔离在浏览器标签页、脱离工作现场，缺少共享上下文只能给出泛化结果，员工还要在割裂的工具间来回切换（[Slack 2026](https://slack.com/blog/news/slack-is-where-agents-work)）。研发团队同样如此：需求在群里、约束在文档、决定在会议、确认在手机，入口之间的缝就是 Agent 失真的地方。"
+        },
+        {
+          "title": "跨端接力已是产品现实",
+          "body": "GitHub 在 2026 年把同一云 Agent 会话接到 GitHub app、VS Code、CLI 与网页，并鼓励开发者在手机上站会时启动、回到桌前在 VS Code 里接管（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)）。这说明入口的竞争点已不是某个端的界面，而是会话、权限与上下文能否跨端延续；只做桌面或只做手机，都会在接力时丢掉状态。"
+        },
+        {
+          "title": "入口正在继承企业权限",
+          "body": "钉钉在 2026 年对底层做 CLI 化改造，让悟空 Agent 原生操作上千项能力，并继承企业权限规则、在安全沙箱内运行，把 token 消耗与成本放到可见位置（[新华网](https://www.xinhuanet.com/tech/20260319/f8d8c6927a1b482b806e96ada3989669/c.html)）。协同入口一旦能触发生产系统，权限就不再是后台配置，而是入口设计的一部分；没有授权与审计的入口，不可能承接关键研发任务。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "协作入口是群聊、文档、会议与手机之上的任务接口：把现场信息装配成任务，交付任务卡、会话与签核记录，不替代 IM、Agent 平台与权限中心。",
+      "points": [
+        {
+          "title": "四类触点，一个任务对象",
+          "body": "群聊适合发起与追问，文档承载意图与约束，会议产出决定与责任人，手机承担接力与签核。四类触点的界面差异不应带到执行层：它们都要落成同一个任务对象，携带目标、约束、关联文档、指定 Agent 与验收标准。GitHub 的会话续接证明，跨端最该共享的是同一个会话（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)），而不是各自复制一份记录。"
+        },
+        {
+          "title": "交付物：任务卡与签核链",
+          "body": "一条合格的入口记录至少包含：来源消息或文档版本、任务卡与负责人、Agent 身份与授权范围、产物版本与验证证据、人工确认人与时间。豆包工作伙伴在飞书里接任务、看进展、验收结果，并把结果写回原处（[豆包工作伙伴](https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt)）；入口的交付物不是一条回复，而是能回到群聊和文档里被继续评论、编辑与签核的任务链。"
+        },
+        {
+          "title": "边界：入口层只做薄接口",
+          "body": "协作入口不承载模型推理、Agent 编排与长期记忆，也不替代企业权限中心。它需要向这些系统提供稳定的发起协议、身份映射、上下文引用与状态回写，并在发起时校验权限。微软把 Agent 的身份、访问与安全收进 Agent 365 控制面（[Microsoft Ignite 2025](https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/)），接入越深，入口越要克制：只做接口，不做平行平台。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节回答：四类高频入口如何分工、如何互通，以及怎样避免入口变成新的信息孤岛。",
+      "steps": [
+        {
+          "title": "群聊适合发起，不适合存档",
+          "body": "群聊的优势是低门槛与实时上下文，适合发起和追问，但结论容易淹没在消息流里。Slack 把 Slackbot 变成跨应用、跨 Agent 的编排入口，并以频道上下文作为 Agent 的输入（[Slack 2026](https://slack.com/blog/news/slack-is-where-agents-work)）。因此群聊入口必须配一个「沉淀动作」，把决定写回文档或任务卡。"
+        },
+        {
+          "title": "文档要从资料变成指令",
+          "body": "文档承载研发团队最完整的意图与约束，但多数文档只能被阅读，不能被 Agent 按权限调用。Google Workspace Studio 允许员工用自然语言描述自动化，由 Gemini 在 Gmail、Chat、Docs 等上下文内创建并共享 Agent（[Workspace Studio](https://workspaceupdates.googleblog.com/2025/12/workspace-studio.html)）。判断入口是否合格，要看文档能否直接触发任务。"
+        },
+        {
+          "title": "会议要产出可执行事项",
+          "body": "会议端的价值不在录音转写，而在散会后立即产生结构化事项、责任人与截止时间。Teams 的会议回顾与 Copilot 会把聊天、转录和日历内容汇总成摘要（[Teams 更新](https://support.microsoft.com/en-us/teams/platform/what-s-new-in-microsoft-teams)）；飞书则把会议、文档与任务放在同一入口。入口要让会议结论一键变成评审、需求变更或待办。"
+        },
+        {
+          "title": "手机端承担接力与签核",
+          "body": "研发决策常发生在离开工位之后：评审通知、线上告警、发布确认。手机入口不应是缩小的桌面，而要支持「看进度—补信息—批准或拒绝」的短动作。GitHub 在 2026 年让同一云 Agent 会话在手机、VS Code 与网页间延续（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)），提示我们跨端共享的是会话与权限。"
+        },
+        {
+          "title": "入口越方便越需要权限",
+          "body": "入口越方便，越容易把敏感文档与生产系统暴露给 Agent。微软 Agent 365 用统一控制面管理 Agent 的身份、访问与安全（[Microsoft Ignite 2025](https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/)）；飞书也统一查看 Agent 来源、所有者与使用情况。入口应默认最小权限，并记录谁在何时让哪个 Agent 访问了什么。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft Teams",
+          "layout": "群聊、频道、会议、电话与文件在 Teams 内合流；Copilot 可在聊天中追问、生成会议回顾与定制摘要，移动端可让员工访问组织内 Agent。2026 年的更新重点是「在原地完成工作」：搜索、会议、通话与跟进都尽量不跳转。",
+          "source": {
+            "title": "What's new in Microsoft Teams",
+            "url": "https://support.microsoft.com/en-us/teams/platform/what-s-new-in-microsoft-teams"
+          }
+        },
+        {
+          "name": "Slack",
+          "layout": "以频道为入口，Canvas 承载文档、Huddles 承载会议、移动端承接碎片时间；Agentforce Channel Expert 与重建后的 Slackbot 让频道内的知识与任务可直接被调用，2026 年又把 Agent 的构建、部署与治理收进 Slack。",
+          "source": {
+            "title": "Introducing the Agentic OS: How Slack Is Reimagining Work for the AI Era",
+            "url": "https://slack.com/blog/news/dreamforce-slack-native-ai"
+          }
+        },
+        {
+          "name": "Google Workspace",
+          "layout": "Gmail、Chat、Docs、Meet、Drive 构成日常协作入口，Gemini 贯穿写作、会议与搜索；Workspace Studio 让用户用自然语言创建 Agent 并在既有入口触发。强项是跨端一致与既有企业权限体系，短板是研发任务语义较弱。",
+          "source": {
+            "title": "Introducing Google Workspace Studio to automate everyday work with AI agents",
+            "url": "https://workspace.google.com/blog/product-announcements/introducing-google-workspace-studio-agents-for-everyday-work"
+          }
+        },
+        {
+          "name": "飞书",
+          "layout": "以消息、文档、会议、日历、任务一体化入口见长，手机端使用密度高；2025 年发布知识问答与 AI 会议，2026 年的豆包工作伙伴可加入群聊、参会、操作云文档并主动跟进，把入口从「打开应用」变成「交给同事」。",
+          "source": {
+            "title": "欢迎使用「豆包工作伙伴」",
+            "url": "https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt"
+          }
+        },
+        {
+          "name": "钉钉",
+          "layout": "从协同办公 App 转向「为 AI 打造的工作智能操作系统」：2025 年 8 月发布 AI 钉钉 1.0，12 月发布 Agent OS，2026 年 3 月推出内置钉钉的企业级 Agent 平台「悟空」，强调手机端与业务系统的直接调用。",
+          "source": {
+            "title": "釘釘推出「AI100計劃」，攜手生態夥伴系統推動企業邁向AI原生組織",
+            "url": "https://www.dingtalk-asia.com/hant/news/dingtalk-ai100-plan-enterprise-ai-native"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "入口层的机会不是再做一个聊天框，而是把研发任务卡嵌入群聊、文档、会议与手机的既有动作。",
+      "items": [
+        {
+          "title": "群聊里的任务卡与 @ 机制",
+          "body": "让「Q3 版本需求群」里的一句 @小艾 直接生成带负责人、截止时间、关联文档和验收标准的任务卡；后续进展回到原线程，而不是散落到另一个系统。关键是任务卡可更新、可追溯、可签核。"
+        },
+        {
+          "title": "文档与会议自动变成任务输入",
+          "body": "当 PRD 变更或评审结论产生时，入口应识别变更点、关联受影响的需求与代码、提示需要重跑哪些验证。把「文档到任务」「会议到待办」做成平台能力，比让用户反复复制粘贴更可持续。"
+        },
+        {
+          "title": "手机端做短动作也留审计",
+          "body": "把手机端设计成接力端：查看 Agent 进度、补充一条业务约束、批准一次发布。每次批准都记录依据的产物版本与人工判断，权限随会话走；这样入口既提高响应速度，又不把风险留给桌面端补录。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "What's new in Microsoft Teams",
+        "url": "https://support.microsoft.com/en-us/teams/platform/what-s-new-in-microsoft-teams",
+        "publisher": "Microsoft Support",
+        "date": "2026"
+      },
+      {
+        "title": "Introducing the Agentic OS: How Slack Is Reimagining Work for the AI Era",
+        "url": "https://slack.com/blog/news/dreamforce-slack-native-ai",
+        "publisher": "Slack",
+        "date": "2025-10"
+      },
+      {
+        "title": "Slack is where your team works. Now it's where your agents work too.",
+        "url": "https://slack.com/blog/news/slack-is-where-agents-work",
+        "publisher": "Slack",
+        "date": "2026-04"
+      },
+      {
+        "title": "Introducing Google Workspace Studio to automate everyday work with AI agents",
+        "url": "https://workspace.google.com/blog/product-announcements/introducing-google-workspace-studio-agents-for-everyday-work",
+        "publisher": "Google Workspace Blog",
+        "date": "2025-12"
+      },
+      {
+        "title": "Now available: Create AI agents to automate work with Google Workspace Studio",
+        "url": "https://workspaceupdates.googleblog.com/2025/12/workspace-studio.html",
+        "publisher": "Google Workspace Updates",
+        "date": "2025-12"
+      },
+      {
+        "title": "欢迎使用「豆包工作伙伴」",
+        "url": "https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt",
+        "publisher": "飞书",
+        "date": "2026-10"
+      },
+      {
+        "title": "釘釘推出「AI100計劃」，攜手生態夥伴系統推動企業邁向AI原生組織",
+        "url": "https://www.dingtalk-asia.com/hant/news/dingtalk-ai100-plan-enterprise-ai-native",
+        "publisher": "DingTalk",
+        "date": "2025-12"
+      },
+      {
+        "title": "GitHub Universe 2026: Evolving every layer of the stack",
+        "url": "https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/",
+        "publisher": "GitHub Blog",
+        "date": "2026-10"
+      },
+      {
+        "title": "Microsoft Ignite 2025: Empowering the Frontier Firm with AI Agents and Copilot",
+        "url": "https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/",
+        "publisher": "Microsoft News",
+        "date": "2025-11"
+      },
+      {
+        "title": "阿里发布企业级Agent平台“悟空”",
+        "url": "https://www.xinhuanet.com/tech/20260319/f8d8c6927a1b482b806e96ada3989669/c.html",
+        "publisher": "新华网",
+        "date": "2026-03"
+      }
+    ],
+    "related": [
+      "layer-entry",
+      "ai-native-team",
+      "connectors-tools",
+      "agent-orchestration"
+    ]
+  },
+  {
+    "slug": "dev-scenarios",
+    "title": "研发场景",
+    "group": "layer-entry",
+    "groupLabel": "工作场景",
+    "kicker": "01 / APPLICATION · CAPABILITY",
+    "tags": [
+      "需求",
+      "PRD",
+      "设计",
+      "开发",
+      "测试",
+      "发布"
+    ],
+    "lede": "研发场景覆盖从需求、PRD、设计到开发、测试与发布的全链路。AI 正从补全代码扩展到承担可验证的任务单元，但流程、审查与度量若不改，产出只会变多而不一定变好。",
+    "why": {
+      "intro": "AI 编码工具已进入多数研发团队，但生成代码到交付之间还隔着验证、审查与回滚；体感效率与真实交付的落差，正是现在必须重做研发流程的理由。",
+      "points": [
+        {
+          "title": "体感提速不等于交付提速",
+          "body": "METR 的随机对照试验曾记录：16 名资深开源开发者在自有仓库的 246 个真实任务上使用 AI 工具后，完成时间反而增加 19%，而他们自评提速 20%（[METR 原研究](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)）。其 2026 年更新表示后期工具可能转为提速，但样本自选择让效应难以准确测量（[METR 更新](https://metr.org/blog/2026-02-24-uplift-update/)）；对团队而言，可靠的结论是用交付数据校准体感。"
+        },
+        {
+          "title": "Agent 采用仍停在少数人",
+          "body": "Stack Overflow 2025 年调查显示，84% 的开发者使用或计划使用 AI 工具，但只有 31% 正在使用 AI Agent，38% 明确不打算使用；若 AI 能完成大部分编码任务，75.3% 的 AI 用户仍因不信任答案找同事确认，61.7% 有伦理或安全顾虑（[2025 开发者调查](https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey)）。Agent 要走进团队流程，需先解决可信、可验证与可授权。"
+        },
+        {
+          "title": "交付单位变成完成的工作",
+          "body": "GitHub 在 Universe 2026 上把目标写成「完成的工作，而不是更多代码」，并指出开发者负责定方向、做决定与对交付负责，Agent 负责实现与验证；更多代码意味着更多 Pull Request 与更大的审查压力（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)）。如果我们的流程仍以生成速度计量，就会把压力堆积在审查与验证环节，越提效越堵塞。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "研发场景覆盖需求、PRD、设计、开发、测试与发布；AI 承担边界清晰、可验证的任务单元，交付物是带规格、测试与证据的变更，而不是代码数量。",
+      "points": [
+        {
+          "title": "六个阶段与阶段交付物",
+          "body": "需求阶段留下问题、取舍与验收口径；PRD 阶段形成范围、边界、依赖与验收标准；设计开发阶段把规格转成接口、任务与变更；测试发布阶段产出验证证据、回滚方案与观察项。GitHub 认为 SDLC 已不是从规划到部署的线性路径，代码变更、同事请求或生产指标都可能在任何环节触发工作（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)），每个阶段的交付物都要能被单独调用与验证。"
+        },
+        {
+          "title": "任务单元：规格、验证与证据",
+          "body": "一个可交给 Agent 的任务单元至少含四件东西：明确的输入与约束、可执行的验收标准、对应的测试与检查、可追溯的证据（测试报告、评审记录、发布检查）。GitHub 的 Spec Kit 把 AI 编码拆成规格、计划、任务与实现，先定义做什么与为什么，再决定怎么做（[GitHub Spec Kit](https://github.com/github/spec-kit)）；任务边界越清楚，Agent 越少靠猜意图，审查也越容易。"
+        },
+        {
+          "title": "边界：AI 执行，人签核",
+          "body": "研发场景引入 AI 不等于把发布权交出去。开发者设定方向、做出决策并对上线结果负责，Agent 负责实现与验证（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)）；审查、批准与事故处理仍是人的责任。DORA 把 AI 的作用定义为放大器，最大回报来自对组织系统的投入（[DORA 2025](https://dora.dev/research/2025/dora-report/)），边界不是限制 AI，而是把验证、权限与回滚设计进流程，避免放大器同时放大缺陷。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节回答：研发团队如何按阶段引入 AI，并把「完成」定义为可验证的交付。",
+      "steps": [
+        {
+          "title": "先把需求写成可验证规格",
+          "body": "Spec Kit 把 AI 编码拆成规格、计划、任务与实现四段，要求先明确做什么与为什么，再决定怎么做（[GitHub Spec Kit](https://github.com/github/spec-kit)）。在 Q3 迭代这类任务里，这相当于把口头需求变成可审查的 PRD 与验收条件，减少 Agent 猜意图的空间。"
+        },
+        {
+          "title": "让 Agent 接住完整任务单元",
+          "body": "Agent 的价值不在生成更多代码，而在接住端到端任务。GitHub 的 Agent HQ 试图用统一平台编排多厂商 Agent，2026 年的 Copilot app 进一步覆盖从 issue 到 merge（[GitHub Universe 2026](https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)）。我们要判断的是任务边界是否清晰、验证是否自动、失败能否回滚。"
+        },
+        {
+          "title": "审查与验证才是真正瓶颈",
+          "body": "Stack Overflow 2025 年调查显示，84% 的开发者使用或计划使用 AI 工具，但 46% 不信任其准确性，45% 认为调试 AI 生成代码耗时（[2025 开发者调查](https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey)）。这解释了为什么提效没有线性传导到交付：审查、复现与验证的成本被低估了。"
+        },
+        {
+          "title": "把 AI 当作团队能力的放大器",
+          "body": "DORA 2025 报告把 AI 的首要角色定义为放大器：它会放大组织既有的优势与短板，最大的回报来自对组织系统的投入（[DORA 2025](https://dora.dev/research/2025/dora-report/)）。同一套工具在不同团队产出不同，差别在清晰 AI 立场、数据可达性与版本控制等七项能力（[AI Capabilities Model](https://dora.dev/ai/capabilities-model/report/)）。"
+        },
+        {
+          "title": "为验证成本与低谷留预算",
+          "body": "DORA 2026 年的 ROI 报告提醒，AI 引入初期通常先经历生产力低谷，领导者需要把验证、集成与学习成本算进投资回报（[ROI of AI-assisted Software Development](https://dora.dev/ai/roi/report/)）。因此评估 AI 研发不能只看生成速度，而应看交付前置时间、变更失败率与恢复时间等指标。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "GitHub",
+          "layout": "把 Copilot 从 IDE 助手扩展为平台能力：Agent HQ 统一编排多厂商 Agent，coding agent 可从 issue 接单，2026 年 Copilot app 覆盖 issue 到 merge，并推出代码审查 Max 与 Spec Kit 支撑规格驱动开发。",
+          "source": {
+            "title": "GitHub Universe 2026: Evolving every layer of the stack",
+            "url": "https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/"
+          }
+        },
+        {
+          "name": "Anthropic",
+          "layout": "Claude Code 于 2025 年 5 月正式 GA，从终端与 IDE 扩展到 GitHub、SDK、网页、桌面与移动端；云端会话在 2026 年 9 月 GA，可在电脑关闭后继续执行，强调长任务交接、多端接力与按权限接入团队。",
+          "source": {
+            "title": "Claude Code cloud sessions are now generally available",
+            "url": "https://claude.com/changelog/claude-code-cloud-sessions-generally-available"
+          }
+        },
+        {
+          "name": "Cursor（Grok Build）",
+          "layout": "以 Cursor 2.0 的 Composer 模型与多 Agent 并行界面切入，2026 年 11 月 Projects 支持团队多人协同指挥 Agent 舰队；随后 Cursor 品牌整合进 Grok Build，产品仍主打 Agent 优先的编码工作台与团队上下文共享。",
+          "source": {
+            "title": "Cursor is now Grok Build",
+            "url": "https://grok.com/news/cursor-is-now-grok-build"
+          }
+        },
+        {
+          "name": "Atlassian",
+          "layout": "Rovo Dev 从 2025 年 4 月 Team '25 的 beta 走向正式可用，面向软件团队覆盖需求、编码与审查；Jira 可把编码任务直接分配给 Rovo Dev，Software Collection 把 Jira、Confluence 与开发工具串成 AI 原生 SDLC。",
+          "source": {
+            "title": "Introducing Atlassian Software Collection",
+            "url": "https://www.atlassian.com/blog/developers/team25-europe-software-collection"
+          }
+        },
+        {
+          "name": "GitLab",
+          "layout": "以 DevSecOps 一体化为底座，2025 年 7 月推出 Duo Agent Platform 公测，2026 年 1 月正式 GA，用 Agent 编排贯穿规划、构建、验证与部署，强调在既有权限与合规边界内运行，面向强监管与大型研发组织。",
+          "source": {
+            "title": "Announcing general availability for GitLab Duo Agent Platform",
+            "url": "https://about.gitlab.com/blog/gitlab-duo-agent-platform-is-generally-available/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们不必与 IDE 和代码托管平台正面竞争，而应切入需求到验证之间的团队级协作缺口。",
+      "items": [
+        {
+          "title": "从需求群到可执行 PRD",
+          "body": "在 Q3 迭代需求群里接住原始诉求，自动补齐背景、边界、验收标准与风险，生成可追溯的 PRD 版本；Agent 只能基于已批准的规格工作，变更必须显式确认。这是我们相对通用编码工具最直接的差异点。"
+        },
+        {
+          "title": "把验证做成可复用的团队资产",
+          "body": "为每个任务绑定测试用例、审查清单与证据（测试报告、评审记录、发布检查），让 Agent 的产出必须先过验证再进入合并。DORA 提醒 AI 会放大既有流程的强弱，验证资产正是把放大器对准质量的地方。"
+        },
+        {
+          "title": "发布复盘写回团队记忆",
+          "body": "发布后把变更、事故、回滚与客户反馈关联到最初的需求与决策，形成可检索的团队记忆，下一轮迭代的 Agent 才能少犯同样的错。对研发团队而言，这比再多一个会自动补全的编辑器更有复利。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "State of AI-assisted Software Development 2025",
+        "url": "https://dora.dev/research/2025/dora-report/",
+        "publisher": "Google Cloud DORA",
+        "date": "2025"
+      },
+      {
+        "title": "DORA AI Capabilities Model report",
+        "url": "https://dora.dev/ai/capabilities-model/report/",
+        "publisher": "Google Cloud DORA",
+        "date": "2025-11"
+      },
+      {
+        "title": "ROI of AI-assisted Software Development report",
+        "url": "https://dora.dev/ai/roi/report/",
+        "publisher": "Google Cloud DORA",
+        "date": "2026-04"
+      },
+      {
+        "title": "Stack Overflow's 2025 Developer Survey Reveals Trust in AI at an All Time Low",
+        "url": "https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey",
+        "publisher": "Stack Overflow",
+        "date": "2025-07"
+      },
+      {
+        "title": "GitHub Universe 2026: Evolving every layer of the stack",
+        "url": "https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/",
+        "publisher": "GitHub Blog",
+        "date": "2026-10"
+      },
+      {
+        "title": "GitHub Spec Kit",
+        "url": "https://github.com/github/spec-kit",
+        "publisher": "GitHub",
+        "date": "2025"
+      },
+      {
+        "title": "Cursor is now Grok Build",
+        "url": "https://grok.com/news/cursor-is-now-grok-build",
+        "publisher": "Grok",
+        "date": "2026-12"
+      },
+      {
+        "title": "Claude Code cloud sessions are now generally available",
+        "url": "https://claude.com/changelog/claude-code-cloud-sessions-generally-available",
+        "publisher": "Anthropic",
+        "date": "2026-09"
+      },
+      {
+        "title": "Introducing Atlassian Software Collection",
+        "url": "https://www.atlassian.com/blog/developers/team25-europe-software-collection",
+        "publisher": "Atlassian",
+        "date": "2025-10"
+      },
+      {
+        "title": "Announcing general availability for GitLab Duo Agent Platform",
+        "url": "https://about.gitlab.com/blog/gitlab-duo-agent-platform-is-generally-available/",
+        "publisher": "GitLab",
+        "date": "2026-01"
+      },
+      {
+        "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+        "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+        "publisher": "METR",
+        "date": "2025-07"
+      },
+      {
+        "title": "We are Changing our Developer Productivity Experiment Design",
+        "url": "https://metr.org/blog/2026-02-24-uplift-update/",
+        "publisher": "METR",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-entry",
+      "ai-native-team",
+      "agent",
+      "observability"
+    ]
+  }
+]

@@ -1,0 +1,964 @@
+[
+  {
+    "slug": "layer-model",
+    "title": "LLM",
+    "group": "layer-model",
+    "groupLabel": "LLM",
+    "kicker": "03 / MODEL · LAYER",
+    "tags": [
+      "理解",
+      "生成",
+      "微调"
+    ],
+    "lede": "LLM 层决定 AI 同事的智力上限与成本结构：通用模型与微调适配共同支撑理解、生成和知识工作的稳定交付。它上承 Agent 与编排，下接基础设施，是把任务变成可靠产出的核心引擎。",
+    "modelOverview": {
+      "title": "模型产品全景与榜单",
+      "intro": "用一张产品全景和两张榜单，快速看清 2026 年国内外的模型供给、AA 前沿排名与 BenchLM 开源权重 Top 20。",
+      "panorama": {
+        "title": "国内外模型产品全景图",
+        "intro": "按前沿通用、推理与编码、开源权重、微调与定制四类，列出国内外代表模型与平台；同一模型可出现在多个类别。",
+        "rows": [
+          {
+            "domain": "前沿通用",
+            "foreign": [
+              {
+                "vendor": "OpenAI",
+                "model": "GPT-6.3 Astra"
+              },
+              {
+                "vendor": "Anthropic",
+                "model": "Claude Fable 5.2"
+              },
+              {
+                "vendor": "Google",
+                "model": "Gemini 4 Neon"
+              }
+            ],
+            "domestic": [
+              {
+                "vendor": "DeepSeek",
+                "model": "V4-Pro"
+              },
+              {
+                "vendor": "Alibaba Qwen",
+                "model": "Qwen4-Max"
+              }
+            ]
+          },
+          {
+            "domain": "推理与编码",
+            "foreign": [
+              {
+                "vendor": "OpenAI",
+                "model": "GPT-6.2 Sol"
+              },
+              {
+                "vendor": "Anthropic",
+                "model": "Claude Opus 5.5"
+              },
+              {
+                "vendor": "Google",
+                "model": "Gemini 4 Carbon"
+              }
+            ],
+            "domestic": [
+              {
+                "vendor": "Moonshot AI",
+                "model": "Kimi K3.1 Pro"
+              },
+              {
+                "vendor": "DeepSeek",
+                "model": "V4.1 Flash"
+              },
+              {
+                "vendor": "Z.ai",
+                "model": "GLM-5.4"
+              }
+            ]
+          },
+          {
+            "domain": "开源权重",
+            "foreign": [
+              {
+                "vendor": "Mistral",
+                "model": "Mistral 5 Flash"
+              },
+              {
+                "vendor": "Amazon",
+                "model": "Ergo"
+              }
+            ],
+            "domestic": [
+              {
+                "vendor": "DeepSeek",
+                "model": "V4.1 Flash"
+              },
+              {
+                "vendor": "Moonshot AI",
+                "model": "Kimi K3.1 Pro"
+              },
+              {
+                "vendor": "Z.ai",
+                "model": "GLM-5.4"
+              }
+            ]
+          },
+          {
+            "domain": "微调与定制",
+            "foreign": [
+              {
+                "vendor": "OpenAI",
+                "model": "Fine-tuning API"
+              },
+              {
+                "vendor": "Google Cloud",
+                "model": "Gemini tuning"
+              },
+              {
+                "vendor": "Together AI",
+                "model": "Post-training"
+              }
+            ],
+            "domestic": [
+              {
+                "vendor": "Alibaba Cloud",
+                "model": "Model Studio 微调"
+              }
+            ]
+          }
+        ],
+        "note": "选取口径：按 2026 年公开模型与官方页面整理，覆盖生成、微调与私有化部署；不代表市场份额或独立评测排名。"
+      },
+      "ranking": {
+        "title": "排名榜单图",
+        "intro": "Artificial Analysis Intelligence Index v5.1 前沿模型排名，分数越高越好；同时给出每任务加权成本。",
+        "columns": [
+          "模型 / 厂商",
+          "Intelligence Index v5.1",
+          "分数",
+          "任务成本"
+        ],
+        "items": [
+          {
+            "name": "Claude Fable 5.2 (max)",
+            "vendor": "Anthropic",
+            "score": 62,
+            "meta": "$32.63 / task"
+          },
+          {
+            "name": "GPT-6.3 Astra (max)",
+            "vendor": "OpenAI",
+            "score": 61,
+            "meta": "$8.06 / task"
+          },
+          {
+            "name": "Gemini 4 Neon (xhigh)",
+            "vendor": "Google",
+            "score": 59,
+            "meta": "$7.52 / task"
+          },
+          {
+            "name": "Claude Opus 5.5 (max)",
+            "vendor": "Anthropic",
+            "score": 55,
+            "meta": "—"
+          },
+          {
+            "name": "Gemini 4 Carbon (high)",
+            "vendor": "Google",
+            "score": 55,
+            "meta": "—"
+          },
+          {
+            "name": "GPT-6.2 Sol (max)",
+            "vendor": "OpenAI",
+            "score": 54,
+            "meta": "$1.14 / task"
+          }
+        ],
+        "note": "同分时成本差异显著：Claude Fable 5.2 与 GPT-6.3 Astra 仅差 1 分，但每任务成本相差约 75%（[AA v5.1](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1)）。"
+      },
+      "openRanking": {
+        "title": "开源榜单图",
+        "intro": "BenchLM Open-Source Leaderboard 2026（BenchAlign v6.0）前 20 个开源权重模型，附参数规模、上下文与许可证。",
+        "columns": [
+          "模型 / 厂商 / 规模",
+          "BenchAlign v6.0",
+          "分数",
+          "许可"
+        ],
+        "items": [
+          {
+            "name": "DeepSeek V4.1 Flash 1214",
+            "vendor": "DeepSeek",
+            "score": 78.7,
+            "size": "552B total / 16B active",
+            "context": "1M",
+            "meta": "MIT"
+          },
+          {
+            "name": "DeepSeek V4.1 Flash 1017",
+            "vendor": "DeepSeek",
+            "score": 70.7,
+            "size": "552B total / 16B active",
+            "context": "1M",
+            "meta": "MIT"
+          },
+          {
+            "name": "Amazon Ergo",
+            "vendor": "Amazon",
+            "score": 70.3,
+            "size": "1.1T total / 55B active",
+            "context": "1M",
+            "meta": "Amazon Ergo Open-Weights License"
+          },
+          {
+            "name": "Kimi K3.1 Pro",
+            "vendor": "Moonshot AI",
+            "score": 70.3,
+            "size": "2.8T total / 104B active",
+            "context": "1.05M",
+            "meta": "修改版 MIT（商用受限）",
+            "metaClass": "is-warning"
+          },
+          {
+            "name": "Hy4 preview",
+            "vendor": "Tencent",
+            "score": 68.1,
+            "size": "770B total / 49B active",
+            "context": "1M",
+            "meta": "Apache 2.0"
+          },
+          {
+            "name": "MiniMax M3.1 Flash",
+            "vendor": "MiniMax",
+            "score": 67.3,
+            "size": "428B total / 23B active",
+            "context": "1M",
+            "meta": "MiniMax Community License"
+          },
+          {
+            "name": "Ling 3.1 Flash",
+            "vendor": "InclusionAI",
+            "score": 66.6,
+            "size": "560B total / 25B active",
+            "context": "262K",
+            "meta": "MIT"
+          },
+          {
+            "name": "Qwen3.8 Max",
+            "vendor": "Alibaba",
+            "score": 65.4,
+            "size": "2.4T total / 95B active",
+            "context": "1M",
+            "meta": "Qwen3.8-Max License"
+          },
+          {
+            "name": "Kimi K3",
+            "vendor": "Moonshot AI",
+            "score": 65.2,
+            "size": "2.8T total / 104B active",
+            "context": "1.05M",
+            "meta": "修改版 MIT",
+            "metaClass": "is-warning"
+          },
+          {
+            "name": "GLM-5.3",
+            "vendor": "Z.ai",
+            "score": 63.5,
+            "size": "753.33B total / active 未公布",
+            "context": "1M",
+            "meta": "GLM-5.3 License"
+          },
+          {
+            "name": "Ornith-1.5-397B",
+            "vendor": "Ornith AI",
+            "score": 63,
+            "size": "397B total / active 未公布",
+            "context": "262K",
+            "meta": "MIT"
+          },
+          {
+            "name": "Step 5 Preview",
+            "vendor": "StepFun",
+            "score": 62.8,
+            "size": "600B total / 27B active",
+            "context": "1M",
+            "meta": "StepFun Model License 1.0"
+          },
+          {
+            "name": "MiMo-V2.6-Pro",
+            "vendor": "Xiaomi",
+            "score": 62.8,
+            "size": "1.02T total / 42B active",
+            "context": "1M",
+            "meta": "MIT"
+          },
+          {
+            "name": "MiMo-V2.6-Flash",
+            "vendor": "Xiaomi",
+            "score": 62.5,
+            "size": "309B total / 15B active",
+            "context": "1M",
+            "meta": "MIT"
+          },
+          {
+            "name": "DeepSeek V4 Pro",
+            "vendor": "DeepSeek",
+            "score": 61,
+            "size": "1.6T total / 49B active",
+            "context": "1M",
+            "meta": "MIT"
+          },
+          {
+            "name": "Qwen3.8-Flash-Next",
+            "vendor": "Alibaba",
+            "score": 60,
+            "size": "125B + 51B N-gram / 6B active",
+            "context": "262K",
+            "meta": "Qwen Community License 1.0"
+          },
+          {
+            "name": "dots3-note Preview",
+            "vendor": "Dots Studio",
+            "score": 59.5,
+            "size": "280B total / 16B active",
+            "context": "512K",
+            "meta": "Apache 2.0"
+          },
+          {
+            "name": "GLM-5.2",
+            "vendor": "Z.ai",
+            "score": 58.5,
+            "size": "744B total / 40B active",
+            "context": "1M",
+            "meta": "GLM-5.2 License"
+          },
+          {
+            "name": "GLM-5.3-Flash",
+            "vendor": "Z.ai",
+            "score": 57.8,
+            "size": "320B total / 18B active",
+            "context": "1M",
+            "meta": "MIT"
+          },
+          {
+            "name": "Qwen4-35B-A3B",
+            "vendor": "Alibaba",
+            "score": 57.7,
+            "size": "35B total / 3B active",
+            "context": "1M",
+            "meta": "Apache 2.0"
+          }
+        ],
+        "note": "本图采用 BenchLM Open-Source Leaderboard 2026（BenchAlign v6.0）Top 20；参数规模、上下文与许可证来自 BenchLM 模型目录和官方模型卡。BenchAlign v6.0 与上方 Artificial Analysis Intelligence Index v5.1 口径不同，排名不能直接互比（[BenchLM Open-Source Leaderboard](https://benchlm.ai/best/open-source)）。"
+      }
+    },
+    "what": {
+      "intro": "LLM 层由通用模型与微调适配两类能力组成，向上支撑 Agent 的推理，向下消费算力与模型服务；它不负责编排，也不替代治理。",
+      "points": [
+        {
+          "title": "通用模型与微调适配两件套",
+          "body": "通用模型负责理解与产出，微调用团队任务数据把格式、口径与工具调用习惯固化到权重或适配器中。两者常被混为选模型，实际是不同的数据、成本与运维结构，需要分别选型、分别评测，并按任务判断是否值得微调（[OpenAI Fine-tuning](https://platform.openai.com/docs/guides/fine-tuning)、[Vercel 报告](https://vercel.com/blog/the-state-of-production-ai-in-2026)）。"
+        },
+        {
+          "title": "能力边界止于模型调用",
+          "body": "LLM 层产出的是 token 与结构化内容，不掌握任务状态、团队记忆与权限。谁能调用、调用后写回哪里、失败如何降级，属于 Agent 编排与治理层；LLM 层要用评测证明自身质量，但无法单独保证一次 PRD 交付正确（[AA 指数](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1)）。"
+        },
+        {
+          "title": "交付物是模型清单与评测",
+          "body": "对研发团队而言，LLM 层的交付物应包括可用的模型与供应商清单、按任务划分的调用与微调策略、可复现的评测集与结果、成本与延迟记录，以及部署与合规选项。只交付一个 API Key 或一份榜单排名，无法支撑 Q3 PRD 这类需要稳定复现的交付（[DeepSeek V4-Pro](https://api-docs.deepseek.com/news/news260813/)）。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一层如何组合通用模型与微调，并在能力、成本、延迟与合规之间做取舍。",
+      "steps": [
+        {
+          "title": "把通用调用与微调分开评估",
+          "body": "LLM 层不是选一个最强模型，而是通用模型调用与必要微调的组合。Vercel 对 2026 年生产 AI 数据的观察显示，月用量最大的 1% 团队中位数使用 24 个不同模型，模型组合已是生产常态；同理，是否需要微调也应回到任务失败样本，而不是先训练再说（[Vercel 报告](https://vercel.com/blog/the-state-of-production-ai-in-2026)）。"
+        },
+        {
+          "title": "用任务评测代替总榜排名",
+          "body": "榜单只能排序，不能替你验收。AA 的 v5.1 指数用 9 项评测打分：Fable 5.2 与 GPT-6.3 Astra 仅差 1 分，每任务成本约 32.63 与 8.06 美元。要同时看分数、成本与失败代价（[AA 指数](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1)）。"
+        },
+        {
+          "title": "按生产节奏管理模型生命周期",
+          "body": "模型迭代速度已超过多数团队的评估速度。Vercel 观察到 2026 年有 421 个新模型进入生产，11 月 65% 的请求流向发布不足三个月的模型；这要求把模型升级、回归评测与回滚写进发布流程，而不是一次性选型（[Vercel 报告](https://vercel.com/blog/the-state-of-production-ai-in-2026)）。"
+        },
+        {
+          "title": "把成本与合规前置到模型选型",
+          "body": "成本不只是单价。缓存命中、推理强度、峰谷价与数据驻留都会改变总拥有成本；DeepSeek V4 系列提供峰谷价差 50% 的 API 定价，Anthropic 用更低的缓存读取价降低长上下文 Agent 成本。选型时要把这些条款与审计要求一起比较（[DeepSeek V4-Pro](https://api-docs.deepseek.com/news/news260813/)）。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：以 2026 年公开模型与产品布局为准，覆盖前沿生成与微调（OpenAI、Google、Anthropic、DeepSeek、Alibaba Qwen），共五家；顺序为综合观察，不是营收或算力排名。",
+      "list": [
+        {
+          "name": "OpenAI",
+          "layout": "以 GPT-6 系列覆盖前沿与成本两端：GPT-6.3 Astra 面向编码、分析与研究，GPT-6.2 Sol 负责日常任务，GPT-6.1 Terra 把 API 价格压到输入每百万 1 美元、输出 5 美元。模型通过 OpenAI API、Azure 与 Bedrock 分发，生态完整。",
+          "source": {
+            "title": "Model Release Notes",
+            "url": "https://help.openai.com/en/articles/9624314-model-release-notes"
+          }
+        },
+        {
+          "name": "Anthropic",
+          "layout": "以 Claude 5.5 与 5.2 分层：Opus 5.5 是官方推荐的日常主力，Fable 5.2 与 Mythos 5.2 面向最难的技术任务，输入输出每百万 8/40 美元并支持 2.5 倍速 fast mode。官方建议按任务复杂度在家族内上下切换。",
+          "source": {
+            "title": "Introducing Claude Fable 5.2 and Claude Mythos 5.2",
+            "url": "https://www.anthropic.com/news/claude-fable-and-mythos-5-2"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "Gemini 4 家族分层：Argon 面向复杂推理与工程，Neon 与 Hydrogen 进入 Google Cloud 的企业 agent 场景，Carbon 强调长时程 agent。模型经 Gemini API、Gemini for business 与 Antigravity 提供。",
+          "source": {
+            "title": "How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud",
+            "url": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud"
+          }
+        },
+        {
+          "name": "DeepSeek",
+          "layout": "以开源权重和低价切入：V4-Pro 支持多档推理强度与原生 Responses API，V4.1 Flash 在 2026 年 12 月更新到 1214 版并增强长时程 agent 能力。API 引入峰谷定价，闲时价格比忙时低 50%；AA 将其列为可商用开源权重领先者。",
+          "source": {
+            "title": "DeepSeek-V4-Pro GA Release",
+            "url": "https://api-docs.deepseek.com/news/news260813/"
+          }
+        },
+        {
+          "name": "Alibaba Qwen",
+          "layout": "Qwen4-Max 2026 年 11 月发布，2.4 万亿参数、激活 710 亿，原生视觉与 100 万 token 上下文，已通过 QwenCloud 的 Token Plan 与 API 提供；Alibaba Cloud Model Studio 还支持 Qwen 模型的 SFT、CPT 与 DPO 微调，兼顾调用与定制。",
+          "source": {
+            "title": "Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery",
+            "url": "https://www.alibabagroup.com/en-US/document-2060139246777270272"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "LLM 层的机会不在造基础模型，而在把模型组合、微调与合规做成研发团队可复用的能力。",
+      "items": [
+        {
+          "title": "用组合策略兑现模型组合",
+          "body": "为 Q3 PRD 这类任务建立明确分工：需求抽取、格式化改写走低成本模型，跨文档推理与代码改动走前沿模型，固定口径与格式的输出再评估是否微调。记录每次选择与成本，团队据此调整组合规则，避免所有任务都用最贵模型。"
+        },
+        {
+          "title": "把评测集做成团队资产",
+          "body": "围绕 PRD 评审、接口设计、缺陷定位等真实任务，维护小规模但可复现的回归集，记录质量、延迟与成本；模型升级或微调前都先跑回归再灰度。模型榜单变化太快，内部评测才是可积累的选型依据。"
+        },
+        {
+          "title": "用开源权重与部署选项守边界",
+          "body": "需求文档、客户数据与代码不宜全部外包给闭源 API。对高敏感任务采用开源权重或 VPC 内模型并评估自建微调，对普通任务保留前沿 API，并以统一入口与审计策略收敛调用与预算。DeepSeek、Qwen 等开源权重在 2026 年提供了更多部署与定制弹性。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "The State of Production AI in 2026",
+        "url": "https://vercel.com/blog/the-state-of-production-ai-in-2026",
+        "publisher": "Vercel",
+        "date": "2026-12"
+      },
+      {
+        "title": "Announcing Artificial Analysis Intelligence Index v5.1",
+        "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1",
+        "publisher": "Artificial Analysis",
+        "date": "2026-12"
+      },
+      {
+        "title": "Model Release Notes",
+        "url": "https://help.openai.com/en/articles/9624314-model-release-notes",
+        "publisher": "OpenAI",
+        "date": "2026-12"
+      },
+      {
+        "title": "Introducing Claude Fable 5.2 and Claude Mythos 5.2",
+        "url": "https://www.anthropic.com/news/claude-fable-and-mythos-5-2",
+        "publisher": "Anthropic",
+        "date": "2026-11"
+      },
+      {
+        "title": "How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud",
+        "url": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud",
+        "publisher": "Google Cloud",
+        "date": "2026-12"
+      },
+      {
+        "title": "DeepSeek-V4-Pro GA Release",
+        "url": "https://api-docs.deepseek.com/news/news260813/",
+        "publisher": "DeepSeek",
+        "date": "2026-08"
+      },
+      {
+        "title": "Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery",
+        "url": "https://www.alibabagroup.com/en-US/document-2060139246777270272",
+        "publisher": "Alibaba Group",
+        "date": "2026-11"
+      },
+      {
+        "title": "Fine-tuning",
+        "url": "https://platform.openai.com/docs/guides/fine-tuning",
+        "publisher": "OpenAI",
+        "date": "2026"
+      },
+      {
+        "title": "Open-Source LLM Leaderboard 2026",
+        "url": "https://benchlm.ai/best/open-source",
+        "publisher": "BenchLM.ai",
+        "date": "2026-12"
+      }
+    ],
+    "related": [
+      "llm",
+      "model-finetuning",
+      "layer-agents",
+      "agent"
+    ]
+  },
+  {
+    "slug": "llm",
+    "title": "LLM",
+    "group": "layer-model",
+    "groupLabel": "LLM",
+    "kicker": "03 / MODEL · CAPABILITY",
+    "tags": [
+      "通用",
+      "推理",
+      "代码",
+      "多模态"
+    ],
+    "lede": "LLM 是六层架构的推理与生成引擎，把需求、代码与工具调用变成可交付内容。前沿闭源模型与低成本开源权重在 2026 年并行演进，选型因此从谁最强变为哪组模型最适合这类任务。",
+    "protocol": {
+      "title": "LLM协议解读",
+      "intro": "LLM 调用表面是一次 HTTP 请求，实际包含消息封装、流式事件与工具调用三个协议层。下面先给出一次完整的 HTTP 请求（Anthropic Messages API 示例，含请求行、请求头与 JSON 正文），再按行号逐段拆解每个字段，最后说明工具调用如何回到下一轮请求；理解字段语义比记某个 SDK 更重要。",
+      "request": {
+        "title": "一次完整的 LLM 调用 HTTP 请求",
+        "meta": "POST /v1/messages · Anthropic Messages API",
+        "code": "POST /v1/messages HTTP/1.1\nHost: api.anthropic.com\nx-api-key: $ANTHROPIC_API_KEY\nanthropic-version: 2023-06-01\ncontent-type: application/json\naccept: text/event-stream\n\n{\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 1024,\n  \"system\": \"你是一名严谨的研发助手。需要事实或文件内容时先调用工具，不要编造。\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"读取 package.json，告诉我项目声明了哪个 Node 版本，并给出升级建议。\"\n    }\n  ],\n  \"tools\": [\n    {\n      \"name\": \"read_file\",\n      \"description\": \"读取仓库内指定路径的文本文件\",\n      \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"path\": { \"type\": \"string\", \"description\": \"相对仓库根目录的文件路径\" }\n        },\n        \"required\": [\"path\"]\n      }\n    }\n  ],\n  \"tool_choice\": { \"type\": \"auto\" },\n  \"temperature\": 0.2,\n  \"stream\": true\n}"
+      },
+      "points": [
+        {
+          "title": "请求行与请求头：接口、凭据与协议版本",
+          "lines": "1-8",
+          "body": "第 1 行 `POST /v1/messages HTTP/1.1` 是请求行：方法决定语义，路径决定调用哪个接口，`HTTP/1.1` 是协议版本。第 2–6 行是请求头：`Host` 指定服务地址，`x-api-key` 携带 API Key（真实环境不要写进代码或日志），`anthropic-version` 锁定协议版本，`content-type` 声明正文是 JSON，`accept` 声明希望收到的响应类型。第 7 行空行分隔头部与正文，第 8 行的 `{` 开始才是 JSON 请求体；`accept: text/event-stream` 与第 33 行的 `stream: true` 呼应，表示这次调用要的是事件流（[Anthropic Messages API](https://platform.claude.com/docs/en/api/messages)）。"
+        },
+        {
+          "title": "model 与 max_tokens：选权重、限输出",
+          "lines": "9-10",
+          "body": "第 9 行的 `model` 决定这次请求落到哪套模型权重和价格档位，线上要把模型 ID 按版本固定，才能复现、灰度和回滚。第 10 行的 `max_tokens` 限制的是本次**输出**的 token 上限，不是输入上下文窗口：设得太小会在中途截断，返回 `stop_reason: max_tokens`；设得太大则抬高最坏情况的成本和延迟。输入能否放下取决于模型的上下文窗口，以及 system、messages、tools 定义加在一起的总 token 数（[Anthropic Messages API](https://platform.claude.com/docs/en/api/messages)、[OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses)）。"
+        },
+        {
+          "title": "system：任务边界与工具使用规则",
+          "lines": "11",
+          "body": "第 11 行的 `system` 是开发者写的系统指令，规定模型扮演什么角色、能做什么、不能做什么，以及何时调用工具；示例里要求“先调用工具、不要编造”，就是从源头约束回答必须基于文件内容。它和 `messages` 分开存放：system 属于平台或开发者的约束，user 与 assistant 才属于对话内容，调用方不应把系统指令伪装成用户消息。各家字段位置不同——Anthropic 用顶层 `system`，OpenAI Responses 用 `instructions`，Gemini 用 `systemInstruction`——语义都是本次调用最高优先级的边界（[Anthropic Messages API](https://platform.claude.com/docs/en/api/messages)、[OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses)、[Gemini generateContent](https://ai.google.dev/api/generate-content)）。"
+        },
+        {
+          "title": "messages：无状态的有序对话历史",
+          "lines": "12-17",
+          "body": "第 12–17 行的 `messages` 是按顺序排列的对话历史，每条包含 `role` 和 `content`：常见角色是 `user` 与 `assistant`，工具结果在 Anthropic 里是 `user` 消息中的 `tool_result` 内容块，在 OpenAI Chat Completions 里则是 `role: tool` 的消息。API 是**无状态**的，模型不会记住上一次 HTTP 请求，多轮对话必须由调用方把历史（包括旧的 assistant 回复与工具结果）完整带上。`content` 既可以是字符串，也可以是内容块数组，用来放文本、图片、`tool_use` 或 `tool_result`（[Anthropic Messages API](https://platform.claude.com/docs/en/api/messages)、[OpenAI Chat Completions](https://platform.openai.com/docs/api-reference/chat)）。"
+        },
+        {
+          "title": "tools：用 JSON Schema 声明可调用的函数",
+          "lines": "18-30",
+          "body": "第 18–30 行的 `tools` 告诉模型有哪些函数可用：`name` 是调用名，`description` 说明什么时候该用，`input_schema` 用 JSON Schema 描述参数的类型、必填项与约束。模型只生成 `tool_use` 意图（带 `id`、`name`、`input`），不会自己执行；真正的读写发生在调用方，并且要先过权限、护栏与预算检查。`description` 与 schema 写得是否准确，直接影响模型选不选、参数填得对不对；schema 变更要和执行端代码一起版本化，避免模型按旧签名调用新实现（[Anthropic Tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)、[OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses)）。"
+        },
+        {
+          "title": "tool_choice、temperature 与 stream：调用策略、随机性与返回方式",
+          "lines": "31-34",
+          "body": "第 31 行的 `tool_choice` 控制工具策略，`auto` 表示由模型自行决定调用工具还是直接回答，也可以强制必须调用某个工具；第 32 行的 `temperature: 0.2` 压低随机性，适合取数、抽取这类需要稳定结果的任务。第 33 行的 `stream: true` 把响应从一次性 JSON 改为 SSE 事件流，和请求头里的 `accept` 对应：服务端依次返回 `message_start`、`content_block_start`、`content_block_delta`、`message_delta`、`message_stop`，工具参数也可能分片到达，调用方需要拼接增量并在结束时检查 `stop_reason`（[Anthropic Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)、[Anthropic Messages API](https://platform.claude.com/docs/en/api/messages)）。"
+        },
+        {
+          "title": "请求之后：tool_use → tool_result 闭环再发一轮",
+          "body": "请求发出后，响应包含 `content`、`usage` 和 `stop_reason`。若 `stop_reason` 是 `tool_use`，说明模型在等工具结果而不是最终回答：调用方执行工具，把 `assistant` 的 `tool_use` 与同一 `tool_use_id` 的 `tool_result` 追加进 `messages`，保持 `model`、`system`、`tools` 等字段不变，再发一次 HTTP 请求。模型读到结果后继续推理，直到 `stop_reason` 变为 `end_turn`，或触发步数/预算上限、人工升级。OpenAI 的对应物是 `tool_calls` 与 `role: tool` 消息，Responses API 使用 `function_call` 与 `function_call_output` 条目（[Anthropic Tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)、[OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses)）。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "LLM 是负责推理与生成的模型家族，通过 API 或本地部署提供文本、代码与多模态输出；它是能力组件，不包含记忆、工具执行与权限。",
+      "points": [
+        {
+          "title": "模型家族与调用接口",
+          "body": "一款通用 LLM 通常以家族形式提供：旗舰模型负责高难推理，轻量模型负责批量任务，并配套上下文窗口、推理强度、结构化输出与工具调用等参数。例如 Qwen4-Max 宣称 100 万 token 上下文与原生视觉，OpenAI 则用 GPT-6 系列覆盖不同成本档位（[Qwen4-Max](https://www.alibabagroup.com/en-US/document-2060139246777270272)、[OpenAI 发布说明](https://help.openai.com/en/articles/9624314-model-release-notes)）。"
+        },
+        {
+          "title": "输出形态与能力边界",
+          "body": "LLM 的基本交付是文本或结构化内容，代码改动、文件写回与命令执行都要由外层 Agent 与工具完成；它没有持久记忆，也不能自行校验事实。上下文窗口再长也不等于检索正确，团队仍要配上知识与上下文层，并为高风险输出保留人工确认（[AA 指数](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1)）。"
+        },
+        {
+          "title": "版本、提示与评测是一套",
+          "body": "生产中的 LLM 不是孤立权重，而是模型版本、系统提示、工具定义、采样参数与评测基线的组合。交付时应把这些要素一起版本化，记录每个版本在团队任务上的正确性、延迟与成本，并定义回退到旧版本的触发条件（[DeepSeek V4.1-Flash](https://api-docs.deepseek.com/news/news261214/)）。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节判断前沿 LLM 的能力、成本与更新节奏，并给出面向研发任务的选型顺序。",
+      "steps": [
+        {
+          "title": "先看任务分数再看总榜",
+          "body": "AA 的 v5.1 指数用 9 项评测覆盖知识工作、编码、科学与通用推理。12 月 Claude Fable 5.2 以 62 分略高于 GPT-6.3 Astra 的 61 分，但后者每任务成本约 8 美元、前者约 33 美元，只看名次会误判（[AA 指数](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1)）。"
+        },
+        {
+          "title": "分清前沿闭源与开源权重",
+          "body": "开源权重已承担大量生产流量。Vercel 的 2026 年度数据显示，AI Gateway 上开源权重模型占比从 2025 年 12 月的 7% 升至 2026 年 11 月的 62%，中国实验室一度供应约九成开源权重 token；AA 仍显示头部开源权重与前沿闭源相差约 19 分（[Vercel 报告](https://vercel.com/blog/the-state-of-production-ai-in-2026)）。"
+        },
+        {
+          "title": "把模型迭代纳入交付节奏",
+          "body": "OpenAI 在 11–12 月更新 GPT-6.2 与 GPT-6.3 Astra，Anthropic 在 9–11 月更新 Opus 5.5 与 Fable 5.2。模型迭代加快意味着升级需伴随回归测试与灰度；把模型版本、提示词与评测结果纳入版本管理，比追新更重要（[OpenAI 发布说明](https://help.openai.com/en/articles/9624314-model-release-notes)）。"
+        },
+        {
+          "title": "把偏好榜当作交叉验证",
+          "body": "LMArena 的文本竞技场由用户匿名两两投票形成偏好排名，覆盖数百个模型；它反映回答是否讨人喜欢，却不等于正确率或代码可合并率。将它与 Artificial Analysis、企业内部的回归集交叉使用，才能避免被单一指标带偏（[LMArena](https://lmarena.ai/leaderboard/text)）。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按 2026 年前沿模型能力、API 与云分发覆盖、企业采用度选五家通用 LLM 厂商，兼顾美国闭源实验室与中国开源权重代表；顺序为综合观察，不是营收或独立评测排名。",
+      "list": [
+        {
+          "name": "OpenAI",
+          "layout": "GPT-6 系列覆盖前沿与成本：GPT-6.3 Astra 12 月进入 API，GPT-6.2 Astra 与 Sol 覆盖推理和速度，GPT-6.1 Terra 定价低至输入 1 美元、输出 5 美元（每百万 token）。模型通过 OpenAI API、Azure 与 Bedrock 交付。",
+          "source": {
+            "title": "Model Release Notes",
+            "url": "https://help.openai.com/en/articles/9624314-model-release-notes"
+          }
+        },
+        {
+          "name": "Anthropic",
+          "layout": "Claude 家族分层：Opus 5.5 是官方推荐的日常主力，Fable 5.2 与 Mythos 5.2 面向高难度任务，输入输出每百万 8/40 美元并支持 2.5 倍速 fast mode。Vercel 数据显示 Anthropic 是 2026 年 API 支出最高的实验室。",
+          "source": {
+            "title": "Introducing Claude Fable 5.2 and Claude Mythos 5.2",
+            "url": "https://www.anthropic.com/news/claude-fable-and-mythos-5-2"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "Gemini 4 家族分层：Argon 面向复杂推理与工程，Neon 与 Hydrogen 进入 Google Cloud 企业 agent 场景，Carbon 强调长时程 agent。Gemini API 提供缓存折扣与阶梯价格，Google 也是新团队的首选来源之一。",
+          "source": {
+            "title": "How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud",
+            "url": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud"
+          }
+        },
+        {
+          "name": "DeepSeek",
+          "layout": "以开源权重和低价切入：V4-Pro 支持多档推理强度与原生 Responses API，V4.1 Flash 12 月更新到 1214 版并增强长时程 agent 能力。API 引入峰谷定价，闲时价格比忙时低 50%；AA 将其列为可商用开源权重领先模型。",
+          "source": {
+            "title": "DeepSeek-V4.1-Flash-1214 Release",
+            "url": "https://api-docs.deepseek.com/news/news261214/"
+          }
+        },
+        {
+          "name": "Alibaba Qwen",
+          "layout": "Qwen4-Max 2026 年 11 月发布，2.4 万亿参数、激活 710 亿，原生视觉与 100 万 token 上下文，已通过 QwenCloud 的 Token Plan 与 API 提供，并接入 QwenWork、QwenStudio。阿里预告将开放更小的 Qwen4 开源模型。",
+          "source": {
+            "title": "Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery",
+            "url": "https://www.alibabagroup.com/en-US/document-2060139246777270272"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对研发团队而言，LLM 的机会是建立可解释的模型组合与升级机制，而不是押注单一模型。",
+      "items": [
+        {
+          "title": "为 PRD 任务建立模型梯度",
+          "body": "把需求澄清、摘要、验收标准生成等步骤拆开，按难度选择模型：高风险推理用前沿模型，批量改写与结构化抽取用低成本模型，并统计每类任务的成本与返工率。这样既不牺牲关键交付质量，也能让预算可控。"
+        },
+        {
+          "title": "用团队基准约束模型替换",
+          "body": "每次模型升级前，用历史 PRD、评审意见与缺陷单构成回归集，比较正确性、引用可追溯性与延迟；对未通过的任务保留旧模型或降级人工处理。把评测结果写进模型变更记录，形成团队自己的选型证据。"
+        },
+        {
+          "title": "以开源权重与私有化保留议价权",
+          "body": "对代码库、客户需求和内部会议纪要等高敏感数据，优先评估可私有部署的开源权重模型；对一般任务保留前沿 API。双轨方案既降低单点依赖，也让采购与合规谈判更有余地。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Announcing Artificial Analysis Intelligence Index v5.1",
+        "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1",
+        "publisher": "Artificial Analysis",
+        "date": "2026-12"
+      },
+      {
+        "title": "The State of Production AI in 2026",
+        "url": "https://vercel.com/blog/the-state-of-production-ai-in-2026",
+        "publisher": "Vercel",
+        "date": "2026-12"
+      },
+      {
+        "title": "Model Release Notes",
+        "url": "https://help.openai.com/en/articles/9624314-model-release-notes",
+        "publisher": "OpenAI",
+        "date": "2026-12"
+      },
+      {
+        "title": "LMArena Text Leaderboard",
+        "url": "https://lmarena.ai/leaderboard/text",
+        "publisher": "LMArena",
+        "date": "2026"
+      },
+      {
+        "title": "Introducing Claude Fable 5.2 and Claude Mythos 5.2",
+        "url": "https://www.anthropic.com/news/claude-fable-and-mythos-5-2",
+        "publisher": "Anthropic",
+        "date": "2026-11"
+      },
+      {
+        "title": "How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud",
+        "url": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud",
+        "publisher": "Google Cloud",
+        "date": "2026-12"
+      },
+      {
+        "title": "DeepSeek-V4.1-Flash-1214 Release",
+        "url": "https://api-docs.deepseek.com/news/news261214/",
+        "publisher": "DeepSeek",
+        "date": "2026-12"
+      },
+      {
+        "title": "Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery",
+        "url": "https://www.alibabagroup.com/en-US/document-2060139246777270272",
+        "publisher": "Alibaba Group",
+        "date": "2026-11"
+      },
+      {
+        "title": "Responses API Reference",
+        "url": "https://platform.openai.com/docs/api-reference/responses",
+        "publisher": "OpenAI",
+        "date": "2026"
+      },
+      {
+        "title": "Chat Completions API Reference",
+        "url": "https://platform.openai.com/docs/api-reference/chat",
+        "publisher": "OpenAI",
+        "date": "2026"
+      },
+      {
+        "title": "Messages API",
+        "url": "https://platform.claude.com/docs/en/api/messages",
+        "publisher": "Anthropic",
+        "date": "2026"
+      },
+      {
+        "title": "Streaming messages",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+        "publisher": "Anthropic",
+        "date": "2026"
+      },
+      {
+        "title": "Tool use with Claude",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+        "publisher": "Anthropic",
+        "date": "2026"
+      },
+      {
+        "title": "Gemini API: generateContent",
+        "url": "https://ai.google.dev/api/generate-content",
+        "publisher": "Google",
+        "date": "2026"
+      }
+    ],
+    "related": [
+      "layer-model",
+      "model-finetuning",
+      "layer-agents",
+      "agent"
+    ]
+  },
+  {
+    "slug": "model-finetuning",
+    "title": "模型微调",
+    "group": "layer-model",
+    "groupLabel": "LLM",
+    "kicker": "03 / MODEL · CAPABILITY",
+    "tags": [
+      "SFT",
+      "LoRA",
+      "DPO",
+      "私有化"
+    ],
+    "lede": "模型微调用团队自己的任务数据继续训练通用模型，把输出格式、团队口径与工具调用习惯固化到权重或适配器。它不是提示词和检索的替代品，而是在评测证明通用模型不够稳定时，用可复现的训练换取质量、延迟与成本收益。",
+    "why": {
+      "intro": "通用模型在公开任务上分数很高，但团队内部的格式、术语、审批口径与工具约定很难只靠提示词稳定复现；微调把这些行为写进模型，是最直接的定制手段。",
+      "points": [
+        {
+          "title": "提示词堆不出稳定的团队口径",
+          "body": "当输出格式、字段命名、术语解释与工具调用约定需要长期稳定时，系统提示会越写越长，token 成本与漂移风险随之上升。监督微调用真实任务样本把输入输出对齐关系固化到权重或适配器里，让模型在同类任务上少靠指令解释、多靠见过的样例（[OpenAI Fine-tuning](https://platform.openai.com/docs/guides/fine-tuning)、[LoRA 论文](https://arxiv.org/abs/2106.09685)）。"
+        },
+        {
+          "title": "检索解决知识，微调解决行为",
+          "body": "RAG 擅长把最新、可追溯的事实放进上下文，微调擅长改变模型的回答方式、分类边界、格式与工具调用模式；知识频繁变化时应优先用检索与知识库，只有行为层面的差距反复出现才值得训练。两者叠加时要分别评测：检索看召回与引用，微调看格式符合率、任务正确率与泛化能力（[Google Cloud Gemini 监督微调](https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning)、[PEFT 文档](https://huggingface.co/docs/peft/index)）。"
+        },
+        {
+          "title": "没有评测数据就没有微调",
+          "body": "微调很容易在小数据集上过拟合，也可能把标注错误、隐私片段与旧口径学进权重。没有独立的验证集与回归集，就无法判断提升来自模型还是数据泄露，也无法在基座升级后安全回退。团队应把样本来源、脱敏、切分、训练配置与评测结果一起版本化（[LoRA 论文](https://arxiv.org/abs/2106.09685)、[QLoRA 论文](https://arxiv.org/abs/2305.14314)）。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "模型微调是在预训练或后训练模型上继续训练，得到更适配特定任务的新权重或适配器；它改变模型行为，不负责存储实时知识与权限控制。",
+      "points": [
+        {
+          "title": "监督微调、偏好优化与蒸馏",
+          "body": "监督微调（SFT）用“输入→期望输出”的示例教模型模仿任务；偏好优化（如 DPO、RLHF）用成对偏好或奖励信号调整回答取舍；蒸馏用强模型生成的高质量样本训练较小模型。继续预训练（CPT）补充领域语料，适合术语与语料分布差异很大的垂直场景；选择方法前要先明确目标是格式、能力还是成本（[Alibaba Cloud Model Studio 微调](https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide)、[Together AI SFT](https://docs.together.ai/docs/post-training/quickstart-sft)）。"
+        },
+        {
+          "title": "全参微调与参数高效微调",
+          "body": "全参微调更新全部权重，适配上限高但算力、存储与回滚成本也高；LoRA 冻结基座、只训练低秩适配器，适配器体积小、可按任务插拔，QLoRA 再用低比特量化把显存门槛降下来。闭源模型的托管微调省去集群运维，但数据要出域；开源权重自建则保留数据与权重的控制权（[LoRA 论文](https://arxiv.org/abs/2106.09685)、[QLoRA 论文](https://arxiv.org/abs/2305.14314)、[PEFT 文档](https://huggingface.co/docs/peft/index)）。"
+        },
+        {
+          "title": "交付物是数据、适配器和评测报告",
+          "body": "一次可用的微调交付至少包含：版本化的训练与验证数据、脱敏与来源记录、基座模型版本、训练配置与随机种子、适配器或新权重、微调前后的评测对比，以及回滚到基座模型的路径。只交付一个权重文件，没有数据与评测说明，下一次基座升级时就无法判断是否还能复用（[TRL 文档](https://huggingface.co/docs/trl/index)、[Fireworks 微调文档](https://docs.fireworks.ai/fine-tuning/models)）。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "微调应作为一条有门槛的工程流程：先证明提示词与检索不够，再用干净数据训练，最后靠回归集和灰度决定是否上线。",
+      "steps": [
+        {
+          "title": "先建立基线并做错误分析",
+          "body": "用固定评测集比较“通用模型 + 系统提示 + 检索 + 工具”的基线，把失败样本按原因归类：事实缺失、格式不符、工具参数错误、口径不一致还是推理能力不足。只有格式、口径与行为类失败占主导，且提示词与检索已经难以解决时，微调才是合理投入（[OpenAI Fine-tuning](https://platform.openai.com/docs/guides/fine-tuning)、[Google Cloud Gemini 监督微调](https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning)）。"
+        },
+        {
+          "title": "构造小而干净的数据集",
+          "body": "从真实工单、评审意见、PRD 与工具调用轨迹中采样，统一字段与格式，去重、脱敏并过滤错误答案；训练集、验证集、测试集按任务或时间切分，避免同一来源跨集合泄漏。样本要覆盖边界情况与拒答场景，不要只放“漂亮例子”；数据质量通常比数量更能决定微调收益（[PEFT 文档](https://huggingface.co/docs/peft/index)、[QLoRA 论文](https://arxiv.org/abs/2305.14314)）。"
+        },
+        {
+          "title": "从 LoRA 起步，按需升级全参",
+          "body": "先用 LoRA 在开源权重上快速迭代，调整秩、学习率、epoch 与数据混合，观察验证集质量与过拟合；显存受限时用 QLoRA。闭源模型可直接使用厂商托管微调；只有数据规模、任务差异或延迟要求足以证明 LoRA 不够时，再评估全参微调与自建训练集群（[LoRA 论文](https://arxiv.org/abs/2106.09685)、[Together AI SFT](https://docs.together.ai/docs/post-training/quickstart-sft)）。"
+        },
+        {
+          "title": "用回归集验收并灰度回滚",
+          "body": "上线前比较微调前后的任务正确率、格式符合率、工具调用成功率、拒答率、延迟与成本，并检查安全与数据泄露；线上小流量灰度，按任务或团队逐步放量。保留基座模型与旧适配器，记录每次切换原因，把线上失败样本回流到下一版数据集（[Alibaba Cloud Model Studio 微调](https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide)、[Fireworks 微调文档](https://docs.fireworks.ai/fine-tuning/models)）。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按 2026 年公开的微调 API、开源训练生态与企业采用度选五家，覆盖闭源托管、云平台、开源权重云服务与训练平台；顺序为综合观察，不是市场份额或性能排名。",
+      "list": [
+        {
+          "name": "OpenAI",
+          "layout": "以托管微调 API 覆盖监督微调与蒸馏等路径，训练数据、评测与部署留在同一平台，适合希望快速验证任务适配、且数据可以出域的团队；优势是接入成本低，代价是基座与训练细节不可控。",
+          "source": {
+            "title": "Fine-tuning",
+            "url": "https://platform.openai.com/docs/guides/fine-tuning"
+          }
+        },
+        {
+          "name": "Google Cloud",
+          "layout": "Vertex AI 为 Gemini 提供监督微调与参数高效调优，把数据准备、训练任务、评测与托管部署放进同一云平台；适合已经在 Google Cloud 上运行 Agent 与数据管线的企业，需关注区域与数据驻留。",
+          "source": {
+            "title": "Supervised fine-tuning for Gemini models",
+            "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning"
+          }
+        },
+        {
+          "name": "Alibaba Cloud",
+          "layout": "Model Studio 支持通过 API 或 CLI 微调 Qwen 模型，覆盖监督微调（SFT）、继续预训练（CPT）与 DPO，并支持多模态训练数据；对使用 Qwen 开源权重、需要中文数据与国内合规部署的团队有吸引力。",
+          "source": {
+            "title": "Fine-tune with the API or CLI",
+            "url": "https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide"
+          }
+        },
+        {
+          "name": "Together AI",
+          "layout": "提供面向开源模型的托管后训练：SFT 配方、LoRA 与全权重训练、自定义训练循环与验证集早停，训练后可直接部署推理；适合想用开源权重做领域微调、又不想自建 GPU 集群的团队。",
+          "source": {
+            "title": "Supervised fine-tuning quickstart",
+            "url": "https://docs.together.ai/docs/post-training/quickstart-sft"
+          }
+        },
+        {
+          "name": "Fireworks AI",
+          "layout": "把微调与推理放在同一平台：支持 serverless 与 dedicated 训练，LoRA 与全参数模式，SFT、DPO 与 RL 等方法，并按基座模型提供兼容列表；适合需要把定制权重很快变成线上推理服务的团队。",
+          "source": {
+            "title": "Fine-tuning models",
+            "url": "https://docs.fireworks.ai/fine-tuning/models"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对研发团队而言，模型微调的机会是把 PRD、代码评审与缺陷定位中的经验沉淀为可复用的数据与适配器，而不是追逐全参训练。",
+      "items": [
+        {
+          "title": "从一个窄任务和一个黄金集开始",
+          "body": "先选输出格式清晰、失败率高、样本可得的小任务，例如 PRD 字段抽取、代码评审意见格式或工单分类；为它建立 50–200 条人工确认的黄金集，跑通基线、微调、评测与回滚的完整闭环，再扩展到更多任务。"
+        },
+        {
+          "title": "把线上失败样本做成数据飞轮",
+          "body": "在生产日志中标记格式错误、工具调用失败与人工改写，定期去重、脱敏并请负责人确认，形成版本化数据集。每次基座升级或提示词调整后，都在同一黄金集上比较微调前后的收益，避免沿用旧结论。"
+        },
+        {
+          "title": "让微调与检索各司其职",
+          "body": "需要最新事实、引用可追溯的内容走检索与知识库；需要稳定格式、口径与工具调用习惯的走微调；两者叠加时分别评测并保留可回退的通用模型。对客户数据与代码等高敏感素材，优先使用自托管权重或明确的数据处理条款。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Fine-tuning",
+        "url": "https://platform.openai.com/docs/guides/fine-tuning",
+        "publisher": "OpenAI",
+        "date": "2026"
+      },
+      {
+        "title": "Supervised fine-tuning for Gemini models",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning",
+        "publisher": "Google Cloud",
+        "date": "2026"
+      },
+      {
+        "title": "Fine-tune with the API or CLI",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide",
+        "publisher": "Alibaba Cloud",
+        "date": "2026-11"
+      },
+      {
+        "title": "Supervised fine-tuning quickstart",
+        "url": "https://docs.together.ai/docs/post-training/quickstart-sft",
+        "publisher": "Together AI",
+        "date": "2026"
+      },
+      {
+        "title": "Fine-tuning models",
+        "url": "https://docs.fireworks.ai/fine-tuning/models",
+        "publisher": "Fireworks AI",
+        "date": "2026"
+      },
+      {
+        "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+        "url": "https://arxiv.org/abs/2106.09685",
+        "publisher": "arXiv",
+        "date": "2021-06"
+      },
+      {
+        "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+        "url": "https://arxiv.org/abs/2305.14314",
+        "publisher": "arXiv",
+        "date": "2023-05"
+      },
+      {
+        "title": "PEFT",
+        "url": "https://huggingface.co/docs/peft/index",
+        "publisher": "Hugging Face",
+        "date": "2026"
+      },
+      {
+        "title": "TRL",
+        "url": "https://huggingface.co/docs/trl/index",
+        "publisher": "Hugging Face",
+        "date": "2026"
+      }
+    ],
+    "related": [
+      "layer-model",
+      "llm",
+      "eval-datasets",
+      "model-serving"
+    ]
+  }
+]

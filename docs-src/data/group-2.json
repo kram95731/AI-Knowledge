@@ -1,0 +1,1710 @@
+[
+  {
+    "slug": "layer-agents",
+    "title": "Agent 与编排",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · LAYER",
+    "tags": [
+      "拆任务",
+      "调工具",
+      "结果负责"
+    ],
+    "lede": "Agent 与编排是六层架构的执行层：把模型、工具、知识与权限组织成可交付的工作单元，并对结果负责。它向下依赖模型和上下文，向上支撑工作场景，决定了团队能把多少真实任务交给机器。",
+    "why": {
+      "intro": "Agent 的演示很多，能按期交付、可审计、可追责的却很少。这一层的成熟度，决定了团队能把多少真实研发任务交给机器。",
+      "points": [
+        {
+          "title": "交付失败多半不在模型",
+          "body": "Agent 进入生产后，失败常来自权限不足、上下文缺失与无法验收，而非模型本身。Salesforce 在 Agentforce 3 中把会话追踪、观测台与实时告警纳入平台，并以 OpenTelemetry 为底座，说明可观测与可恢复正在成为交付前提，见 [Agentforce 3 发布说明](https://www.salesforce.com/news/press-releases/2025/06/23/agentforce-3-announcement/)。"
+        },
+        {
+          "title": "管理平台成为独立品类",
+          "body": "2026 年，Gartner 发布首届 AI Agent 管理平台魔力象限，把发现、可观测、评估、身份与成本治理列为选型维度，Dify 以开源平台入选。对企业而言，「造 Agent」与「管 Agent」已经是两笔预算，选型必须同时回答这两个问题，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        },
+        {
+          "title": "多 Agent 的代价被低估",
+          "body": "多 Agent 能并行处理超出单窗口的任务，但成本与协调复杂度显著上升。Anthropic 披露，其多 Agent 研究系统的 token 消耗约为普通对话的 15 倍，因此只有高价值、可并行的任务才值得采用这种结构，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "六层架构的执行层：把模型、工具、知识与权限组织成可交付的工作单元，向下依赖模型与上下文，向上支撑工作场景，交付的是任务结果及其证据。",
+      "points": [
+        {
+          "title": "层内对象与系统边界",
+          "body": "本层至少包含四个对象：承担具体任务的 Agent、决定任务拆解与汇合的编排、记录进度与回执的运行观测，以及判断版本能否上线的实验与测评。Microsoft Foundry 把 Agent 运行时、工具池、追踪与身份统一托管，划出了执行层与模型服务、数据底座的边界，见 [Foundry Agent Service 概述](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)。"
+        },
+        {
+          "title": "Agent 的五个必备要素",
+          "body": "一个可交付的 Agent 要说清角色与边界、目标与完成标准、可用工具、可读写的记忆，以及能触达的系统与数据权限。OpenAI 的实践指南把模型、工具、指令与护栏作为构建基础，并强调护栏要覆盖越狱、相关性与安全分类，见 [OpenAI 实践指南](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/)。"
+        },
+        {
+          "title": "编排的交付物是什么",
+          "body": "编排交付的不是一张架构图，而是一份可运行的协作定义：任务如何拆解、按什么条件路由、哪些步骤并行、失败如何升级、谁在何处签核。Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊等模式做成统一原语，让这份定义可以被版本化与复用，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "breakdown": {
+      "intro": "这一层按四个大项组织：Agent 本体、任务编排、运行观测与实验测评；每个大项再拆成可独立验收、可接入研发流程的小项。",
+      "groups": [
+        {
+          "title": "Agent",
+          "slug": "agent",
+          "summary": "Agent 是被赋予角色、目标、工具、记忆与权限的执行体；它交付一份可运行、可验收、可追溯的工作协议，并决定团队能把哪些任务交给机器。",
+          "items": [
+            {
+              "name": "角色与目标",
+              "note": "定义 Agent 替谁工作、对什么结果负责以及完成标准。",
+              "slug": "agent-role-goal"
+            },
+            {
+              "name": "指令与工作协议",
+              "note": "写清任务边界、输出格式、停止条件与升级规则，并可版本化。",
+              "slug": "agent-instructions"
+            },
+            {
+              "name": "工具",
+              "note": "规定可调用的工具、参数约束与调用前后的校验。",
+              "slug": "agent-tools"
+            },
+            {
+              "name": "Skill",
+              "note": "封装可复用的任务能力与操作步骤，供 Agent 按场景装载。",
+              "slug": "agent-skill"
+            },
+            {
+              "name": "短期记忆",
+              "note": "保存当前会话与任务的上下文、中间产物与待办。",
+              "slug": "agent-short-term-memory"
+            },
+            {
+              "name": "长期记忆",
+              "note": "沉淀跨会话的项目决策、偏好与经验，支持检索与过期。",
+              "slug": "agent-long-term-memory"
+            },
+            {
+              "name": "权限与凭据",
+              "note": "按最小权限授予系统访问，管理身份、密钥与会话级授权。",
+              "slug": "agent-permissions"
+            },
+            {
+              "name": "运行预算",
+              "note": "限定步数、token、时长与成本，超限时停止或升级。",
+              "slug": "agent-budget"
+            },
+            {
+              "name": "护栏",
+              "note": "在输入输出、工具调用与敏感动作前做过滤、校验和拦截。",
+              "slug": "agent-guardrails"
+            },
+            {
+              "name": "版本与配置",
+              "note": "把提示、模型、工具与权限配置作为可回滚的版本发布。",
+              "slug": "agent-versioning"
+            }
+          ]
+        },
+        {
+          "title": "Agent 编排",
+          "slug": "agent-orchestration",
+          "summary": "编排把任务拆成可控步骤，按规则路由、并行、汇合，并在异常时升级给人；交付的是可运行的协作定义，而不是一张架构图，它决定多 Agent 是协作还是内耗。",
+          "items": [
+            {
+              "name": "任务拆解",
+              "note": "把目标拆成有输入输出与验收标准的子任务。",
+              "slug": "orchestration-task-decomposition"
+            },
+            {
+              "name": "路由",
+              "note": "按类型、复杂度或权限把任务分发给合适的 Agent 或流程。",
+              "slug": "orchestration-routing"
+            },
+            {
+              "name": "并行执行",
+              "note": "对相互独立的子任务并发运行，并控制并发度。",
+              "slug": "orchestration-parallel"
+            },
+            {
+              "name": "汇合与冲突裁决",
+              "note": "合并并行结果，处理重复、矛盾与缺口。",
+              "slug": "orchestration-merge"
+            },
+            {
+              "name": "主管 Agent",
+              "note": "负责任务分配、进度汇总与对子 Agent 的验收。",
+              "slug": "orchestration-supervisor"
+            },
+            {
+              "name": "交接",
+              "note": "在 Agent 之间或 Agent 与人之间传递目标、上下文与产物。",
+              "slug": "orchestration-handoff"
+            },
+            {
+              "name": "人工审批",
+              "note": "在合并、改数据、发布等低可逆动作前等待签核。",
+              "slug": "orchestration-human-approval"
+            },
+            {
+              "name": "异常升级",
+              "note": "定义重试、超时、降级与转人工的条件和责任人。",
+              "slug": "orchestration-escalation"
+            },
+            {
+              "name": "状态与检查点",
+              "note": "持久化任务状态与中间结果，支持中断后恢复。",
+              "slug": "orchestration-checkpoint"
+            },
+            {
+              "name": "协作模式选择",
+              "note": "按任务选择提示链、路由、并行或主管-执行者结构。",
+              "slug": "orchestration-patterns"
+            },
+            {
+              "name": "编排模板",
+              "note": "把常见研发流程固化为可版本化的流程定义。",
+              "slug": "orchestration-templates"
+            }
+          ]
+        },
+        {
+          "title": "运行观测",
+          "slug": "agent-observability",
+          "summary": "运行观测回答 Agent 现在做到哪、为什么停下、结果由谁签核；它交付可回放、可归因、可改进的任务证据，把黑盒自治变成工程过程。",
+          "items": [
+            {
+              "name": "任务看板",
+              "note": "按任务展示进度、阻塞、负责人与等待项。",
+              "slug": "observability-board"
+            },
+            {
+              "name": "Trace",
+              "note": "串联模型调用、工具调用、交接、重试与审批的完整链路。",
+              "slug": "observability-trace"
+            },
+            {
+              "name": "回执",
+              "note": "记录谁发起、读了什么、产出了什么、谁签核。",
+              "slug": "observability-receipt"
+            },
+            {
+              "name": "重试与恢复",
+              "note": "管理重试预算、退避、超时与断点恢复。",
+              "slug": "observability-retry"
+            },
+            {
+              "name": "成本与延迟",
+              "note": "按任务、模型与工具统计 token、费用与耗时。",
+              "slug": "observability-cost-latency"
+            },
+            {
+              "name": "质量信号",
+              "note": "把评估、用户反馈与异常检测结果写回运行记录。",
+              "slug": "observability-quality-signals"
+            },
+            {
+              "name": "告警与归因",
+              "note": "在失败、超时或成本异常时定位根因并通知责任人。",
+              "slug": "observability-alerting"
+            },
+            {
+              "name": "审计日志",
+              "note": "保存不可篡改的操作、权限与签核记录。",
+              "slug": "observability-audit-log"
+            },
+            {
+              "name": "失败样本回流",
+              "note": "把失败 trace 与人工修正送入评测集与团队记忆。",
+              "slug": "observability-failure-replay"
+            },
+            {
+              "name": "数据保留与脱敏",
+              "note": "按合规要求保留、脱敏和清理观测数据。",
+              "slug": "observability-data-retention"
+            }
+          ]
+        },
+        {
+          "title": "Agent 实验与测评",
+          "slug": "agent-eval",
+          "summary": "实验与测评用评测集、离线回放与在线实验比较版本、拦截回归；交付的是可复现的实验记录、失败样本库与发布结论，让上线决定有证据。",
+          "items": [
+            {
+              "name": "评测集",
+              "note": "管理带输入、期望输出与元数据的案例集合及其版本。",
+              "slug": "eval-datasets"
+            },
+            {
+              "name": "离线回放",
+              "note": "在固定环境重跑历史任务，保留每次实验的 trace。",
+              "slug": "eval-offline-replay"
+            },
+            {
+              "name": "在线 A/B 实验",
+              "note": "按流量分流比较新旧版本，并保留回滚开关。",
+              "slug": "eval-online-ab"
+            },
+            {
+              "name": "评估器",
+              "note": "用人工、代码与 LLM 评审给出可比较的分数。",
+              "slug": "eval-evaluators"
+            },
+            {
+              "name": "质量指标",
+              "note": "定义任务完成率、工具正确率、人工转交率等指标。",
+              "slug": "eval-metrics"
+            },
+            {
+              "name": "回归测试",
+              "note": "在每次提示、工具或模型变更后检查关键指标是否退化。",
+              "slug": "eval-regression"
+            },
+            {
+              "name": "发布门禁",
+              "note": "把指标阈值、红队结论与人工签核写成发布条件。",
+              "slug": "eval-release-gate"
+            },
+            {
+              "name": "安全与红队",
+              "note": "用对抗样本测试提示注入、越狱、泄露与过度代理。",
+              "slug": "eval-red-team"
+            },
+            {
+              "name": "样本回流",
+              "note": "把线上失败与人工修正去重后回填评测集。",
+              "slug": "eval-sample-feedback"
+            },
+            {
+              "name": "人工标注",
+              "note": "组织评标与抽查，校准自动评估器的判断。",
+              "slug": "eval-human-labeling"
+            },
+            {
+              "name": "实验记录与对比",
+              "note": "保存实验配置、分数与成本，支持多版本横向比较。",
+              "slug": "eval-experiments"
+            },
+            {
+              "name": "评测报告",
+              "note": "输出面向发布评审的评测结论与风险清单。",
+              "slug": "eval-report"
+            }
+          ]
+        }
+      ]
+    },
+    "how": {
+      "intro": "判断这一层是否可用，不看 Agent 数量，而看它能否稳定拆解任务、约束权限并留下可验证的交付。",
+      "steps": [
+        {
+          "title": "先分清工作流与 Agent",
+          "body": "先把任务分成两类：路径可预先确定的工作流，以及由模型动态决定步骤与工具调用的 Agent。Anthropic 建议从最简单的方案开始，只有当灵活性确实带来收益时才增加自主性，因为后者要付出延迟与成本上的代价，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "用五个要素定义自治边界",
+          "body": "一个可交付的 Agent 要说清五件事：角色与边界、目标与完成标准、可用工具、可读写的记忆，以及能触达的系统与数据权限。OpenAI 的实践指南把模型、工具、指令与护栏作为基础，并强调护栏要覆盖越狱、相关性与安全分类等风险，见 [实践指南](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/)。"
+        },
+        {
+          "title": "用编排模式而不是堆框架",
+          "body": "编排的价值在于选择合适的协作结构：提示链、路由、并行、主管-执行者以及评估-优化循环，各有适用边界。多 Agent 并非默认答案，Anthropic 发现它更适合可并行、上下文超出单窗口的任务，而共享上下文多、依赖强的编码任务要谨慎，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "把管理平台纳入选型评估",
+          "body": "2026 年起，「构建 Agent」与「管理 Agent」被分开评估。Gartner 在同年 10 月发布首届 AI Agent 管理平台魔力象限，关注发现、可观测、评估、身份与成本治理；Dify 以开源平台进入该象限，见 [Dify 的公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        },
+        {
+          "title": "用可验证交付定义完成",
+          "body": "验收标准不是「跑通了」，而是留下可复核的交付物：计划、工具记录、测试结果与签核。Salesforce 在 Agentforce 3 中把会话追踪、观测台与实时告警纳入平台，并以 OpenTelemetry 为底座，见 [Salesforce 的说明](https://www.salesforce.com/news/press-releases/2025/06/23/agentforce-3-announcement/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft 以 Agent 365 作为 Agent 控制面：2026 年 5 月商用，用注册表、Agent Map 与策略模板统一发现、治理和安全信号，并接入 Entra、Purview、Defender 与成本视图；Foundry 与 Agent Framework 负责构建与编排。",
+          "source": {
+            "title": "Overview of Microsoft Agent 365",
+            "url": "https://learn.microsoft.com/en-us/microsoft-agent-365/overview"
+          }
+        },
+        {
+          "name": "IBM",
+          "layout": "IBM watsonx Orchestrate 在 2026 年 10 月新增 AI Gateway，可治理跨云 Agent、模型与 MCP 服务，并提供 Trace Inspector、LLM-as-a-Judge 与 AgentOps Agent；配合 Agent Identity 管理权限。",
+          "source": {
+            "title": "IBM watsonx Orchestrate advances enterprise AI agent management with new capabilities at TechXchange 2026",
+            "url": "https://www.ibm.com/new/announcements/ibm-watsonx-orchestrate-advances-enterprise-ai-agent-management-with-new-capabilities-at-techxchange-2026"
+          }
+        },
+        {
+          "name": "ServiceNow",
+          "layout": "ServiceNow 以 AI Control Tower 作为企业 AI 控制面，2026 年 5 月扩展到跨 30 多个企业集成的发现、实时观测、风险合规、身份治理与 AI 支出看板；并以 Action Fabric 通过 MCP 把动作系统开放给任何 Agent。",
+          "source": {
+            "title": "ServiceNow turns enterprise AI chaos into control with the platform for governed, autonomous work",
+            "url": "https://newsroom.servicenow.com/press-releases/details/2026/ServiceNow-turns-enterprise-AI-chaos-into-control-with-the-platform-for-governed-autonomous-work/default.aspx"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "Google 2025 年 10 月推出 Gemini Enterprise，2026 年 4 月扩展为开发、编排与治理一体的平台：以 Agent Platform 承接 Vertex AI，提供 ADK、A2A 与 MCP、Agent Runtime 与最小权限 Agent Identity。",
+          "source": {
+            "title": "The new Gemini Enterprise: one platform for agent development, orchestration, and governance",
+            "url": "https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development"
+          }
+        },
+        {
+          "name": "Salesforce",
+          "layout": "Salesforce 以 Agentforce 360 打包构建、推理、上下文与信任层：2026 年 2 月的新版 Builder 引入 Agent Script，让确定性流程与自然语言推理共存，Atlas 推理引擎改为图谱式可控流程，并由 Einstein Trust Layer 统一防护。",
+          "source": {
+            "title": "Build With Confidence: Inside the New Agentforce Builder",
+            "url": "https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对我们这样的小团队，机会不在复刻大厂控制面，而在把治理嵌进研发任务的日常入口。",
+      "items": [
+        {
+          "title": "从 Q3 PRD 场景切出薄控制面",
+          "body": "以 Q3 迭代 PRD 为第一条任务链，只做 Agent 注册、任务路由、工具与权限声明、运行回执四件事；模型、沙箱、知识库复用现有设施。控制面足够薄，才能嵌进需求群与研发看板，而不是变成又一个待办系统。"
+        },
+        {
+          "title": "把异常升级与人审做成标准动作",
+          "body": "研发任务失败多半来自缺上下文、权限不足或测试未过。把这些情况定义成可升级事件，自动转给人并附上已尝试路径、失败证据与建议选项；人审留在合并代码、改数据、对外发布之前。这比事后看板更能提高 Agent 的实际交付率。"
+        },
+        {
+          "title": "用开源控制面换取部署弹性",
+          "body": "Dify 以开源平台进入 2026 年首届 Gartner AI Agent 管理平台魔力象限，说明私有化与开源已是可选项。我们可以借鉴其构建、治理、运营三段划分，但把元数据、审计与团队记忆接进已有研发平台，避免再建一个数据孤岛。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "A practical guide to building agents",
+        "url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/",
+        "publisher": "OpenAI",
+        "date": "2025"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player",
+        "url": "https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026",
+        "publisher": "Dify",
+        "date": "2026-10"
+      },
+      {
+        "title": "Salesforce Announces Agentforce 3",
+        "url": "https://www.salesforce.com/news/press-releases/2025/06/23/agentforce-3-announcement/",
+        "publisher": "Salesforce",
+        "date": "2025-06"
+      },
+      {
+        "title": "Build With Confidence: Inside the New Agentforce Builder",
+        "url": "https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder",
+        "publisher": "Salesforce",
+        "date": "2026-02"
+      },
+      {
+        "title": "Overview of Microsoft Agent 365",
+        "url": "https://learn.microsoft.com/en-us/microsoft-agent-365/overview",
+        "publisher": "Microsoft Learn",
+        "date": "2026-12"
+      },
+      {
+        "title": "What is Microsoft Foundry Agent Service?",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+        "publisher": "Microsoft Learn",
+        "date": "2026-12"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "IBM watsonx Orchestrate advances enterprise AI agent management with new capabilities at TechXchange 2026",
+        "url": "https://www.ibm.com/new/announcements/ibm-watsonx-orchestrate-advances-enterprise-ai-agent-management-with-new-capabilities-at-techxchange-2026",
+        "publisher": "IBM",
+        "date": "2026-10"
+      },
+      {
+        "title": "ServiceNow turns enterprise AI chaos into control with the platform for governed, autonomous work",
+        "url": "https://newsroom.servicenow.com/press-releases/details/2026/ServiceNow-turns-enterprise-AI-chaos-into-control-with-the-platform-for-governed-autonomous-work/default.aspx",
+        "publisher": "ServiceNow",
+        "date": "2026-05"
+      },
+      {
+        "title": "The new Gemini Enterprise: one platform for agent development, orchestration, and governance",
+        "url": "https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development",
+        "publisher": "Google Cloud",
+        "date": "2026-04"
+      }
+    ],
+    "related": [
+      "agent",
+      "agent-orchestration",
+      "agent-observability",
+      "agent-eval"
+    ]
+  },
+  {
+    "slug": "agent",
+    "title": "Agent",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · CAPABILITY",
+    "tags": [
+      "角色",
+      "目标",
+      "工具",
+      "记忆",
+      "权限"
+    ],
+    "lede": "Agent 不是更会聊天的模型，而是被赋予角色、目标、工具、记忆与权限的自治执行体。它决定团队能把哪些任务交出去，也决定这些任务能否被验证、追溯与追责。",
+    "landscape": {
+      "title": "Agent 产品全景",
+      "intro": "这张表按七个领域列出 2026 年仍在活跃的国内外 Agent 产品：每行左侧为海外厂商，右侧为国内厂商，并给出官方入口，便于按场景对照与进一步核实。",
+      "note": "选取口径：按 2026 年公开产品与官方页面，列举各领域代表性 Agent 类产品，非市场份额排名。",
+      "rows": [
+        {
+          "domain": "通用办公与协作",
+          "foreign": [
+            {
+              "vendor": "Microsoft",
+              "product": "Microsoft 365 Copilot",
+              "icon": "MS",
+              "color": "#0078d4",
+              "url": "https://www.microsoft.com/en-us/microsoft-365/copilot"
+            },
+            {
+              "vendor": "Google",
+              "product": "Gemini for Workspace",
+              "icon": "G",
+              "color": "#4285f4",
+              "url": "https://workspace.google.com/solutions/ai/"
+            },
+            {
+              "vendor": "Slack",
+              "product": "Slack AI",
+              "icon": "S",
+              "color": "#611f69",
+              "url": "https://slack.com/features/ai"
+            }
+          ],
+          "domestic": [
+            {
+              "vendor": "字节跳动",
+              "product": "豆包",
+              "icon": "字节",
+              "color": "#3370ff",
+              "url": "https://www.doubao.com/"
+            },
+            {
+              "vendor": "阿里巴巴",
+              "product": "通义千问",
+              "icon": "阿里",
+              "color": "#615ced",
+              "url": "https://qwen.ai/"
+            },
+            {
+              "vendor": "腾讯",
+              "product": "腾讯元宝",
+              "icon": "腾讯",
+              "color": "#0052d9",
+              "url": "https://yuanbao.tencent.com/"
+            },
+            {
+              "vendor": "百度",
+              "product": "文心助手",
+              "icon": "百度",
+              "color": "#2932e1",
+              "url": "https://wenxin.baidu.com/"
+            }
+          ]
+        },
+        {
+          "domain": "研发与编程",
+          "foreign": [
+            {
+              "vendor": "GitHub",
+              "product": "GitHub Copilot",
+              "icon": "GH",
+              "color": "#24292f",
+              "url": "https://github.com/features/copilot"
+            },
+            {
+              "vendor": "Cursor",
+              "product": "Cursor",
+              "icon": "C",
+              "color": "#000000",
+              "url": "https://cursor.com/"
+            },
+            {
+              "vendor": "Anthropic",
+              "product": "Claude Code",
+              "icon": "AN",
+              "color": "#d97757",
+              "url": "https://claude.com/product/claude-code"
+            }
+          ],
+          "domestic": [
+            {
+              "vendor": "字节跳动",
+              "product": "Trae",
+              "icon": "字节",
+              "color": "#3370ff",
+              "url": "https://www.trae.ai/"
+            },
+            {
+              "vendor": "阿里巴巴",
+              "product": "通义灵码",
+              "icon": "阿里",
+              "color": "#615ced",
+              "url": "https://lingma.aliyun.com/"
+            },
+            {
+              "vendor": "腾讯",
+              "product": "CodeBuddy",
+              "icon": "腾讯",
+              "color": "#0052d9",
+              "url": "https://www.codebuddy.cn/ide/"
+            },
+            {
+              "vendor": "百度",
+              "product": "Comate",
+              "icon": "百度",
+              "color": "#2932e1",
+              "url": "https://comate.baidu.com/"
+            }
+          ]
+        },
+        {
+          "domain": "浏览器与电脑操作",
+          "foreign": [
+            {
+              "vendor": "OpenAI",
+              "product": "ChatGPT Agent",
+              "icon": "OA",
+              "color": "#10a37f",
+              "url": "https://openai.com/index/introducing-chatgpt-agent/"
+            },
+            {
+              "vendor": "Anthropic",
+              "product": "Claude Computer Use",
+              "icon": "AN",
+              "color": "#d97757",
+              "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
+            },
+            {
+              "vendor": "Perplexity",
+              "product": "Comet",
+              "icon": "P",
+              "color": "#20808d",
+              "url": "https://www.perplexity.ai/comet"
+            },
+            {
+              "vendor": "Google",
+              "product": "Gemini in Chrome",
+              "icon": "G",
+              "color": "#4285f4",
+              "url": "https://www.google.com/chrome/ai-innovations/"
+            }
+          ],
+          "domestic": [
+            {
+              "vendor": "智谱",
+              "product": "AutoGLM",
+              "icon": "智谱",
+              "color": "#3859ff",
+              "url": "https://autoglm.zhipuai.cn/"
+            },
+            {
+              "vendor": "阿里巴巴",
+              "product": "夸克 AI 浏览器",
+              "icon": "夸克",
+              "color": "#4468ff",
+              "url": "https://www.quark.cn/"
+            },
+            {
+              "vendor": "腾讯",
+              "product": "QBotClaw",
+              "icon": "腾讯",
+              "color": "#0052d9",
+              "url": "https://browser.qq.com/"
+            }
+          ]
+        },
+        {
+          "domain": "客服、销售与营销",
+          "foreign": [
+            {
+              "vendor": "Salesforce",
+              "product": "Agentforce",
+              "icon": "SF",
+              "color": "#00a1e0",
+              "url": "https://www.salesforce.com/agentforce/"
+            },
+            {
+              "vendor": "Fin（原 Intercom）",
+              "product": "Fin",
+              "icon": "F",
+              "color": "#ff5600",
+              "url": "https://fin.ai/"
+            },
+            {
+              "vendor": "HubSpot",
+              "product": "Breeze",
+              "icon": "HS",
+              "color": "#ff7a59",
+              "url": "https://www.hubspot.com/products/artificial-intelligence"
+            }
+          ],
+          "domestic": [
+            {
+              "vendor": "腾讯",
+              "product": "腾讯企点",
+              "icon": "腾讯",
+              "color": "#0052d9",
+              "url": "https://qidian.qq.com/"
+            },
+            {
+              "vendor": "京东",
+              "product": "言犀",
+              "icon": "京东",
+              "color": "#e1251b",
+              "url": "https://www.jdcloud.com/cn/products/agents"
+            },
+            {
+              "vendor": "阿里巴巴",
+              "product": "通义晓蜜",
+              "icon": "阿里",
+              "color": "#ff6a00",
+              "url": "https://tongyi.aliyun.com/xiaomi"
+            }
+          ]
+        },
+        {
+          "domain": "数据分析与 BI",
+          "foreign": [
+            {
+              "vendor": "Databricks",
+              "product": "Genie",
+              "icon": "DB",
+              "color": "#ff3621",
+              "url": "https://docs.databricks.com/aws/en/genie/"
+            },
+            {
+              "vendor": "Snowflake",
+              "product": "Cortex AI",
+              "icon": "SN",
+              "color": "#29b5e8",
+              "url": "https://www.snowflake.com/en/product/features/cortex/"
+            },
+            {
+              "vendor": "Microsoft",
+              "product": "Power BI Copilot",
+              "icon": "MS",
+              "color": "#f2c811",
+              "url": "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction"
+            }
+          ],
+          "domestic": [
+            {
+              "vendor": "阿里云",
+              "product": "Quick BI 智能小Q",
+              "icon": "阿里",
+              "color": "#ff6a00",
+              "url": "https://help.aliyun.com/zh/quick-bi/user-guide/smartq"
+            },
+            {
+              "vendor": "帆软",
+              "product": "Dora",
+              "icon": "帆软",
+              "color": "#0066cc",
+              "url": "https://www.fanruan.com/dora"
+            },
+            {
+              "vendor": "火山引擎",
+              "product": "DataWind",
+              "icon": "火山",
+              "color": "#1664ff",
+              "url": "https://www.volcengine.com/product/datawind"
+            }
+          ]
+        },
+        {
+          "domain": "安全与 IT 运维",
+          "foreign": [
+            {
+              "vendor": "CrowdStrike",
+              "product": "Charlotte AI",
+              "icon": "CS",
+              "color": "#e01f3d",
+              "url": "https://www.crowdstrike.com/en-us/platform/charlotte-ai/"
+            },
+            {
+              "vendor": "Microsoft",
+              "product": "Security Copilot",
+              "icon": "MS",
+              "color": "#0078d4",
+              "url": "https://www.microsoft.com/en-us/security/business/ai-machine-learning/microsoft-security-copilot"
+            },
+            {
+              "vendor": "Datadog",
+              "product": "Bits AI",
+              "icon": "DD",
+              "color": "#632ca6",
+              "url": "https://www.datadoghq.com/product/ai/bits-ai-agents/"
+            }
+          ],
+          "domestic": [
+            {
+              "vendor": "奇安信",
+              "product": "QAX-GPT 安全机器人",
+              "icon": "奇安信",
+              "color": "#e60012",
+              "url": "https://www.qianxin.com/product/detail/pid/496"
+            },
+            {
+              "vendor": "深信服",
+              "product": "安全GPT",
+              "icon": "深信服",
+              "color": "#0052d9",
+              "url": "https://www.sangfor.com.cn/AIfirst/AIsec"
+            },
+            {
+              "vendor": "安恒信息",
+              "product": "恒脑",
+              "icon": "安恒",
+              "color": "#0066b3",
+              "url": "https://www.dbappsecurity.com.cn/content/details6065_207341.html"
+            }
+          ]
+        },
+        {
+          "domain": "行业应用（金融 / 医疗 / 政务）",
+          "foreign": [
+            {
+              "vendor": "Anthropic",
+              "product": "Claude for Financial Services",
+              "icon": "AN",
+              "color": "#d97757",
+              "url": "https://www.anthropic.com/news/claude-for-financial-services"
+            },
+            {
+              "vendor": "Microsoft",
+              "product": "Dragon Copilot",
+              "icon": "MS",
+              "color": "#0078d4",
+              "url": "https://support.microsoft.com/en-us/dragon-copilot/physicians/welcome-to-microsoft-dragon-copilot"
+            },
+            {
+              "vendor": "Google",
+              "product": "Gemini for Government",
+              "icon": "G",
+              "color": "#4285f4",
+              "url": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-for-government-services"
+            }
+          ],
+          "domestic": [
+            {
+              "vendor": "蚂蚁数科",
+              "product": "Agentar",
+              "icon": "蚂蚁",
+              "color": "#1677ff",
+              "url": "https://antdigital.com/products/agentar"
+            },
+            {
+              "vendor": "讯飞医疗",
+              "product": "智医助理",
+              "icon": "讯飞",
+              "color": "#0072ce",
+              "url": "https://www.xunfeihealthcare.com/news/181/1075.html"
+            },
+            {
+              "vendor": "华为云",
+              "product": "盘古政务大模型",
+              "icon": "华为",
+              "color": "#c7000b",
+              "url": "https://pangu.huaweicloud.com/gallery/solutions/industry/government.html"
+            }
+          ]
+        }
+      ]
+    },
+    "what": {
+      "intro": "Agent 由六类要素组成：任务输入、上下文、模型、工具、记忆与运行约束；它通过「决策—行动—观察—更新」的循环，把任务变成可验收的交付。",
+      "points": [
+        {
+          "title": "工作协议而非提示词",
+          "body": "Agent 的最小交付物是一份工作协议：角色与停止条件、目标与完成标准、工具清单、可读写记忆、权限范围。OpenAI 的实践指南把模型、工具、指令与护栏作为基础，并要求在用例筛选阶段就明确边界；写不清这五项，就只是把提示词换了个名字，见 [OpenAI 实践指南](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/)。"
+        },
+        {
+          "title": "运行时与工具的边界",
+          "body": "Agent 的能力边界由运行时决定：工具池、沙箱、会话、身份与凭据隔离。Microsoft Foundry Agent Service 区分 prompt、voice 与 hosted 三类 Agent，统一提供运行时、工具池、追踪、Entra 身份与 RBAC，见 [Foundry Agent Service 概述](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)。"
+        },
+        {
+          "title": "与确定性工作流的区别",
+          "body": "工作流按预先写好的路径执行，Agent 则由模型动态决定步骤与工具调用。Anthropic 建议从最简单的方案开始，只有当灵活性确实带来收益时才增加自主性，并设置最大迭代次数与人类检查点，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "以 LangGraph 为例：把 Agent 的状态、节点与条件边显式定义成图，再用 checkpointer 与 interrupt 接上恢复和人审。",
+      "steps": [
+        {
+          "title": "先把状态和边界写进 State",
+          "body": "用 TypedDict 定义 State，把 messages、任务状态、工具回执、审批结果和运行预算放进同一个可序列化对象。LangGraph 的 State 会随执行持久化；Anthropic 也建议把停止条件、权限与检查点写进工作协议，见 [Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api) 与 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "用节点与条件边画出决策回路",
+          "body": "把模型调用、工具执行和结束判断拆成节点：agent 节点产出 tool_calls 时进入 tools 节点，工具结果回到 agent 形成循环；没有工具调用时通过条件边进入审批或 END。官方 quickstart 用 StateGraph、add_node、add_conditional_edges 与 START/END 描述同一回路，见 [LangGraph Quickstart](https://docs.langchain.com/oss/python/langgraph/quickstart)。"
+        },
+        {
+          "title": "用 checkpointer 接住长任务与中断",
+          "body": "编译图时挂上 checkpointer，并用 thread_id 标识一次任务；每一步的 State 都会被保存，进程中断后可从上次检查点继续。生产环境应使用持久化 checkpointer，而不是只在内存中保存；需要跨轮恢复、重放和人工介入时都靠它，见 [Checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers)。"
+        },
+        {
+          "title": "把写操作做成 interrupt + 人工恢复",
+          "body": "在写 Jira、合并分支或发布前调用 interrupt() 暂停并等待人审，审批结果通过 Command(resume=...) 回到同一 thread。interrupt 需要 checkpointer 与 thread_id；恢复时节点会从头重跑，所以把副作用放在 interrupt 之后并保持幂等，见 [Interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)。"
+        },
+        {
+          "title": "用 LangSmith 观测并回填评测",
+          "body": "开发阶段打开 tracing，记录模型调用、工具调用、状态变更与中断；线上失败 trace 与人工修正再回流到评测集。LangGraph 的观测页与 LangSmith 评测流程覆盖了这条链路，见 [Observability](https://docs.langchain.com/oss/python/langgraph/observability) 与 [Workflows and agents](https://docs.langchain.com/oss/python/langgraph/workflows-agents)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Anthropic",
+          "layout": "Anthropic 以 Claude Agent SDK 与 Managed Agents 覆盖两种路径：SDK 延续 Claude Code 的工具循环；后者将会话、harness 与沙箱解耦，凭据不进沙箱、会话日志独立于上下文，2026 年 5 月加入 dreaming 与多 Agent 编排。",
+          "source": {
+            "title": "New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration",
+            "url": "https://claude.com/resources/articles/new-in-claude-managed-agents"
+          }
+        },
+        {
+          "name": "OpenAI",
+          "layout": "OpenAI 以 Agents SDK 与 AgentKit 覆盖代码与可视化：SDK 提供 handoff、guardrail 与 tracing；AgentKit 增加 Agent Builder 与 Evals；2026 年又以 Agents API 与 Frontier 托管沙箱与权限边界。",
+          "source": {
+            "title": "Introducing AgentKit",
+            "url": "https://openai.com/index/introducing-agentkit/"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Foundry Agent Service 把 Agent 分为 prompt、voice 与 hosted，提供运行时、工具池、追踪、Entra 身份与 RBAC；Agent Framework 1.0 提供多模型、A2A 与 MCP 及会话原语。身份与网络隔离内建，适合 Azure 体系的企业。",
+          "source": {
+            "title": "What is Microsoft Foundry Agent Service?",
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "Google 以 ADK 与 Gemini Enterprise 组合：ADK 定义 Agent、工具、会话与多 Agent；Gemini Enterprise 统一开发、编排与治理，提供 Agent Runtime、Agent Identity 与记忆，并用 Model Armor 防护提示注入。",
+          "source": {
+            "title": "The new Gemini Enterprise: one platform for agent development, orchestration, and governance",
+            "url": "https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development"
+          }
+        },
+        {
+          "name": "Salesforce",
+          "layout": "Agentforce 360 以 Builder、Atlas、Data Cloud 与 Einstein Trust Layer 组成：Builder 定义主题、指令与动作，Atlas 决定调用哪个动作；2026 年 2 月引入 Agent Script，把确定性流程与自然语言推理写进同一定义。",
+          "source": {
+            "title": "Build With Confidence: Inside the New Agentforce Builder",
+            "url": "https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "Agent 层的差异化不在模型，而在我们替团队收敛了哪些角色、记忆与权限。",
+      "items": [
+        {
+          "title": "把研发角色做成 Agent 模板",
+          "body": "先做四类模板：产品助理、代码实现、测试质检、发布值守。每类模板固定角色、常用工具、可读记忆与权限范围，再从 Q3 迭代 PRD 任务开始试用；模板可复制、可版本化，团队不必从空白提示词开始。"
+        },
+        {
+          "title": "把团队记忆做成 Agent 的一等公民",
+          "body": "把需求决策、评审结论、接口约定与踩坑记录沉淀为可检索记忆，并区分项目记忆与个人记忆。Agent 每次运行只加载完成任务所需的片段，写回时附带来源与过期时间，避免把聊天记录无限塞回上下文；这比换更长窗口更可持续。"
+        },
+        {
+          "title": "用权限与回执换取自治",
+          "body": "给 Agent 只读与草稿权限，合并、发布、改数据必须带人工签核；每次运行产出计划、工具记录与测试回执。权限越清晰，团队越敢把更大任务交给 Agent，见 [Foundry 的说明](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "A practical guide to building agents",
+        "url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/",
+        "publisher": "OpenAI",
+        "date": "2025"
+      },
+      {
+        "title": "Building agents with the Claude Agent SDK",
+        "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk",
+        "publisher": "Anthropic",
+        "date": "2025-09"
+      },
+      {
+        "title": "Scaling Managed Agents with stable interfaces",
+        "url": "https://www.anthropic.com/research/managed-agents",
+        "publisher": "Anthropic",
+        "date": "2026-04"
+      },
+      {
+        "title": "New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration",
+        "url": "https://claude.com/resources/articles/new-in-claude-managed-agents",
+        "publisher": "Anthropic",
+        "date": "2026-05"
+      },
+      {
+        "title": "Introducing AgentKit",
+        "url": "https://openai.com/index/introducing-agentkit/",
+        "publisher": "OpenAI",
+        "date": "2025-10"
+      },
+      {
+        "title": "Introducing the Agents API",
+        "url": "https://openai.com/index/introducing-the-agents-api/",
+        "publisher": "OpenAI",
+        "date": "2026-09"
+      },
+      {
+        "title": "What is Microsoft Foundry Agent Service?",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+        "publisher": "Microsoft Learn",
+        "date": "2026-12"
+      },
+      {
+        "title": "The new Gemini Enterprise: one platform for agent development, orchestration, and governance",
+        "url": "https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development",
+        "publisher": "Google Cloud",
+        "date": "2026-04"
+      },
+      {
+        "title": "Build With Confidence: Inside the New Agentforce Builder",
+        "url": "https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder",
+        "publisher": "Salesforce",
+        "date": "2026-02"
+      },
+      {
+        "title": "LangGraph Graph API overview",
+        "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangGraph Quickstart",
+        "url": "https://docs.langchain.com/oss/python/langgraph/quickstart",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangGraph Checkpointers",
+        "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangGraph Interrupts",
+        "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangGraph Observability",
+        "url": "https://docs.langchain.com/oss/python/langgraph/observability",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangGraph Workflows and agents",
+        "url": "https://docs.langchain.com/oss/python/langgraph/workflows-agents",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "AG-UI Overview",
+        "url": "https://docs.ag-ui.com/introduction",
+        "publisher": "AG-UI Protocol",
+        "date": "2026"
+      },
+      {
+        "title": "AG-UI Events",
+        "url": "https://docs.ag-ui.com/concepts/events",
+        "publisher": "AG-UI Protocol",
+        "date": "2026"
+      },
+      {
+        "title": "A2A Protocol Specification",
+        "url": "https://a2a-protocol.org/latest/specification/",
+        "publisher": "A2A Project",
+        "date": "2026"
+      },
+      {
+        "title": "Model Context Protocol Transports (2026-07-28)",
+        "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports",
+        "publisher": "Model Context Protocol",
+        "date": "2026-07"
+      },
+      {
+        "title": "OpenTelemetry GenAI Semantic Conventions",
+        "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+        "publisher": "OpenTelemetry",
+        "date": "2026"
+      },
+      {
+        "title": "OpenAI Responses API Reference",
+        "url": "https://platform.openai.com/docs/api-reference/responses",
+        "publisher": "OpenAI",
+        "date": "2026"
+      },
+      {
+        "title": "Tool use with Claude",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+        "publisher": "Anthropic",
+        "date": "2026"
+      },
+      {
+        "title": "Streaming messages",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+        "publisher": "Anthropic",
+        "date": "2026"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent-orchestration",
+      "agent-observability"
+    ],
+    "whatVisual": "agent-parts",
+    "howVisual": "langgraph",
+    "turnVisual": "agent-turn"
+  },
+  {
+    "slug": "agent-orchestration",
+    "title": "Agent 编排",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · CAPABILITY",
+    "tags": [
+      "任务拆解",
+      "路由",
+      "并行",
+      "异常升级",
+      "人审"
+    ],
+    "lede": "当任务超出单个 Agent 的职责与上下文，就需要编排：拆解、路由、并行、汇合，并在异常时升级给人。编排决定多 Agent 是协作还是内耗，也决定研发任务能否按时收口。",
+    "why": {
+      "intro": "单个 Agent 很快会撞上上下文、职责与可靠性的上限。任务一旦跨角色、跨系统、跨天，拆解、汇合与异常升级就成为能否交付的关键。",
+      "points": [
+        {
+          "title": "单 Agent 的天花板已出现",
+          "body": "Anthropic 的多 Agent 研究系统在内部研究评测上比单 Agent 高出约 90%，但 token 消耗约为普通对话的 15 倍。这说明编排的收益有明确前提：任务可并行、信息量超出单窗口、子任务边界清晰，而不是简单多叫几个 Agent，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "长流程需要可恢复的执行",
+          "body": "研发任务常常跨天、跨系统，一次模型超时或工具失败就可能导致整条流程卡死。Temporal 把工作流状态持久化，提供自动重试、超时与人工介入原语，让失败后可以恢复而不是从头再来；没有这层保障，编排只是一次性脚本，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "选型标准转向治理",
+          "body": "2026 年，Gartner 首届 AI Agent 管理平台魔力象限把可观测、评估、身份与成本治理列入评估，Dify 以开源平台入选。编排框架的竞争正在从「能连多少节点」转向「能否审计、能否私有化、能否接住人审」，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "编排是把一个任务拆成若干可控步骤，再按规则路由、并行、汇合，并在异常时升级给人的能力。它交付的是协作结构，而不是某个框架。",
+      "points": [
+        {
+          "title": "五种基本协作模式",
+          "body": "编排的基本模式有五类：提示链、路由、并行、主管-执行者与评估-优化循环。提示链适合固定步骤，路由适合清晰分类，并行适合独立子任务，主管-执行者适合无法预先确定步骤的复杂任务，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "状态、检查点与回执",
+          "body": "编排要维护任务状态，而不只是转发消息。LangGraph 用状态图、检查点与持久运行时管理分支、人工介入与失败恢复，使一个跨多小时的任务可以停在中途、被检查，再继续运行，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "编排不等于多 Agent",
+          "body": "单 Agent 加确定性步骤也是编排，多 Agent 只是其中一种协作结构。Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊等模式纳入同一框架，并支持 A2A 与 MCP 互操作，团队应按任务选择结构而非按框架选择任务，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "编排不是把 Agent 连成图，而是为任务选择最小可行的协作结构，并写清升级与人审。",
+      "steps": [
+        {
+          "title": "按任务选择最小协作结构",
+          "body": "提示链适合可干净拆分的固定步骤，路由适合边界清晰的类别，并行适合独立子任务，主管-执行者适合无法预先知道步骤的复杂任务，评估-优化循环适合有明确标准的迭代。Anthropic 建议只在更简单的方案不足时才增加复杂度，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "让主管 Agent 学会分配任务",
+          "body": "子 Agent 的任务描述要包含目标、输出格式、可用工具、来源要求与边界，否则会重复劳动或漏项。Anthropic 的研究系统让主管按任务复杂度决定子 Agent 数量与工具调用预算，并要求明确分工、避免重复搜索；这些规则靠提示与评估共同维护，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "并行之前先定汇合规则",
+          "body": "并行能缩短长任务，但会带来结果重复、上下文割裂与汇总失真。Anthropic 让子 Agent 把长产物写入文件、只回传引用，以减少传话损耗；LangGraph 用显式状态图与检查点管理分支和汇总。并行度、汇合格式与冲突裁决要一起设计，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "异常升级要有时钟与证据",
+          "body": "哪些错误重试、重试几次、多久超时、什么条件下升级给人、由谁接手，都应写进编排协议。Temporal 用持久执行保存跨天长任务的状态，提供自动重试、超时与人工介入原语，并已提供 OpenAI Agents SDK 集成；没有这些约束，异常只会变成沉默的卡死，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "人审要嵌在敏感节点前",
+          "body": "人审不该只是流程末端的弹窗，而应嵌在可逆性最低的动作之前：合并代码、改数据、对外发布。LangChain 1.0 在 Agent 循环中内置 human-in-the-loop、摘要与 PII 脱敏中间件，Dify 也把人工审批接进工作流与聊天入口，见 [LangChain 1.0 的发布说明](https://www.langchain.com/blog/langchain-langgraph-1dot0)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 用状态图、检查点与持久运行时支撑长任务，2025 年 10 月随 LangChain 1.0 发布；LangChain 1.0 提供 create_agent 与 human-in-the-loop 中间件，2026 年推出 deepagents 与 Agent Builder。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "AutoGen 与 Semantic Kernel 经验在 2025 年 10 月汇入 Microsoft Agent Framework，2026 年 4 月发布 1.0，提供顺序、并行、交接、群聊等编排与 A2A、MCP 互操作；配合 Foundry 的托管、身份与追踪，适合 Azure 团队。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "以角色化 Crew 与事件驱动 Flows 为核心的开源框架，企业侧提供 CrewAI AMP：部署、实时追踪、评估、Webhook、A2A、HITL 管理、RBAC、密钥管理与 Agent Control Plane。它偏向开箱即用的多 Agent 协作，让业务团队用较少代码把流程推上生产。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "把编排抽象为持久执行：工作流状态可跨天甚至更久保存，重试、超时、补偿与人审成为原语。2026 年的 AI Cookbook 提供 OpenAI Agents SDK 集成，把模型调用与工具调用包装成可恢复的 Activity；适合长流程、跨系统、失败代价高的研发与运营任务。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "工作流平台 Dify 在 2026 年 8 月重构为可复用的 New Agent：统一模型、提示、Skill、文件与工具配置，可在工作流中以 Agent Task 复用并接入人工审核；企业版支持私有化、SSO 与审计。2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们的编排不必先做通用图运行时，先把 Q3 PRD 这类研发任务的拆解、升级与签核跑顺。",
+      "items": [
+        {
+          "title": "把 PRD 任务拆成可验收工单",
+          "body": "从 Q3 迭代 PRD 切入，拆成需求澄清、方案设计、实现、测试、文档五个节点；每个节点写清负责人或 Agent、输入输出、验收标准与超时规则。任务未达标时自动退回或升级，而不是让主管 Agent 自行宣布完成。"
+        },
+        {
+          "title": "用事件回执做交接",
+          "body": "用任务事件与回执替代聊天记录做上下文传递：开始、等待输入、产出、失败、待审批、完成。每个事件带责任人、时间、证据与下一步，重试、恢复与人工接手才有依据，也才能把运行数据沉淀为团队记忆，见 [Temporal 的持久执行](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "把编排模板做成团队资产",
+          "body": "把常见研发流程固化为可版本化的编排模板，权限与审批点随模板一起发布；同时保留接入 LangGraph、CrewAI、Dify 等外部 Agent 的适配层，避免被单一框架锁定。模板复用带来的收益，比自研一个新框架更直接。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player",
+        "url": "https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026",
+        "publisher": "Dify",
+        "date": "2026-10"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent",
+      "agent-observability"
+    ]
+  },
+  {
+    "slug": "agent-observability",
+    "title": "运行观测",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · CAPABILITY",
+    "tags": [
+      "看板",
+      "进度",
+      "回执",
+      "重试"
+    ],
+    "lede": "运行观测回答三个问题：Agent 现在做到哪、为什么停下、结果由谁签核。它把黑盒自治变成可回放、可评估、可改进的工程过程。",
+    "why": {
+      "intro": "Agent 一旦跑在真实研发流程里，「现在做到哪、为什么停、结果由谁签核」就必须有答案。没有观测，自治只会放大不可控，而不是放大产出。",
+      "points": [
+        {
+          "title": "黑盒运行无法归因",
+          "body": "一次 Agent 运行包含模型调用、工具调用、子 Agent 交接、重试与审批。Anthropic 在多 Agent 研究系统中指出，子 Agent 的并行与交接让失败更难复现，只能靠完整生产追踪定位原因；否则团队只能看到「慢」与「错」，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "离线评估覆盖不了长尾",
+          "body": "测试集只能覆盖已知场景，生产环境的长尾失败才是主要风险。Arize 在 2026 年用 Signal 持续审查生产 trace、聚类失败并给出根因，再以 Agent-as-Judge 生成新的评估信号；失败能否自动回到数据集，决定了团队是一年经验还是一个月经验，见 [Arize 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "观测必须连到恢复动作",
+          "body": "看到失败不等于能恢复。若没有重试预算、超时、幂等键与升级联系人，观测只会积累告警。Temporal 用持久执行保存任务状态，把自动重试、超时与人工介入做成原语，让「发现失败」之后仍有确定的下一步，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "运行观测面向 Agent 任务，记录进度、决策轨迹、回执与失败恢复。它区别于基础设施监控，也不等同于日志平台，核心交付物是可回放的任务证据。",
+      "points": [
+        {
+          "title": "观测的四个核心对象",
+          "body": "运行观测至少覆盖四类对象：任务进度与状态、每次模型与工具调用、评估与质量信号、审批与签核记录。Langfuse 的 AI Gateway 把每次模型调用落成可检索 trace，并支持通过 MCP 与 CLI 让 Agent 读取历史调用，见 [Langfuse 的 AI Gateway](https://langfuse.com/blog/introducing-gateway)。"
+        },
+        {
+          "title": "数据留在哪是边界问题",
+          "body": "观测数据包含提示词、代码片段与业务流程，存放位置决定了合规边界。开源方案可自托管，云服务则换取运维便利。Langfuse 在 2026 年 1 月并入 ClickHouse 后仍保持开源，并提供云服务与自托管两种选择，见 [Langfuse joins ClickHouse](https://langfuse.com/blog/joining-clickhouse)。"
+        },
+        {
+          "title": "交付物是可回放的回执",
+          "body": "观测的交付物不是一张图表，而是每个任务的回执：谁发起、读了哪些记忆、调了哪些工具、产物在哪里、谁签核、失败如何恢复。LangSmith 用 trace 还原每一步，其 Engine 在 2026 年自动发现问题、生成修复并监控回归，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "观测的对象不是日志堆积，而是任务进度、决策轨迹、回执与失败恢复。",
+      "steps": [
+        {
+          "title": "先把进度定义成可核验状态",
+          "body": "看板上的进度必须是可核验的状态，而不是模型自述的百分比：计划、已完成节点、待审批项、产物与阻塞原因。Anthropic 的研究系统把计划写入记忆、让子 Agent 回传引用并由 CitationAgent 归因；Dify 为每次运行记录入口、日志与追踪，便于判断问题来自共享配置还是某个入口，见 [Dify 的追踪设计](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "用链路追踪还原每次决策",
+          "body": "一次运行包含模型调用、工具调用、子 Agent 交接、重试与审批，只有放进同一条可下钻的链路，才能回答「为什么慢、为什么错」。Datadog 的 AI Agent Monitoring 用交互图展示输入、工具调用、Agent 间调用与输出，并关联质量、安全与成本，见 [Datadog 的说明](https://www.datadoghq.com/products/ai/agent-observability/)。"
+        },
+        {
+          "title": "把评估接进真实生产流量",
+          "body": "离线测试集覆盖不了生产长尾，评估要能消费真实轨迹。Arize 在 2026 年用 Signal 持续审查生产 trace、聚类失败并给出根因，再以 Agent-as-Judge 生成新的评估信号；关键是让失败样本自动流入数据集与回归测试，见 [Arize 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "重试要有预算与升级路径",
+          "body": "重试不能是无限循环。需要为任务设定重试次数、退避、超时、预算与幂等键，并在超过阈值时升级给人或降级到确定性流程。Temporal 用持久执行保证失败后可恢复，把自动重试、超时与人工介入做成原语；缺少这些约束，观测只能看到失败，却无法完成恢复，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "把观测沉淀为团队记忆",
+          "body": "观测的终点不是看板，而是下一次运行更少犯错：把失败模式、修复方案与审核结论写回团队记忆和知识库。Langfuse 在 2026 年把历史调用通过 MCP 与 CLI 开放给 Agent 检索，Braintrust 用 Discover 发现模式；观测数据应与团队记忆共用一套权限与血缘，见 [Langfuse 的 AI Gateway](https://langfuse.com/blog/introducing-gateway)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 用 trace 还原 Agent 每一步，Evaluation 管理数据集与评分，Engine 在 2026 年自动发现问题、生成修复并监控回归；Agent Builder 于 2026 年 1 月可用，能从目标生成提示、工具与子 Agent。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "开源 LLM 工程平台，提供 tracing、评估、提示管理与监控，可自托管或使用云服务；2026 年 1 月并入 ClickHouse 后保持开源，11 月推出 AI Gateway，把每次调用落成可检索 trace，并支持通过 MCP 与 CLI 让 Agent 读取历史。",
+          "source": {
+            "title": "Langfuse launches AI Gateway",
+            "url": "https://langfuse.com/blog/introducing-gateway"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 面向生产 Agent 的观测与评估，2026 年 Observe 推出 Signal（持续审查生产 trace 并给出根因）、Swarm Observability、Agent 实验与 Agent-as-Judge；同时维护开源 Phoenix。它偏向「发现失败—验证修复」的闭环。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Datadog",
+          "layout": "把 Agent 观测纳入既有可观测平台：LLM Observability 在 2025 年 6 月扩展出 AI Agent Monitoring，用交互图还原输入、工具调用、Agent 间调用与输出，并关联延迟、错误工具调用、死循环与质量、安全、成本；底层基于 OpenTelemetry。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "以「观测—评估—发现」定位生产 AI 基础设施，2026 年 2 月完成 8000 万美元 B 轮融资；产品覆盖 trace、在线评估、数据集与 Discover，客户包括 Notion、Replit、Cloudflare。强项是把评估与生产观测放在同一工作流。",
+          "source": {
+            "title": "Braintrust's series B: building the infrastructure for production AI",
+            "url": "https://www.braintrust.dev/blog/announcing-series-b"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们不做通用 APM，而是把观测嵌进研发任务的回执、签核与复盘。",
+      "items": [
+        {
+          "title": "用任务回执替代黑盒进度",
+          "body": "看板按研发任务而不是按模型调用组织：Q3 迭代 PRD 的每个节点展示负责人、产物、风险、等待项与签核人。Agent 必须提交可打开的证据，如 diff、测试报告与评审记录，进度才能从「进行中」变成「可验收」。"
+        },
+        {
+          "title": "把失败样本变成团队记忆",
+          "body": "把失败轨迹、人工修正与审核结论沉淀为带来源的样本，定期进入回归集与团队记忆；区分项目、团队与个人可见范围，避免敏感信息被 Agent 跨项目检索。这样观测才不只是排障工具，而是组织学习的入口。"
+        },
+        {
+          "title": "让重试与升级成为默认能力",
+          "body": "为每个 Agent 任务预置重试预算、超时、幂等键与升级联系人；超过阈值或碰到权限、数据、审批阻塞时自动升级，并保留已尝试路径。与编排、权限和治理打通，比单独买一个观测平台更能提高实际交付率，见 [Temporal 的持久执行](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Agent Observability | LLM Observability | Datadog",
+        "url": "https://www.datadoghq.com/products/ai/agent-observability/",
+        "publisher": "Datadog",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Langfuse launches AI Gateway",
+        "url": "https://langfuse.com/blog/introducing-gateway",
+        "publisher": "Langfuse",
+        "date": "2026-11"
+      },
+      {
+        "title": "Langfuse joins ClickHouse",
+        "url": "https://langfuse.com/blog/joining-clickhouse",
+        "publisher": "Langfuse",
+        "date": "2026-01"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Braintrust's series B: building the infrastructure for production AI",
+        "url": "https://www.braintrust.dev/blog/announcing-series-b",
+        "publisher": "Braintrust",
+        "date": "2026-02"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent",
+      "agent-orchestration"
+    ]
+  },
+  {
+    "slug": "agent-eval",
+    "title": "Agent 实验与测评",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · CAPABILITY",
+    "tags": [
+      "评测集",
+      "回放",
+      "A/B 实验",
+      "发布门禁"
+    ],
+    "lede": "Agent 实验与测评用评测集、离线回放与在线实验回答三件事：版本能不能上线、哪里变差了、失败样本如何回流，把演示时的体感变成可复现、可比较、可门禁的证据。",
+    "why": {
+      "intro": "Agent 能不能上线，不能靠演示和体感。没有可复现的实验与评测，版本比较、回归和线上质量就缺少共同标尺，自治越强风险越大。",
+      "points": [
+        {
+          "title": "演示撑不起上线决策",
+          "body": "演示只能证明一条路径跑通，却回答不了在成百上千个需求、代码库与权限组合下成功率如何。LangSmith 把评测拆成数据集、实验与评估器：离线评测用于上线前的版本比较与回归测试，在线评测则监控真实流量，并让线上问题回流为测试用例，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "版本比较缺少共同标尺",
+          "body": "换模型、改提示词、加工具之后，团队常靠几个案例争论好坏，结论难以复现。Braintrust 把数据集、评分器和实验串成一条流程：同一数据集可跑多个配置，代码评分、LLM 评审与人工复核放在一起，并按质量、延迟与成本对照，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "线上长尾无法离线覆盖",
+          "body": "评测集只覆盖已知场景，生产失败往往来自未预料的输入、工具组合与权限边界。Arize 在 2026 年用 Signal 持续审查生产 trace、把相关失败聚成调查报告并给出根因，还以 Agent-as-Judge 从真实行为生成新的评估信号；评测必须连到线上流量，否则团队会反复处理同类问题，见 [Arize 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "Agent 实验与测评的对象不只是最终回答，而是任务完成度、执行轨迹、工具调用与成本；交付物是可比对的实验记录、失败样本库和发布结论。",
+      "points": [
+        {
+          "title": "评测对象的四个层次",
+          "body": "测评至少覆盖四层：任务是否完成、轨迹是否合理、工具调用是否正确、成本与延迟是否可接受。LangSmith 建议把系统拆成模型调用、检索、工具调用与输出格式等关键组件，并为 Agent 准备正确的工具选择、参数与轨迹示例；只有把「好」拆到这些层次，评分才可解释，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "评测集、实验与评估器",
+          "body": "一套可用的评测由三件东西组成：带输入与期望输出的评测集、在固定数据集上运行的实验，以及人工、代码或 LLM-as-a-judge 评估器。Langfuse 把评估分为在线评估生产流量与离线评估实验，并用 score 统一人工与自动评分，让每次改动都有可比较的分数，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "边界：不是模型榜单",
+          "body": "Agent 测评不能退化为模型排行榜。Gartner 在 2026 年首届 AI Agent 管理平台魔力象限中，把评估与可观测、身份、成本治理并列考察，Dify 以开源平台入选；这说明评测是管理平台的组成部分，必须绑定具体任务、工具与权限环境，结果才可迁移，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "落地顺序是先建评测集、再跑离线回放、再接在线实验，最后用门禁与样本回流把它变成日常。",
+      "steps": [
+        {
+          "title": "从真实任务构建评测集",
+          "body": "从 Q3 迭代 PRD 这类真实任务入手，先为每个关键动作留 5–10 个样例，标注输入、期望产物、可接受轨迹与元数据；再按角色、工具与难度分层扩充，并为数据集建立版本和变更记录。LangSmith 建议从人工整理的少量样本开始，用它们定义「好」的标准，再扩展成数据集与回归集，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "离线回放固定数据集与环境",
+          "body": "回放要让每次实验在相同的数据集、工具与权限下运行，并保留完整 trace，否则分数差异无法归因。Langfuse 用数据集与实验比较提示词、模型与代码改动，并支持在 CI 中运行实验、在回归时阻断部署；LangSmith 也把 experiment 定义为特定版本在数据集上的结果，记录输出、评估器分数与执行轨迹，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview) 与 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "在线实验要有分流与护栏",
+          "body": "上线后用流量分流做 A/B 或小流量灰度，把新旧版本放在同一指标下比较任务完成率、人工转交率、成本与延迟，同时保留回滚开关。LangSmith 把在线评测用于生产监控、异常检测，并把线上发现的问题转成离线测试用例；在线实验不是看热闹的看板，而是持续改进回路的一环，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "用发布门禁固化上线标准",
+          "body": "把关键评测写成发布门槛：任务完成率低于基线、关键回归未修复、红队高危项未关闭时不得发布。Braintrust 把 gate deployments 作为评测流程的一步，Langfuse 支持在 CI/CD 中阻断回归，Promptfoo 可把红队与安全发现带进 CI 和 PR，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)、[Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview) 与 [Promptfoo 首页](https://www.promptfoo.dev/)。"
+        },
+        {
+          "title": "让失败样本自动回到评测集",
+          "body": "生产中的失败要能自动进入评测集：保留输入、trace、人工修正与根因，去重后按严重度排期。Arize 用 Signal 聚类生产失败并生成新的评估信号，Braintrust 的 Discover 从 trace 与日志中发现需要关注的模式；回流机制决定评测集是否随业务增长，也决定同类错误会不会重复发生，见 [Arize 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax) 与 [Braintrust 的 Discover](https://www.braintrust.dev/product/discover)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把 trace、数据集、评测实验与在线评估放在同一平台：数据集保存输入与期望输出，实验对比提示词、模型与代码版本；2026 年的 Engine 进一步自动发现问题、生成修复并监控回归。它适合已使用 LangChain 生态、需要持续迭代 Agent 的团队。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以评测为主线：用生产日志与人工整理构建数据集，定义代码、LLM-as-judge 与人工评分器，在同一数据集上比较提示词、模型与策略，并在 CI/CD 中用质量门禁阻断退化；它也提供观测与 Discover。适合把发布质量当作工程指标的团队。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 面向生产 Agent 的观测与评估：2026 年推出 Signal（持续审查生产 trace、聚类失败并给出根因）、Agent 实验与 Agent-as-Judge，另维护开源 Phoenix；它强调完整 Agent harness 的行为对比，偏向「发现失败—验证修复」的闭环。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 是开源 LLM 工程平台，评估覆盖生产流量与离线实验：在线用 LLM-as-a-judge 等评估生产 trace，离线用数据集与实验比较提示词、模型与代码改动，并支持在 CI/CD 中阻断回归；也可自托管部署，适合希望保留数据控制权的团队。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 是开源评测与红队框架，用 YAML 配置提示、目标与判分，支持同时比较多个模型或自定义 Agent；红队能力覆盖提示注入、越狱、PII 泄露与过度代理等风险，并可接进 CI/CD 与 PR，适合要把安全与质量检查前移到开发流程的团队。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们不追求通用评测平台，先把 Q3 迭代 PRD 这类研发任务的评测、门禁与回流跑顺。",
+      "items": [
+        {
+          "title": "为 Q3 PRD 建第一个评测集",
+          "body": "从 Q3 迭代 PRD 任务链抽 30–50 个真实案例，覆盖需求澄清、实现、测试与文档四类节点；每个案例标注输入、期望产物、可接受轨迹与风险标签。先从研发核心场景开始，避免一开始就追求通用评测集，数据集本身也要版本化。"
+        },
+        {
+          "title": "把离线回放接进合并流程",
+          "body": "每次修改提示词、工具或模型，自动在固定数据集上跑离线实验，产出任务完成率、工具正确率、成本与延迟四类指标；关键指标回退即阻断合并，并保留 trace 供复核。可以先用 Promptfoo 或 Langfuse 跑通，再按需要接入内部流水线。"
+        },
+        {
+          "title": "建立线上实验与样本回流",
+          "body": "上线后按流量比例做新旧版本对比，观察任务完成率、人工转交率与用户反馈；每周把失败 trace 去重后回填评测集，并标注根因。发布门禁只看评测结果与人工签核，不再以演示录屏作为上线依据。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Discover: Find behavior that needs attention",
+        "url": "https://www.braintrust.dev/product/discover",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "Build Secure AI Applications",
+        "url": "https://www.promptfoo.dev/",
+        "publisher": "Promptfoo",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      },
+      {
+        "title": "Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player",
+        "url": "https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026",
+        "publisher": "Dify",
+        "date": "2026-10"
+      }
+    ],
+    "related": [
+      "layer-agents",
+      "agent",
+      "agent-orchestration",
+      "agent-observability"
+    ]
+  }
+]

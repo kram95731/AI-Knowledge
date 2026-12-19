@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回归测试 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="回归测试在提示、工具、模型或权限变更后重跑核心案例并与基线比较，及时发现退化、阻止悄悄变差。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">回归测试</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>回归测试</h1>
+    <p class="lede">回归测试在提示、工具、模型或权限变更后重跑核心案例并与基线比较，及时发现退化、阻止悄悄变差。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">回归测试</span><span class="tag">基线</span><span class="tag">CI</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>模型、提示、工具与权限都在变，回归测试是防止悄悄变差的唯一办法。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>改动比想象中频繁</h3>
+          <p>提示词微调、工具参数、模型升级与权限收紧，任何一项都会改变行为；没有回归测试，团队只能等线上出问题才发现，修复成本成倍上升，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>修复一个坏掉另一个</h3>
+          <p>Agent 的行为互相牵制：为了提高完成率放宽权限，可能带来越权；为了减少转交而加长步骤，可能拖慢延迟。回归测试用一组关键案例守住已有能力，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>回归测试是持续动作</h3>
+          <p>一次通过不代表永远通过；模型提供方更新、工具接口变化、新数据进入都会让结果漂移。回归测试要定期运行并保留历史结果，才能看到趋势，见 <a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>回归测试在变更后重跑固定案例并与基线比较，关注「有没有变差」。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>回归测试比较基线</h3>
+          <p>回归测试在变更后重跑一组固定的核心案例，把当前结果与上一稳定版本的基线比较，发现指标或行为退化。它关注的不是绝对好坏，而是「有没有变差」，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>回归集合按代价分层</h3>
+          <p>冒烟集在每次提交时跑，覆盖最关键路径；核心集在合并前跑，覆盖高频与高风险任务；全量集按天或按周跑，覆盖长尾与红队案例。分层控制运行成本，也保证反馈速度，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>边界不是重复评测</h3>
+          <p>回归测试复用评测集，但目标不同：评测回答「这个版本有多好」，回归回答「相对基线有没有退化」。回归还需要基线、历史结果与阈值，不能只跑一次评分就结束，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>挑黄金案例、接进合并流程、定位差异，再把缺陷补回回归集。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>挑出稳定的黄金回归案例</h3>
+          <p>从评测集里挑出已经确认期望、结果稳定、覆盖核心路径的案例作为黄金集；剔除依赖外部服务且波动大的案例，或为它们单独标注容差，避免噪声造成假警报，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>把回归检查接进 CI</h3>
+          <p>当改动涉及提示、工具、模型或权限时自动触发回归，按分层决定运行范围；指标退化超过阈值就阻断合并，并把失败案例与 trace 附在检查结果里，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>把退化定位到具体案例</h3>
+          <p>回归失败后不要只看总分手动重跑，要对比基线看哪些案例变差、差在哪一步：工具调用、参数、输出还是转交。把差异写入实验记录，帮助判断是回归还是预期变化，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>修复后把案例补进回归集</h3>
+          <p>每次线上或回放发现的缺陷都应落成回归案例，注明来源与期望；修完后确认它从失败变为通过。Promptfoo 可把安全与红队发现带进 CI 与 PR，这类问题也应进入回归清单，见 <a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">Promptfoo 的红队指南</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 把实验定义为数据集上的版本对比，记录输出、评估分数与轨迹；Engine 监控回归并生成修复，适合把历史实验作为基线做回归比较。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 在 CI/CD 中用质量门禁阻断退化，同一数据集可重复运行并对照基线；代码、LLM 与人工评分器让回归结果可解释，也便于追踪到具体案例。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 通过 Signal 持续审查生产 trace 并监控回归，失败聚类与根因分析帮助判断是版本退化还是新场景，再用 Agent 实验验证修复。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 支持在 CI/CD 中运行数据集实验并在回归时阻断部署，score 与 trace 保留每次结果，自托管便于在内网长期保存回归基线。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 以 YAML 测试与断言做批量回归，能把结果接进 CI 与 PR；红队用例覆盖注入、越狱与泄露，适合把安全回归和质量回归放在同一套检查里。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先建立核心回归集与合并前检查，再逐步扩到定时全量。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>建立黄金回归集</h3>
+          <p>从 Q3 PRD 评测集挑 15–20 个稳定案例作为黄金集，覆盖需求澄清、实现、测试与文档节点，记录当前版本的基线分数与 trace，并每月复核。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>接入合并请求检查</h3>
+          <p>改动提示、工具或模型时自动运行黄金集，关键指标低于基线即阻断合并，失败案例附上 trace 链接，由负责人确认，并在合并请求中展示差异。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>持续补充回归候选</h3>
+          <p>把线上与回放发现的缺陷统一登记为回归候选，按影响面排序补进黄金集，每季度清理过时案例并核对基线是否需要更新，确保回归集不过时。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-offline-replay.html">离线回放</a><a href="eval-release-gate.html">发布门禁</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

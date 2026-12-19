@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="Agent 不是更会聊天的模型，而是被赋予角色、目标、工具、记忆与权限的自治执行体。它决定团队能把哪些任务交出去，也决定这些任务能否被验证、追溯与追责。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">Agent</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · CAPABILITY</div>
+    <h1>Agent</h1>
+    <p class="lede">Agent 不是更会聊天的模型，而是被赋予角色、目标、工具、记忆与权限的自治执行体。它决定团队能把哪些任务交出去，也决定这些任务能否被验证、追溯与追责。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">角色</span><span class="tag">目标</span><span class="tag">工具</span><span class="tag">记忆</span><span class="tag">权限</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#landscape"><span>01</span>产品全景</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="landscape">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>Agent 产品全景</h2>
+          <p>这张表按七个领域列出 2026 年仍在活跃的国内外 Agent 产品：每行左侧为海外厂商，右侧为国内厂商，并给出官方入口，便于按场景对照与进一步核实。</p>
+        </div>
+      </div>
+      <div class="agent-table-wrap">
+      <table class="agent-table">
+        <thead><tr><th>领域</th><th>国外厂商 / 产品</th><th>国内厂商 / 产品</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">通用办公与协作</th>
+            <td data-label="国外厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://www.microsoft.com/en-us/microsoft-365/copilot" target="_blank" rel="noopener noreferrer" title="Microsoft · Microsoft 365 Copilot 官网">
+            <span class="agent-product-ico" style="--pc:#0078d4" aria-hidden="true">MS</span>
+            <span class="agent-product-text"><b>Microsoft 365 Copilot</b><em>Microsoft</em></span>
+          </a><a class="agent-product" href="https://workspace.google.com/solutions/ai/" target="_blank" rel="noopener noreferrer" title="Google · Gemini for Workspace 官网">
+            <span class="agent-product-ico" style="--pc:#4285f4" aria-hidden="true">G</span>
+            <span class="agent-product-text"><b>Gemini for Workspace</b><em>Google</em></span>
+          </a><a class="agent-product" href="https://slack.com/features/ai" target="_blank" rel="noopener noreferrer" title="Slack · Slack AI 官网">
+            <span class="agent-product-ico" style="--pc:#611f69" aria-hidden="true">S</span>
+            <span class="agent-product-text"><b>Slack AI</b><em>Slack</em></span>
+          </a></div></td>
+            <td data-label="国内厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer" title="字节跳动 · 豆包 官网">
+            <span class="agent-product-ico" style="--pc:#3370ff" aria-hidden="true">字节</span>
+            <span class="agent-product-text"><b>豆包</b><em>字节跳动</em></span>
+          </a><a class="agent-product" href="https://qwen.ai/" target="_blank" rel="noopener noreferrer" title="阿里巴巴 · 通义千问 官网">
+            <span class="agent-product-ico" style="--pc:#615ced" aria-hidden="true">阿里</span>
+            <span class="agent-product-text"><b>通义千问</b><em>阿里巴巴</em></span>
+          </a><a class="agent-product" href="https://yuanbao.tencent.com/" target="_blank" rel="noopener noreferrer" title="腾讯 · 腾讯元宝 官网">
+            <span class="agent-product-ico" style="--pc:#0052d9" aria-hidden="true">腾讯</span>
+            <span class="agent-product-text"><b>腾讯元宝</b><em>腾讯</em></span>
+          </a><a class="agent-product" href="https://wenxin.baidu.com/" target="_blank" rel="noopener noreferrer" title="百度 · 文心助手 官网">
+            <span class="agent-product-ico" style="--pc:#2932e1" aria-hidden="true">百度</span>
+            <span class="agent-product-text"><b>文心助手</b><em>百度</em></span>
+          </a></div></td>
+          </tr><tr>
+            <th scope="row">研发与编程</th>
+            <td data-label="国外厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer" title="GitHub · GitHub Copilot 官网">
+            <span class="agent-product-ico" style="--pc:#24292f" aria-hidden="true">GH</span>
+            <span class="agent-product-text"><b>GitHub Copilot</b><em>GitHub</em></span>
+          </a><a class="agent-product" href="https://cursor.com/" target="_blank" rel="noopener noreferrer" title="Cursor · Cursor 官网">
+            <span class="agent-product-ico" style="--pc:#000000" aria-hidden="true">C</span>
+            <span class="agent-product-text"><b>Cursor</b><em>Cursor</em></span>
+          </a><a class="agent-product" href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer" title="Anthropic · Claude Code 官网">
+            <span class="agent-product-ico" style="--pc:#d97757" aria-hidden="true">AN</span>
+            <span class="agent-product-text"><b>Claude Code</b><em>Anthropic</em></span>
+          </a></div></td>
+            <td data-label="国内厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://www.trae.ai/" target="_blank" rel="noopener noreferrer" title="字节跳动 · Trae 官网">
+            <span class="agent-product-ico" style="--pc:#3370ff" aria-hidden="true">字节</span>
+            <span class="agent-product-text"><b>Trae</b><em>字节跳动</em></span>
+          </a><a class="agent-product" href="https://lingma.aliyun.com/" target="_blank" rel="noopener noreferrer" title="阿里巴巴 · 通义灵码 官网">
+            <span class="agent-product-ico" style="--pc:#615ced" aria-hidden="true">阿里</span>
+            <span class="agent-product-text"><b>通义灵码</b><em>阿里巴巴</em></span>
+          </a><a class="agent-product" href="https://www.codebuddy.cn/ide/" target="_blank" rel="noopener noreferrer" title="腾讯 · CodeBuddy 官网">
+            <span class="agent-product-ico" style="--pc:#0052d9" aria-hidden="true">腾讯</span>
+            <span class="agent-product-text"><b>CodeBuddy</b><em>腾讯</em></span>
+          </a><a class="agent-product" href="https://comate.baidu.com/" target="_blank" rel="noopener noreferrer" title="百度 · Comate 官网">
+            <span class="agent-product-ico" style="--pc:#2932e1" aria-hidden="true">百度</span>
+            <span class="agent-product-text"><b>Comate</b><em>百度</em></span>
+          </a></div></td>
+          </tr><tr>
+            <th scope="row">浏览器与电脑操作</th>
+            <td data-label="国外厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://openai.com/index/introducing-chatgpt-agent/" target="_blank" rel="noopener noreferrer" title="OpenAI · ChatGPT Agent 官网">
+            <span class="agent-product-ico" style="--pc:#10a37f" aria-hidden="true">OA</span>
+            <span class="agent-product-text"><b>ChatGPT Agent</b><em>OpenAI</em></span>
+          </a><a class="agent-product" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener noreferrer" title="Anthropic · Claude Computer Use 官网">
+            <span class="agent-product-ico" style="--pc:#d97757" aria-hidden="true">AN</span>
+            <span class="agent-product-text"><b>Claude Computer Use</b><em>Anthropic</em></span>
+          </a><a class="agent-product" href="https://www.perplexity.ai/comet" target="_blank" rel="noopener noreferrer" title="Perplexity · Comet 官网">
+            <span class="agent-product-ico" style="--pc:#20808d" aria-hidden="true">P</span>
+            <span class="agent-product-text"><b>Comet</b><em>Perplexity</em></span>
+          </a><a class="agent-product" href="https://www.google.com/chrome/ai-innovations/" target="_blank" rel="noopener noreferrer" title="Google · Gemini in Chrome 官网">
+            <span class="agent-product-ico" style="--pc:#4285f4" aria-hidden="true">G</span>
+            <span class="agent-product-text"><b>Gemini in Chrome</b><em>Google</em></span>
+          </a></div></td>
+            <td data-label="国内厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://autoglm.zhipuai.cn/" target="_blank" rel="noopener noreferrer" title="智谱 · AutoGLM 官网">
+            <span class="agent-product-ico" style="--pc:#3859ff" aria-hidden="true">智谱</span>
+            <span class="agent-product-text"><b>AutoGLM</b><em>智谱</em></span>
+          </a><a class="agent-product" href="https://www.quark.cn/" target="_blank" rel="noopener noreferrer" title="阿里巴巴 · 夸克 AI 浏览器 官网">
+            <span class="agent-product-ico" style="--pc:#4468ff" aria-hidden="true">夸克</span>
+            <span class="agent-product-text"><b>夸克 AI 浏览器</b><em>阿里巴巴</em></span>
+          </a><a class="agent-product" href="https://browser.qq.com/" target="_blank" rel="noopener noreferrer" title="腾讯 · QBotClaw 官网">
+            <span class="agent-product-ico" style="--pc:#0052d9" aria-hidden="true">腾讯</span>
+            <span class="agent-product-text"><b>QBotClaw</b><em>腾讯</em></span>
+          </a></div></td>
+          </tr><tr>
+            <th scope="row">客服、销售与营销</th>
+            <td data-label="国外厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://www.salesforce.com/agentforce/" target="_blank" rel="noopener noreferrer" title="Salesforce · Agentforce 官网">
+            <span class="agent-product-ico" style="--pc:#00a1e0" aria-hidden="true">SF</span>
+            <span class="agent-product-text"><b>Agentforce</b><em>Salesforce</em></span>
+          </a><a class="agent-product" href="https://fin.ai/" target="_blank" rel="noopener noreferrer" title="Fin（原 Intercom） · Fin 官网">
+            <span class="agent-product-ico" style="--pc:#ff5600" aria-hidden="true">F</span>
+            <span class="agent-product-text"><b>Fin</b><em>Fin（原 Intercom）</em></span>
+          </a><a class="agent-product" href="https://www.hubspot.com/products/artificial-intelligence" target="_blank" rel="noopener noreferrer" title="HubSpot · Breeze 官网">
+            <span class="agent-product-ico" style="--pc:#ff7a59" aria-hidden="true">HS</span>
+            <span class="agent-product-text"><b>Breeze</b><em>HubSpot</em></span>
+          </a></div></td>
+            <td data-label="国内厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://qidian.qq.com/" target="_blank" rel="noopener noreferrer" title="腾讯 · 腾讯企点 官网">
+            <span class="agent-product-ico" style="--pc:#0052d9" aria-hidden="true">腾讯</span>
+            <span class="agent-product-text"><b>腾讯企点</b><em>腾讯</em></span>
+          </a><a class="agent-product" href="https://www.jdcloud.com/cn/products/agents" target="_blank" rel="noopener noreferrer" title="京东 · 言犀 官网">
+            <span class="agent-product-ico" style="--pc:#e1251b" aria-hidden="true">京东</span>
+            <span class="agent-product-text"><b>言犀</b><em>京东</em></span>
+          </a><a class="agent-product" href="https://tongyi.aliyun.com/xiaomi" target="_blank" rel="noopener noreferrer" title="阿里巴巴 · 通义晓蜜 官网">
+            <span class="agent-product-ico" style="--pc:#ff6a00" aria-hidden="true">阿里</span>
+            <span class="agent-product-text"><b>通义晓蜜</b><em>阿里巴巴</em></span>
+          </a></div></td>
+          </tr><tr>
+            <th scope="row">数据分析与 BI</th>
+            <td data-label="国外厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://docs.databricks.com/aws/en/genie/" target="_blank" rel="noopener noreferrer" title="Databricks · Genie 官网">
+            <span class="agent-product-ico" style="--pc:#ff3621" aria-hidden="true">DB</span>
+            <span class="agent-product-text"><b>Genie</b><em>Databricks</em></span>
+          </a><a class="agent-product" href="https://www.snowflake.com/en/product/features/cortex/" target="_blank" rel="noopener noreferrer" title="Snowflake · Cortex AI 官网">
+            <span class="agent-product-ico" style="--pc:#29b5e8" aria-hidden="true">SN</span>
+            <span class="agent-product-text"><b>Cortex AI</b><em>Snowflake</em></span>
+          </a><a class="agent-product" href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" target="_blank" rel="noopener noreferrer" title="Microsoft · Power BI Copilot 官网">
+            <span class="agent-product-ico" style="--pc:#f2c811" aria-hidden="true">MS</span>
+            <span class="agent-product-text"><b>Power BI Copilot</b><em>Microsoft</em></span>
+          </a></div></td>
+            <td data-label="国内厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://help.aliyun.com/zh/quick-bi/user-guide/smartq" target="_blank" rel="noopener noreferrer" title="阿里云 · Quick BI 智能小Q 官网">
+            <span class="agent-product-ico" style="--pc:#ff6a00" aria-hidden="true">阿里</span>
+            <span class="agent-product-text"><b>Quick BI 智能小Q</b><em>阿里云</em></span>
+          </a><a class="agent-product" href="https://www.fanruan.com/dora" target="_blank" rel="noopener noreferrer" title="帆软 · Dora 官网">
+            <span class="agent-product-ico" style="--pc:#0066cc" aria-hidden="true">帆软</span>
+            <span class="agent-product-text"><b>Dora</b><em>帆软</em></span>
+          </a><a class="agent-product" href="https://www.volcengine.com/product/datawind" target="_blank" rel="noopener noreferrer" title="火山引擎 · DataWind 官网">
+            <span class="agent-product-ico" style="--pc:#1664ff" aria-hidden="true">火山</span>
+            <span class="agent-product-text"><b>DataWind</b><em>火山引擎</em></span>
+          </a></div></td>
+          </tr><tr>
+            <th scope="row">安全与 IT 运维</th>
+            <td data-label="国外厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://www.crowdstrike.com/en-us/platform/charlotte-ai/" target="_blank" rel="noopener noreferrer" title="CrowdStrike · Charlotte AI 官网">
+            <span class="agent-product-ico" style="--pc:#e01f3d" aria-hidden="true">CS</span>
+            <span class="agent-product-text"><b>Charlotte AI</b><em>CrowdStrike</em></span>
+          </a><a class="agent-product" href="https://www.microsoft.com/en-us/security/business/ai-machine-learning/microsoft-security-copilot" target="_blank" rel="noopener noreferrer" title="Microsoft · Security Copilot 官网">
+            <span class="agent-product-ico" style="--pc:#0078d4" aria-hidden="true">MS</span>
+            <span class="agent-product-text"><b>Security Copilot</b><em>Microsoft</em></span>
+          </a><a class="agent-product" href="https://www.datadoghq.com/product/ai/bits-ai-agents/" target="_blank" rel="noopener noreferrer" title="Datadog · Bits AI 官网">
+            <span class="agent-product-ico" style="--pc:#632ca6" aria-hidden="true">DD</span>
+            <span class="agent-product-text"><b>Bits AI</b><em>Datadog</em></span>
+          </a></div></td>
+            <td data-label="国内厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://www.qianxin.com/product/detail/pid/496" target="_blank" rel="noopener noreferrer" title="奇安信 · QAX-GPT 安全机器人 官网">
+            <span class="agent-product-ico" style="--pc:#e60012" aria-hidden="true">奇安信</span>
+            <span class="agent-product-text"><b>QAX-GPT 安全机器人</b><em>奇安信</em></span>
+          </a><a class="agent-product" href="https://www.sangfor.com.cn/AIfirst/AIsec" target="_blank" rel="noopener noreferrer" title="深信服 · 安全GPT 官网">
+            <span class="agent-product-ico" style="--pc:#0052d9" aria-hidden="true">深信服</span>
+            <span class="agent-product-text"><b>安全GPT</b><em>深信服</em></span>
+          </a><a class="agent-product" href="https://www.dbappsecurity.com.cn/content/details6065_207341.html" target="_blank" rel="noopener noreferrer" title="安恒信息 · 恒脑 官网">
+            <span class="agent-product-ico" style="--pc:#0066b3" aria-hidden="true">安恒</span>
+            <span class="agent-product-text"><b>恒脑</b><em>安恒信息</em></span>
+          </a></div></td>
+          </tr><tr>
+            <th scope="row">行业应用（金融 / 医疗 / 政务）</th>
+            <td data-label="国外厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://www.anthropic.com/news/claude-for-financial-services" target="_blank" rel="noopener noreferrer" title="Anthropic · Claude for Financial Services 官网">
+            <span class="agent-product-ico" style="--pc:#d97757" aria-hidden="true">AN</span>
+            <span class="agent-product-text"><b>Claude for Financial Services</b><em>Anthropic</em></span>
+          </a><a class="agent-product" href="https://support.microsoft.com/en-us/dragon-copilot/physicians/welcome-to-microsoft-dragon-copilot" target="_blank" rel="noopener noreferrer" title="Microsoft · Dragon Copilot 官网">
+            <span class="agent-product-ico" style="--pc:#0078d4" aria-hidden="true">MS</span>
+            <span class="agent-product-text"><b>Dragon Copilot</b><em>Microsoft</em></span>
+          </a><a class="agent-product" href="https://cloud.google.com/blog/products/ai-machine-learning/gemini-for-government-services" target="_blank" rel="noopener noreferrer" title="Google · Gemini for Government 官网">
+            <span class="agent-product-ico" style="--pc:#4285f4" aria-hidden="true">G</span>
+            <span class="agent-product-text"><b>Gemini for Government</b><em>Google</em></span>
+          </a></div></td>
+            <td data-label="国内厂商 / 产品"><div class="agent-products"><a class="agent-product" href="https://antdigital.com/products/agentar" target="_blank" rel="noopener noreferrer" title="蚂蚁数科 · Agentar 官网">
+            <span class="agent-product-ico" style="--pc:#1677ff" aria-hidden="true">蚂蚁</span>
+            <span class="agent-product-text"><b>Agentar</b><em>蚂蚁数科</em></span>
+          </a><a class="agent-product" href="https://www.xunfeihealthcare.com/news/181/1075.html" target="_blank" rel="noopener noreferrer" title="讯飞医疗 · 智医助理 官网">
+            <span class="agent-product-ico" style="--pc:#0072ce" aria-hidden="true">讯飞</span>
+            <span class="agent-product-text"><b>智医助理</b><em>讯飞医疗</em></span>
+          </a><a class="agent-product" href="https://pangu.huaweicloud.com/gallery/solutions/industry/government.html" target="_blank" rel="noopener noreferrer" title="华为云 · 盘古政务大模型 官网">
+            <span class="agent-product-ico" style="--pc:#c7000b" aria-hidden="true">华为</span>
+            <span class="agent-product-text"><b>盘古政务大模型</b><em>华为云</em></span>
+          </a></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="agent-table-note">选取口径：按 2026 年公开产品与官方页面，列举各领域代表性 Agent 类产品，非市场份额排名。</p>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>Agent 由六类要素组成：任务输入、上下文、模型、工具、记忆与运行约束；它通过「决策—行动—观察—更新」的循环，把任务变成可验收的交付。</p>
+        </div>
+      </div>
+      <figure class="doc-figure doc-figure-parts">
+  <div class="doc-figure-scroll">
+    <svg viewBox="0 0 1120 520" role="img" aria-label="Agent 组成与流转简图" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+      <defs>
+        <marker id="arrow-agent-parts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2b5945"/></marker>
+      </defs>
+      <rect x="20" y="110" width="150" height="110" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="34" y="128" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9" letter-spacing="1">01</text>
+      <text x="95" y="150" text-anchor="middle" fill="#1e2124" font-size="15" font-weight="500">任务输入</text>
+      <text x="34" y="176" fill="#636363" font-size="10.5">目标 / 约束</text>
+      <text x="34" y="196" fill="#636363" font-size="10.5">验收标准 / 截止</text>
+
+      <rect x="200" y="90" width="190" height="150" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="214" y="108" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9" letter-spacing="1">02</text>
+      <text x="295" y="132" text-anchor="middle" fill="#1e2124" font-size="15" font-weight="500">上下文装配</text>
+      <text x="214" y="158" fill="#636363" font-size="10.5">角色与目标</text>
+      <text x="214" y="178" fill="#636363" font-size="10.5">指令与工作协议</text>
+      <text x="214" y="198" fill="#636363" font-size="10.5">Skill · 记忆 · 知识</text>
+      <text x="214" y="218" fill="#636363" font-size="10.5">权限与凭据</text>
+
+      <rect x="430" y="110" width="150" height="110" fill="#eef3f0" stroke="#c8d8cf"/>
+      <rect x="430" y="110" width="3" height="110" fill="#2b5945"/>
+      <text x="444" y="128" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9" letter-spacing="1">03</text>
+      <text x="505" y="150" text-anchor="middle" fill="#1e2124" font-size="15" font-weight="500">模型决策</text>
+      <text x="444" y="176" fill="#636363" font-size="10.5">规划 / 选择工具</text>
+      <text x="444" y="196" fill="#636363" font-size="10.5">何时停止</text>
+
+      <rect x="650" y="110" width="160" height="110" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="664" y="128" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9" letter-spacing="1">04</text>
+      <text x="730" y="150" text-anchor="middle" fill="#1e2124" font-size="15" font-weight="500">工具与动作</text>
+      <text x="664" y="176" fill="#636363" font-size="10.5">工具 / MCP</text>
+      <text x="664" y="196" fill="#636363" font-size="10.5">系统读取与写入</text>
+
+      <rect x="870" y="110" width="180" height="110" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="884" y="128" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9" letter-spacing="1">05</text>
+      <text x="960" y="150" text-anchor="middle" fill="#1e2124" font-size="15" font-weight="500">观察与回执</text>
+      <text x="884" y="176" fill="#636363" font-size="10.5">结果 / 错误</text>
+      <text x="884" y="196" fill="#636363" font-size="10.5">回执 / 证据</text>
+
+      <line x1="170" y1="165" x2="200" y2="165" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-parts)"/>
+      <line x1="390" y1="165" x2="430" y2="165" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-parts)"/>
+      <line x1="580" y1="165" x2="650" y2="165" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-parts)"/>
+      <text x="615" y="153" text-anchor="middle" fill="#636363" font-size="9">tool_call</text>
+      <line x1="810" y1="165" x2="870" y2="165" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-parts)"/>
+      <text x="840" y="153" text-anchor="middle" fill="#636363" font-size="9">结果</text>
+
+      <path d="M960 220 V290 H505 V220" fill="none" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-parts)"/>
+      <text x="732" y="282" text-anchor="middle" fill="#636363" font-size="10.5">观察回填 → 更新状态 → 下一轮决策</text>
+
+      <rect x="820" y="18" width="250" height="78" fill="#ffffff" stroke="#2b5945"/>
+      <text x="945" y="45" text-anchor="middle" fill="#1e2124" font-size="14" font-weight="500">停止条件满足 → 交付</text>
+      <text x="834" y="68" fill="#636363" font-size="10.5">产物 / 回执 / 记忆写回 / 审计</text>
+      <path d="M505 110 V56 H815" fill="none" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-parts)"/>
+      <text x="660" y="48" text-anchor="middle" fill="#636363" font-size="10.5">无 tool_calls / 达预算 / 人审通过</text>
+
+      <rect x="20" y="330" width="1050" height="160" fill="#f7f6f2" stroke="#d8d6ce" stroke-dasharray="5 4"/>
+      <text x="36" y="354" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9.5" letter-spacing=".06em">RUNTIME CONSTRAINTS</text>
+      <text x="36" y="374" fill="#1e2124" font-size="13" font-weight="500">运行时约束（作用于整条回路）</text>
+      <rect x="40" y="392" width="230" height="78" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="54" y="416" fill="#1e2124" font-size="13" font-weight="500">权限与凭据</text>
+      <text x="54" y="438" fill="#636363" font-size="10.5">身份 / 最小权限 / 会话授权</text>
+      <rect x="290" y="392" width="230" height="78" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="304" y="416" fill="#1e2124" font-size="13" font-weight="500">护栏</text>
+      <text x="304" y="438" fill="#636363" font-size="10.5">输入输出过滤 / 工具拦截</text>
+      <rect x="540" y="392" width="230" height="78" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="554" y="416" fill="#1e2124" font-size="13" font-weight="500">运行预算</text>
+      <text x="554" y="438" fill="#636363" font-size="10.5">步数 / token / 时长 / 成本</text>
+      <rect x="790" y="392" width="250" height="78" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="804" y="416" fill="#1e2124" font-size="13" font-weight="500">版本与配置</text>
+      <text x="804" y="438" fill="#636363" font-size="10.5">提示 / 模型 / 工具 / 权限版本</text>
+    </svg>
+  </div>
+  <figcaption>图 1：Agent 的组成与流转。任务进入后先装配上下文，运行时在「模型决策 → 工具与动作 → 观察与回执 → 更新状态」之间循环；满足停止条件后交付，并把结果写回记忆与审计。</figcaption>
+</figure>
+      
+      <ol class="steps">
+        <li>
+          <h3>工作协议而非提示词</h3>
+          <p>Agent 的最小交付物是一份工作协议：角色与停止条件、目标与完成标准、工具清单、可读写记忆、权限范围。OpenAI 的实践指南把模型、工具、指令与护栏作为基础，并要求在用例筛选阶段就明确边界；写不清这五项，就只是把提示词换了个名字，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">OpenAI 实践指南</a>。</p>
+        </li>
+        <li>
+          <h3>运行时与工具的边界</h3>
+          <p>Agent 的能力边界由运行时决定：工具池、沙箱、会话、身份与凭据隔离。Microsoft Foundry Agent Service 区分 prompt、voice 与 hosted 三类 Agent，统一提供运行时、工具池、追踪、Entra 身份与 RBAC，见 <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">Foundry Agent Service 概述</a>。</p>
+        </li>
+        <li>
+          <h3>与确定性工作流的区别</h3>
+          <p>工作流按预先写好的路径执行，Agent 则由模型动态决定步骤与工具调用。Anthropic 建议从最简单的方案开始，只有当灵活性确实带来收益时才增加自主性，并设置最大迭代次数与人类检查点，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>以 LangGraph 为例：把 Agent 的状态、节点与条件边显式定义成图，再用 checkpointer 与 interrupt 接上恢复和人审。</p>
+        </div>
+      </div>
+      <div class="turn-lab" data-turn-lab>
+  <div class="turn-lab-bar">
+    <span class="visual-kicker">TURN LAB</span>
+    <button type="button" class="turn-max-btn" data-turn-max>⤢ 最大化</button>
+  </div>
+  <div class="turn-lab-body">
+  <div class="turn-lab-visual">
+  <figure class="doc-figure doc-figure-turn">
+    <div class="doc-figure-scroll">
+      <div class="turn-graph-wrap">
+      <svg class="turn-svg" viewBox="0 0 1120 660" role="img" aria-label="一次 Agent turn 的对象、过程与携带信息简图" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+        <defs>
+          <marker id="arrow-agent-turn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2b5945"/></marker>
+          <style>text.halo { paint-order: stroke; stroke: #ffffff; stroke-width: 3px; }</style>
+        </defs>
+
+        <g class="turn-el" data-step="1 7" data-tip-title="用户 / 工作场景" data-tip="发送人：林岚（产品经理）&#10;工作现场：Q3 版本需求群&#10;消息：小艾，把 Q3 迭代需求整理成 PRD 初稿，周五 10:00 评审用。&#10;附件：Q3 需求池.xlsx&#10;入口：AG-UI（HTTP + SSE）">
+          <rect x="20" y="170" width="160" height="160" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="100" y="200" text-anchor="middle" fill="#1e2124" font-size="14" font-weight="500">用户 / 工作场景</text>
+          <text class="halo" x="100" y="224" text-anchor="middle" fill="#636363" font-size="10.5">群聊 / 文档 / 会议 / 手机</text>
+          <text class="halo" x="100" y="248" text-anchor="middle" fill="#636363" font-size="10.5">说一句话 / 发一个文件</text>
+          <text class="halo" x="100" y="314" text-anchor="middle" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9">AG-UI · HTTP / SSE</text>
+        </g>
+
+        <g>
+          <rect x="270" y="120" width="310" height="350" fill="#eef3f0" stroke="#c8d8cf"/>
+          <rect x="270" y="120" width="3" height="350" fill="#2b5945"/>
+          <text class="halo" x="286" y="143" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9" letter-spacing=".06em">RUNTIME</text>
+          <text class="halo" x="286" y="166" fill="#1e2124" font-size="14" font-weight="500">Agent 运行时</text>
+          <text class="halo" x="286" y="186" fill="#636363" font-size="10.5">一次 turn 的控制中枢</text>
+          <text class="halo" x="286" y="452" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9">State / Checkpointer · 每步保存</text>
+        </g>
+
+        <g class="turn-el" data-step="1 2 7" data-tip-title="会话 / 任务卡" data-tip="thread_id = q3-prd-2026&#10;messages = [用户命令：整理 Q3 PRD 初稿]&#10;任务卡 = {目标: PRD 初稿, 截止: 周五 10:00, 验收: 优先级 / 验收标准}&#10;权限 = read:requirements / write:feishu.doc&#10;预算 = {max_steps: 12, max_cost_usd: 0.8}">
+          <rect x="284" y="204" width="136" height="70" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="294" y="225" fill="#1e2124" font-size="12.5" font-weight="500">会话 / 任务卡</text>
+          <text class="halo" x="294" y="246" fill="#636363" font-size="10.2">thread_id · messages</text>
+          <text class="halo" x="294" y="264" fill="#636363" font-size="10.2">目标 / 验收 / 截止</text>
+        </g>
+        <g class="turn-el" data-step="2 3 6 7" data-tip-title="上下文装配" data-tip="system = 你是产品需求 Agent，先取数再写 PRD&#10;memory = [Q3 模板 v2, 历史复盘 3 条]&#10;knowledge = [接口约束 5 项]&#10;skills = [PRD 写作 Skill]&#10;tools = [read_requirements, write_doc, delegate_to_agent]">
+          <rect x="432" y="204" width="136" height="70" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="442" y="225" fill="#1e2124" font-size="12.5" font-weight="500">上下文装配</text>
+          <text class="halo" x="442" y="246" fill="#636363" font-size="10.2">角色 / 指令</text>
+          <text class="halo" x="442" y="264" fill="#636363" font-size="10.2">记忆 / 知识 / Skill</text>
+        </g>
+        <g class="turn-el" data-step="1 2 3 4 5 6 7" data-tip-title="状态 / 检查点" data-tip="State = {step: 2, task: PRD 初稿, retrieval: {memory_hits: 2, knowledge_docs: 5}, receipts: [], budget: {steps_used: 2, cost_usd: 0.03}}&#10;thread_id = q3-prd-2026&#10;Checkpoint：每一步保存快照，可恢复到最近一次状态">
+          <rect x="284" y="284" width="136" height="70" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="294" y="305" fill="#1e2124" font-size="12.5" font-weight="500">状态 / 检查点</text>
+          <text class="halo" x="294" y="326" fill="#636363" font-size="10.2">State · 预算</text>
+          <text class="halo" x="294" y="344" fill="#636363" font-size="10.2">每步 Checkpoint</text>
+        </g>
+        <g class="turn-el" data-step="4 7" data-tip-title="门禁 / 审批" data-tip="read_requirements：permission=read:requirements，guardrail=pass，budget=2/12，decision=allow&#10;write_doc：required=human_approval，decision=pending，签核人=林岚&#10;写操作会触发 interrupt()，等待 Command(resume=...) 后继续">
+          <rect x="432" y="284" width="136" height="70" fill="#ffffff" stroke="#2b5945"/>
+          <text class="halo" x="442" y="305" fill="#1e2124" font-size="12.5" font-weight="500">门禁 / 审批</text>
+          <text class="halo" x="442" y="326" fill="#636363" font-size="10.2">权限 / 护栏 / 预算</text>
+          <text class="halo" x="442" y="344" fill="#636363" font-size="10.2">人审 interrupt()</text>
+        </g>
+        <g class="turn-el" data-step="5 6" data-tip-title="异常处理" data-tip="本次未触发&#10;策略：MCP 超时/失败 → 按预算重试；可降级则降级；连续失败或超预算 → 升级给陈工 / 人工接管&#10;示例错误：JSON-RPC -32001（retryable=true）">
+          <rect x="284" y="364" width="136" height="70" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="294" y="385" fill="#1e2124" font-size="12.5" font-weight="500">异常处理</text>
+          <text class="halo" x="294" y="406" fill="#636363" font-size="10.2">重试 / 降级</text>
+          <text class="halo" x="294" y="424" fill="#636363" font-size="10.2">升级给人</text>
+        </g>
+        <g class="turn-el" data-step="5 7" data-tip-title="输出 / 回执" data-tip="产物 = 《Q3 迭代 PRD 初稿》v1（飞书文档链接）&#10;回答 = 群消息卡片：PRD 初稿摘要 + 文档链接&#10;回执 = {status: delivered, approved_by: 林岚}&#10;审计 = {action: write_doc, result: ok}">
+          <rect x="432" y="364" width="136" height="70" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="442" y="385" fill="#1e2124" font-size="12.5" font-weight="500">输出 / 回执</text>
+          <text class="halo" x="442" y="406" fill="#636363" font-size="10.2">回答 / 产物</text>
+          <text class="halo" x="442" y="424" fill="#636363" font-size="10.2">回执 / 审计</text>
+        </g>
+
+        <g class="turn-el" data-step="2 7" data-tip-title="记忆 / 知识 / Skill" data-tip="读取：Q3 模板 v2、历史复盘 3 条、接口约束 5 项、PRD 写作 Skill&#10;写回：优先级口径 v3、PRD 模板经验&#10;生命周期：装配上下文时检索，任务完成后写回">
+          <rect x="270" y="490" width="310" height="70" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="286" y="516" fill="#1e2124" font-size="13" font-weight="500">记忆 / 知识 / Skill</text>
+          <text class="halo" x="286" y="538" fill="#636363" font-size="10.5">装配上下文；完成后写回经验</text>
+          <line x1="425" y1="470" x2="425" y2="490" stroke="#2b5945" stroke-width="1.4" marker-start="url(#arrow-agent-turn)" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="438" y="481" fill="#636363" font-size="9">读 / 写</text>
+        </g>
+
+        <g class="turn-el" data-step="1 2 3 4 5 6 7" data-tip-title="ReAct 循环" data-tip="1. Thought：先读取 Q3 需求池，再生成 PRD&#10;2. Action：tool_use read_requirements{project: Q3}&#10;3. Observation：14 条需求 / 5 个依赖 / 3 个 P0&#10;4. Thought：还需要复核 P0 范围，委派子 Agent&#10;5. Action：A2A SendMessage 给需求分析 Agent&#10;6. Observation：3 个 P0 需求与验收标准已复核&#10;7. Thought → 最终 Action：生成 PRD 初稿">
+          <rect x="720" y="48" width="260" height="68" fill="#f7f6f2" stroke="#d8d6ce" stroke-dasharray="5 4"/>
+          <text class="halo" x="734" y="68" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9" letter-spacing=".06em">REACT LOOP</text>
+          <text class="halo" x="734" y="88" fill="#1e2124" font-size="11.5">Thought → Action → Observation</text>
+          <text class="halo" x="734" y="104" fill="#636363" font-size="9.5">再 Thought，直到最终回答或触发停止条件</text>
+        </g>
+
+        <g class="turn-el" data-step="3 7" data-tip-title="模型" data-tip="第一轮 Request：model=claude-sonnet-4-6，system=产品需求 Agent，tools=[read_requirements, delegate_to_agent]，stream=true&#10;第一轮 Response：tool_use read_requirements{project: Q3}，stop_reason=tool_use，tokens=1820/64&#10;第二轮 Request：追加 tool_result 与子 Agent 复核结果，继续 ReAct&#10;第二轮 Response：PRD 初稿文本，stop_reason=end_turn，tokens=3620/780">
+          <rect x="720" y="140" width="260" height="90" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="734" y="166" fill="#1e2124" font-size="14" font-weight="500">模型</text>
+          <text class="halo" x="734" y="188" fill="#636363" font-size="10.5">理解 / 规划 / 选工具 / 生成</text>
+          <text class="halo" x="734" y="214" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9">HTTPS JSON / SSE · JSON Schema</text>
+        </g>
+
+        <g class="turn-el" data-step="5" data-tip-title="工具 / MCP Server" data-tip="本次调用：MCP tools/call read_requirements{project: Q3}&#10;返回：14 条需求、5 个依赖、3 个 P0；isError=false&#10;回执：latency_ms=240，trace_id=4bf9...&#10;失败时返回 JSON-RPC error，可按预算重试">
+          <rect x="720" y="250" width="260" height="90" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="734" y="276" fill="#1e2124" font-size="14" font-weight="500">工具 / MCP Server</text>
+          <text class="halo" x="734" y="298" fill="#636363" font-size="10.5">读需求池 / 写文档 / 调接口</text>
+          <text class="halo" x="734" y="320" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9">MCP · JSON-RPC 2.0</text>
+          <text class="halo" x="734" y="334" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9">stdio / Streamable HTTP</text>
+        </g>
+
+        <g class="turn-el" data-step="6" data-tip-title="子 Agent" data-tip="本例：需求分析 Agent&#10;任务 = 复核 Q3 的 3 个 P0 需求与验收标准&#10;输入 = {p0: 3, dependencies: 5}；产物 = {p0: 3, acceptance_draft: 3}&#10;协议 = A2A · Agent Card + SendMessage（JSON-RPC 2.0）">
+          <rect x="720" y="360" width="260" height="90" fill="#ffffff" stroke="#d8d6ce"/>
+          <text class="halo" x="734" y="386" fill="#1e2124" font-size="14" font-weight="500">子 Agent</text>
+          <text class="halo" x="734" y="408" fill="#636363" font-size="10.5">本例：需求分析 Agent</text>
+          <text class="halo" x="734" y="430" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9">A2A · Agent Card / SSE</text>
+        </g>
+
+        <g class="turn-el" data-step="1">
+          <line x1="180" y1="215" x2="270" y2="215" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="225" y="204" text-anchor="middle" fill="#1e2124" font-size="9.5">发：命令 + 附件</text>
+        </g>
+        <g class="turn-el" data-step="7">
+          <line x1="270" y1="285" x2="180" y2="285" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="225" y="274" text-anchor="middle" fill="#1e2124" font-size="9.5">回：回答 + 卡片 + 回执</text>
+        </g>
+        <g class="turn-el" data-step="3 7">
+          <line x1="580" y1="165" x2="720" y2="165" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="650" y="154" text-anchor="middle" fill="#1e2124" font-size="9.5">输入：上下文包</text>
+        </g>
+        <g class="turn-el" data-step="3 7">
+          <line x1="720" y1="205" x2="580" y2="205" stroke="#2b5945" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="650" y="194" text-anchor="middle" fill="#1e2124" font-size="9.5">Action：tool_call 或最终回答</text>
+        </g>
+        <g class="turn-el" data-step="5">
+          <line x1="580" y1="275" x2="720" y2="275" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="650" y="264" text-anchor="middle" fill="#1e2124" font-size="9.5">Action：调工具（工具名 + 参数）</text>
+        </g>
+        <g class="turn-el" data-step="5">
+          <line x1="720" y1="315" x2="580" y2="315" stroke="#2b5945" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="650" y="304" text-anchor="middle" fill="#1e2124" font-size="9.5">Observation：结果 + 回执</text>
+        </g>
+        <g class="turn-el" data-step="6">
+          <line x1="580" y1="385" x2="720" y2="385" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="650" y="374" text-anchor="middle" fill="#1e2124" font-size="9.5">委派子 Agent：目标 + 上下文</text>
+          <line x1="720" y1="425" x2="580" y2="425" stroke="#2b5945" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow-agent-turn)"/>
+          <text class="halo" x="650" y="414" text-anchor="middle" fill="#1e2124" font-size="9.5">回：状态 + 产物</text>
+        </g>
+
+        <g class="turn-el" data-step="1 2 3 4 5 6 7" data-tip-title="Trace / 可观测" data-tip="trace_id = 4bf9...，root run_id = run-01&#10;spans：AG-UI run → LLM call ×2 → MCP tools/call ×1 → A2A SendMessage ×1 → 门禁/审批 ×1&#10;token：1820/64 + 3620/780；成本、延迟、回执随 span 记录">
+          <rect x="20" y="575" width="1080" height="72" fill="#f7f6f2" stroke="#d8d6ce" stroke-dasharray="5 4"/>
+          <text class="halo" x="36" y="598" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9.5" letter-spacing=".06em">TRACE</text>
+          <text class="halo" x="36" y="620" fill="#1e2124" font-size="11.5">OpenTelemetry GenAI + W3C Trace Context</text>
+          <text class="halo" x="36" y="640" fill="#636363" font-size="10.5">模型调用 / 工具调用 / Agent 交接 → 同一条 trace；State / Checkpointer 每步保存</text>
+        </g>
+      </svg>
+      <div class="turn-anno-layer" aria-hidden="true"><span class="turn-anno-marker" data-change-step="1" style="left:36.79%;top:31.82%">Δ</span><span class="turn-anno-marker" data-change-step="1" style="left:36.79%;top:43.94%">Δ</span><div class="turn-anno-legend" data-change-step="1"><div class="turn-anno-head"><b>本步变化</b><span>Δ = 已更新</span></div><span>messages：[] → [user 命令]</span><span>thread / run 新建 · checkpoint step-01</span></div><span class="turn-anno-marker" data-change-step="2" style="left:36.79%;top:31.82%">Δ</span><span class="turn-anno-marker" data-change-step="2" style="left:50.00%;top:31.82%">Δ</span><span class="turn-anno-marker" data-change-step="2" style="left:36.79%;top:43.94%">Δ</span><div class="turn-anno-legend" data-change-step="2"><div class="turn-anno-head"><b>本步变化</b><span>Δ = 已更新</span></div><span>task：PRD 初稿</span><span>context：memory×2 / knowledge×5 / skill×1 · checkpoint step-02</span></div><span class="turn-anno-marker" data-change-step="3" style="left:86.79%;top:22.12%">Δ</span><span class="turn-anno-marker" data-change-step="3" style="left:36.79%;top:43.94%">Δ</span><div class="turn-anno-legend" data-change-step="3"><div class="turn-anno-head"><b>本步变化</b><span>Δ = 已更新</span></div><span>messages：+ assistant tool_use</span><span>budget：2→3 · checkpoint step-03</span></div><span class="turn-anno-marker" data-change-step="4" style="left:50.00%;top:43.94%">Δ</span><span class="turn-anno-marker" data-change-step="4" style="left:36.79%;top:43.94%">Δ</span><div class="turn-anno-legend" data-change-step="4"><div class="turn-anno-head"><b>本步变化</b><span>Δ = 已更新</span></div><span>read：allow；write_doc：pending 人审</span><span>checkpoint step-04</span></div><span class="turn-anno-marker" data-change-step="5" style="left:86.79%;top:38.79%">Δ</span><span class="turn-anno-marker" data-change-step="5" style="left:36.79%;top:31.82%">Δ</span><span class="turn-anno-marker" data-change-step="5" style="left:36.79%;top:43.94%">Δ</span><div class="turn-anno-legend" data-change-step="5"><div class="turn-anno-head"><b>本步变化</b><span>Δ = 已更新</span></div><span>messages：+ tool_result 14/5/3</span><span>receipt +1 · checkpoint step-05</span></div><span class="turn-anno-marker" data-change-step="6" style="left:86.79%;top:55.45%">Δ</span><span class="turn-anno-marker" data-change-step="6" style="left:36.79%;top:31.82%">Δ</span><span class="turn-anno-marker" data-change-step="6" style="left:36.79%;top:43.94%">Δ</span><div class="turn-anno-legend" data-change-step="6"><div class="turn-anno-head"><b>本步变化</b><span>Δ = 已更新</span></div><span>messages：+ delegate_to_agent</span><span>A2A：completed · checkpoint step-06</span></div><span class="turn-anno-marker" data-change-step="7" style="left:50.00%;top:56.06%">Δ</span><span class="turn-anno-marker" data-change-step="7" style="left:36.79%;top:31.82%">Δ</span><span class="turn-anno-marker" data-change-step="7" style="left:51.07%;top:75.15%">Δ</span><span class="turn-anno-marker" data-change-step="7" style="left:15.36%;top:26.67%">Δ</span><div class="turn-anno-legend" data-change-step="7"><div class="turn-anno-head"><b>本步变化</b><span>Δ = 已更新</span></div><span>messages：+ 最终回答；artifact：PRD v1</span><span>最终回复已发回群 · memory v3 · RUN_FINISHED</span></div></div>
+      </div>
+    </div>
+    <figcaption>图 2：一次 turn 的对象、过程与携带的信息。点击下方步骤，图中的对象和高亮连线会同步变化，并显示该步的协议细节；示例是 Q3 迭代 PRD。</figcaption>
+  </figure>
+  <div class="visual-pills" aria-label="协议速览">
+    <span class="visual-pill">AG-UI · HTTP / SSE</span>
+    <span class="visual-pill">Model API · HTTPS JSON / SSE</span>
+    <span class="visual-pill">MCP · JSON-RPC 2.0</span>
+    <span class="visual-pill">A2A · Agent Card</span>
+    <span class="visual-pill">OTel GenAI · traceparent</span>
+  </div>
+  </div>
+  <div class="turn-lab-player">
+  <div class="turn-player" data-turn-player>
+    <div class="turn-player-bar">
+      <div>
+        <div class="visual-kicker">STEP THROUGH</div>
+        <h4>用户输入一条命令之后发生了什么</h4>
+      </div>
+      <div class="turn-player-actions">
+        <button type="button" class="turn-btn" data-turn-prev>← 上一步</button>
+        <span class="turn-counter" data-turn-counter>1 / 7</span>
+        <button type="button" class="turn-btn" data-turn-next>下一步 →</button>
+        <button type="button" class="turn-btn turn-btn-play" data-turn-play>▶ 自动播放</button>
+        <label class="turn-speed">
+          <span>速度</span>
+          <select data-turn-speed aria-label="自动播放速度">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="turn-command">“小艾，把 Q3 迭代需求整理成 PRD 初稿，周五 10:00 评审用。”</div>
+    <ol class="turn-steps" data-turn-steps><li>
+    <button type="button" class="turn-step" data-turn-step="1" aria-pressed="false">
+      <span class="turn-step-num">01</span>
+      <span class="turn-step-copy"><b>发命令</b></span>
+    </button>
+  </li><li>
+    <button type="button" class="turn-step" data-turn-step="2" aria-pressed="false">
+      <span class="turn-step-num">02</span>
+      <span class="turn-step-copy"><b>装任务卡</b></span>
+    </button>
+  </li><li>
+    <button type="button" class="turn-step" data-turn-step="3" aria-pressed="false">
+      <span class="turn-step-num">03</span>
+      <span class="turn-step-copy"><b>ReAct 决策</b></span>
+    </button>
+  </li><li>
+    <button type="button" class="turn-step" data-turn-step="4" aria-pressed="false">
+      <span class="turn-step-num">04</span>
+      <span class="turn-step-copy"><b>门禁与审批</b></span>
+    </button>
+  </li><li>
+    <button type="button" class="turn-step" data-turn-step="5" aria-pressed="false">
+      <span class="turn-step-num">05</span>
+      <span class="turn-step-copy"><b>观察结果</b></span>
+    </button>
+  </li><li>
+    <button type="button" class="turn-step" data-turn-step="6" aria-pressed="false">
+      <span class="turn-step-num">06</span>
+      <span class="turn-step-copy"><b>子 Agent</b></span>
+    </button>
+  </li><li>
+    <button type="button" class="turn-step" data-turn-step="7" aria-pressed="false">
+      <span class="turn-step-num">07</span>
+      <span class="turn-step-copy"><b>生成交付</b></span>
+    </button>
+  </li></ol>
+    <div class="turn-detail" data-turn-detail aria-live="polite"><div class="turn-detail-panel" data-turn-panel="1" hidden>
+    <div class="turn-detail-head">
+      <span class="turn-detail-step">STEP 01</span>
+      <h4>用户输入一条命令，运行时开始一个 turn</h4>
+      <p>协作入口把消息包装成一次 run；运行时按 thread_id 找到或创建会话，把用户消息放进 messages，并通过 SSE 返回 RUN_STARTED。</p>
+    </div>
+    <div class="turn-delta">
+      <div class="turn-delta-head"><span>本步变化</span><span>相对上一步</span></div>
+      <ul><li><b>thread / run</b><span>新建 thread_id=q3-prd-2026、run_id=run-01</span></li><li><b>messages</b><span>[] → [user：小艾，把 Q3 迭代需求整理成 PRD 初稿，周五 10:00 评审用。]</span></li><li><b>task / context</b><span>null → 待第 2 步装配</span></li><li><b>checkpoint</b><span>step-01（RUN_STARTED 已返回）</span></li></ul>
+    </div>
+    
+    <div class="code-head"><span>携带的信息</span><span>JSON</span></div>
+    <pre class="code-block"><code>{
+  &quot;thread_id&quot;: &quot;q3-prd-2026&quot;,
+  &quot;run_id&quot;: &quot;run-01&quot;,
+  &quot;sender&quot;: {&quot;name&quot;: &quot;林岚&quot;, &quot;role&quot;: &quot;产品经理&quot;},
+  &quot;channel&quot;: &quot;Q3 版本需求群&quot;,
+  &quot;message&quot;: {
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;content&quot;: &quot;把 Q3 迭代需求整理成 PRD 初稿，周五 10:00 评审用。&quot;
+  },
+  &quot;attachments&quot;: [&quot;Q3 需求池.xlsx&quot;]
+}</code></pre>
+    <div class="turn-proto"><div class="code-head"><span>AG-UI Request</span><span>HTTP + SSE</span></div><pre class="code-block"><code>POST /agent/run HTTP/1.1
+Host: agent.internal
+Accept: text/event-stream
+Content-Type: application/json
+
+{
+  &quot;threadId&quot;: &quot;q3-prd-2026&quot;,
+  &quot;runId&quot;: &quot;run-01&quot;,
+  &quot;messages&quot;: [
+    {
+      &quot;id&quot;: &quot;msg-01&quot;,
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;content&quot;: &quot;把 Q3 迭代需求整理成 PRD 初稿，周五 10:00 评审用。&quot;
+    }
+  ],
+  &quot;context&quot;: [
+    {&quot;description&quot;: &quot;群聊&quot;, &quot;value&quot;: &quot;Q3 版本需求群&quot;},
+    {&quot;description&quot;: &quot;附件&quot;, &quot;value&quot;: &quot;Q3 需求池.xlsx&quot;}
+  ],
+  &quot;tools&quot;: [&quot;read_requirements&quot;, &quot;write_doc&quot;]
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>AG-UI Response</span><span>SSE events</span></div><pre class="code-block"><code>event: RUN_STARTED
+data: {&quot;type&quot;:&quot;RUN_STARTED&quot;,&quot;threadId&quot;:&quot;q3-prd-2026&quot;,&quot;runId&quot;:&quot;run-01&quot;}</code></pre></div>
+  </div><div class="turn-detail-panel" data-turn-panel="2" hidden>
+    <div class="turn-detail-head">
+      <span class="turn-detail-step">STEP 02</span>
+      <h4>运行时把命令变成可执行的任务卡</h4>
+      <p>在调用模型前，运行时完成权限检查、预算设置和上下文检索：从记忆、知识库与 Skill 里取出 PRD 模板、历史复盘、接口约束和写作步骤；这一步不访问模型，但会更新 State，并让 Checkpointer 保存快照。</p>
+    </div>
+    <div class="turn-delta">
+      <div class="turn-delta-head"><span>本步变化</span><span>相对上一步</span></div>
+      <ul><li><b>task</b><span>null → {goal: PRD 初稿, deadline: 周五 10:00, acceptance: [优先级, 验收标准]}</span></li><li><b>context</b><span>[] → memory ×2 / knowledge ×5 / skill ×1</span></li><li><b>permissions</b><span>[] → [read:requirements, write:feishu.doc]</span></li><li><b>budget</b><span>{max_steps: 12, max_cost_usd: 0.8}</span></li><li><b>checkpoint</b><span>step-02</span></li></ul>
+    </div>
+    
+    <div class="code-head"><span>携带的信息</span><span>JSON</span></div>
+    <pre class="code-block"><code>{
+  &quot;task&quot;: {
+    &quot;goal&quot;: &quot;PRD 初稿&quot;,
+    &quot;deadline&quot;: &quot;周五 10:00&quot;,
+    &quot;acceptance&quot;: [&quot;优先级&quot;, &quot;验收标准&quot;]
+  },
+  &quot;permissions&quot;: [&quot;read:requirements&quot;, &quot;write:feishu.doc&quot;],
+  &quot;budget&quot;: {&quot;max_steps&quot;: 12, &quot;max_cost_usd&quot;: 0.8},
+  &quot;retrieval&quot;: {
+    &quot;query&quot;: &quot;Q3 迭代 PRD 需求 优先级 验收标准&quot;,
+    &quot;memory_hits&quot;: 2,
+    &quot;knowledge_docs&quot;: 5,
+    &quot;skills_loaded&quot;: [&quot;PRD 写作 Skill&quot;]
+  },
+  &quot;context&quot;: {
+    &quot;memory&quot;: [&quot;Q3 模板 v2&quot;, &quot;历史复盘 3 条&quot;],
+    &quot;knowledge&quot;: [&quot;接口约束 5 项&quot;],
+    &quot;skills&quot;: [&quot;PRD 写作 Skill&quot;]
+  }
+}</code></pre>
+    <div class="turn-proto"><div class="code-head"><span>运行时 State / Checkpointer</span><span>内部状态 · thread_id = q3-prd-2026</span></div><pre class="code-block"><code>{
+  &quot;thread_id&quot;: &quot;q3-prd-2026&quot;,
+  &quot;checkpoint&quot;: {
+    &quot;step&quot;: 1,
+    &quot;messages&quot;: [&quot;...user message...&quot;],
+    &quot;task&quot;: {&quot;goal&quot;: &quot;PRD 初稿&quot;},
+    &quot;receipts&quot;: []
+  }
+}</code></pre></div>
+  </div><div class="turn-detail-panel" data-turn-panel="3" hidden>
+    <div class="turn-detail-head">
+      <span class="turn-detail-step">STEP 03</span>
+      <h4>ReAct 第一轮：Thought → Action</h4>
+      <p>模型先产出 Thought（先读取 Q3 需求池，再生成 PRD），再输出 Action（tool_use read_requirements）；请求通过 HTTPS 发送，工具用 JSON Schema 声明，开启 stream 后服务端用 SSE 逐事件返回。一次 turn 可以经历多轮 Thought → Action → Observation，直到模型给出最终回答、达到步数/预算上限或触发人工升级。</p>
+    </div>
+    <div class="turn-delta">
+      <div class="turn-delta-head"><span>本步变化</span><span>相对上一步</span></div>
+      <ul><li><b>messages</b><span>追加 assistant tool_use：read_requirements(project=&quot;Q3&quot;)</span></li><li><b>react</b><span>Thought：先读取 Q3 需求池 → Action：read_requirements</span></li><li><b>budget</b><span>steps_used 2 → 3；tokens input/output 1820 / 64</span></li><li><b>checkpoint</b><span>step-03</span></li></ul>
+    </div>
+    
+    <div class="code-head"><span>携带的信息</span><span>JSON</span></div>
+    <pre class="code-block"><code>{
+  &quot;request&quot;: {
+    &quot;model&quot;: &quot;claude-sonnet-4-6&quot;,
+    &quot;system&quot;: &quot;你是产品需求 Agent...&quot;,
+    &quot;messages&quot;: [&quot;...用户命令...&quot;],
+    &quot;tools&quot;: [&quot;read_requirements&quot;, &quot;delegate_to_agent&quot;],
+    &quot;stream&quot;: true
+  },
+  &quot;response&quot;: {
+    &quot;stop_reason&quot;: &quot;tool_use&quot;,
+    &quot;tool_call&quot;: {
+      &quot;name&quot;: &quot;read_requirements&quot;,
+      &quot;input&quot;: {&quot;project&quot;: &quot;Q3&quot;}
+    }
+  },
+  &quot;react&quot;: {
+    &quot;iteration&quot;: 1,
+    &quot;thought&quot;: &quot;先读取 Q3 需求池，再生成 PRD&quot;,
+    &quot;action&quot;: &quot;read_requirements(project=Q3)&quot;,
+    &quot;observation&quot;: null
+  }
+}</code></pre>
+    <div class="turn-proto"><div class="code-head"><span>LLM Request</span><span>HTTPS + JSON（Anthropic Messages API 示例）</span></div><pre class="code-block"><code>POST /v1/messages HTTP/1.1
+Host: api.anthropic.com
+x-api-key: $ANTHROPIC_API_KEY
+anthropic-version: 2023-06-01
+content-type: application/json
+
+{
+  &quot;model&quot;: &quot;claude-sonnet-4-6&quot;,
+  &quot;max_tokens&quot;: 2048,
+  &quot;system&quot;: &quot;你是产品需求 Agent。先调用工具取数，不要编造需求。&quot;,
+  &quot;messages&quot;: [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;content&quot;: &quot;把 Q3 迭代需求整理成 PRD 初稿，周五 10:00 评审用。&quot;
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;name&quot;: &quot;read_requirements&quot;,
+      &quot;description&quot;: &quot;读取指定项目的需求池&quot;,
+      &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;project&quot;: {&quot;type&quot;: &quot;string&quot;}
+        },
+        &quot;required&quot;: [&quot;project&quot;]
+      }
+    },
+    {
+      &quot;name&quot;: &quot;delegate_to_agent&quot;,
+      &quot;description&quot;: &quot;通过 A2A 把子任务委派给子 Agent&quot;,
+      &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;agent&quot;: {&quot;type&quot;: &quot;string&quot;},
+          &quot;task&quot;: {&quot;type&quot;: &quot;string&quot;}
+        },
+        &quot;required&quot;: [&quot;agent&quot;, &quot;task&quot;]
+      }
+    }
+  ],
+  &quot;stream&quot;: true
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>LLM Response</span><span>JSON（流结束后由事件拼接）</span></div><pre class="code-block"><code>{
+  &quot;id&quot;: &quot;msg_01...&quot;,
+  &quot;type&quot;: &quot;message&quot;,
+  &quot;role&quot;: &quot;assistant&quot;,
+  &quot;model&quot;: &quot;claude-sonnet-4-6&quot;,
+  &quot;content&quot;: [
+    {
+      &quot;type&quot;: &quot;tool_use&quot;,
+      &quot;id&quot;: &quot;toolu_01...&quot;,
+      &quot;name&quot;: &quot;read_requirements&quot;,
+      &quot;input&quot;: {&quot;project&quot;: &quot;Q3&quot;}
+    }
+  ],
+  &quot;stop_reason&quot;: &quot;tool_use&quot;,
+  &quot;usage&quot;: {&quot;input_tokens&quot;: 1820, &quot;output_tokens&quot;: 64}
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>LLM Streaming Events</span><span>SSE · text/event-stream</span></div><pre class="code-block"><code>event: message_start
+data: {&quot;type&quot;:&quot;message_start&quot;,&quot;message&quot;:{&quot;id&quot;:&quot;msg_01...&quot;,&quot;role&quot;:&quot;assistant&quot;}}
+
+event: content_block_start
+data: {&quot;type&quot;:&quot;content_block_start&quot;,&quot;index&quot;:0,&quot;content_block&quot;:{&quot;type&quot;:&quot;tool_use&quot;,&quot;id&quot;:&quot;toolu_01...&quot;,&quot;name&quot;:&quot;read_requirements&quot;,&quot;input&quot;:{}}}
+
+event: message_delta
+data: {&quot;type&quot;:&quot;message_delta&quot;,&quot;delta&quot;:{&quot;stop_reason&quot;:&quot;tool_use&quot;}}</code></pre></div>
+  </div><div class="turn-detail-panel" data-turn-panel="4" hidden>
+    <div class="turn-detail-head">
+      <span class="turn-detail-step">STEP 04</span>
+      <h4>执行动作前的门禁：权限、护栏、预算与人审</h4>
+      <p>运行时在真正调用工具或写回前做检查：权限是否足够、输入输出是否触发护栏、预算是否超限。读操作可以直接放行；写 Jira、写文档、发布等低可逆动作必须暂停，等人审通过后再继续。</p>
+    </div>
+    <div class="turn-delta">
+      <div class="turn-delta-head"><span>本步变化</span><span>相对上一步</span></div>
+      <ul><li><b>gate.read_requirements</b><span>decision = allow（权限 / 护栏 / 预算均通过）</span></li><li><b>gate.write_doc</b><span>required = human_approval，decision = pending，签核人 林岚</span></li><li><b>tool</b><span>尚未执行，等待第 5 步</span></li><li><b>checkpoint</b><span>step-04</span></li></ul>
+    </div>
+    
+    <div class="code-head"><span>携带的信息</span><span>JSON</span></div>
+    <pre class="code-block"><code>{
+  &quot;agent&quot;: &quot;prd-agent&quot;,
+  &quot;action&quot;: &quot;tools/call&quot;,
+  &quot;tool&quot;: &quot;read_requirements&quot;,
+  &quot;permission&quot;: &quot;read:requirements&quot;,
+  &quot;guardrail&quot;: &quot;pass&quot;,
+  &quot;budget&quot;: {&quot;steps_used&quot;: 2, &quot;max_steps&quot;: 12, &quot;cost_usd&quot;: 0.03},
+  &quot;decision&quot;: &quot;allow&quot;
+}</code></pre>
+    <div class="turn-proto"><div class="code-head"><span>门禁检查结果</span><span>运行时内部判断</span></div><pre class="code-block"><code>{
+  &quot;action&quot;: &quot;write_doc&quot;,
+  &quot;required&quot;: &quot;human_approval&quot;,
+  &quot;decision&quot;: &quot;pending&quot;,
+  &quot;reason&quot;: &quot;写飞书文档属于低可逆操作&quot;
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>人工审批（LangGraph interrupt）</span><span>暂停后由 Command(resume=...) 继续</span></div><pre class="code-block"><code>approval = interrupt({
+  &quot;action&quot;: &quot;write_doc&quot;,
+  &quot;target&quot;: &quot;Q3 迭代 PRD 初稿&quot;,
+  &quot;requested_by&quot;: &quot;小艾&quot;
+})
+
+# 人审返回后
+# Command(resume={&quot;approved&quot;: true, &quot;by&quot;: &quot;林岚&quot;})</code></pre></div>
+  </div><div class="turn-detail-panel" data-turn-panel="5" hidden>
+    <div class="turn-detail-head">
+      <span class="turn-detail-step">STEP 05</span>
+      <h4>ReAct 的 Observation：工具返回观察结果</h4>
+      <p>运行时根据 tool_use 生成 tools/call；read_requirements 返回 14 条需求、5 个依赖、3 个 P0，运行时把它写回 messages（tool_result），作为下一轮 Thought 的观察结果。MCP 使用 JSON-RPC 2.0，本地工具走 stdio，远程工具走 Streamable HTTP；如果超时或失败，运行时按预算重试，连续失败则升级给人。</p>
+    </div>
+    <div class="turn-delta">
+      <div class="turn-delta-head"><span>本步变化</span><span>相对上一步</span></div>
+      <ul><li><b>messages</b><span>追加 user tool_result：14 条需求 / 5 个依赖 / 3 个 P0</span></li><li><b>receipts</b><span>+ rcpt_read_01（latency 240ms）</span></li><li><b>react</b><span>Observation 已写回，进入下一轮 Thought</span></li><li><b>checkpoint</b><span>step-05</span></li></ul>
+    </div>
+    
+    <div class="code-head"><span>携带的信息</span><span>JSON</span></div>
+    <pre class="code-block"><code>{
+  &quot;tool_call&quot;: {
+    &quot;name&quot;: &quot;read_requirements&quot;,
+    &quot;arguments&quot;: {&quot;project&quot;: &quot;Q3&quot;}
+  },
+  &quot;result&quot;: {
+    &quot;count&quot;: 14,
+    &quot;dependencies&quot;: 5,
+    &quot;p0&quot;: 3
+  },
+  &quot;receipt&quot;: {
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;latency_ms&quot;: 240,
+    &quot;trace_id&quot;: &quot;4bf9...&quot;
+  },
+  &quot;react&quot;: {
+    &quot;iteration&quot;: 1,
+    &quot;observation&quot;: &quot;14 条需求 / 5 个依赖 / 3 个 P0&quot;,
+    &quot;next&quot;: &quot;继续 Thought&quot;
+  }
+}</code></pre>
+    <div class="turn-proto"><div class="code-head"><span>MCP Request</span><span>JSON-RPC 2.0 · Streamable HTTP</span></div><pre class="code-block"><code>POST /mcp HTTP/1.1
+Host: mcp.internal
+Accept: application/json, text/event-stream
+Content-Type: application/json
+
+{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 17,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;read_requirements&quot;,
+    &quot;arguments&quot;: {&quot;project&quot;: &quot;Q3&quot;}
+  }
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>MCP Response</span><span>JSON-RPC result</span></div><pre class="code-block"><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 17,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;14 条需求，5 个依赖，3 个 P0&quot;}
+    ],
+    &quot;structuredContent&quot;: {
+      &quot;count&quot;: 14,
+      &quot;dependencies&quot;: 5,
+      &quot;p0&quot;: 3
+    },
+    &quot;isError&quot;: false
+  }
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>MCP Error（超时 / 失败时）</span><span>JSON-RPC error</span></div><pre class="code-block"><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 17,
+  &quot;error&quot;: {
+    &quot;code&quot;: -32001,
+    &quot;message&quot;: &quot;upstream timeout&quot;,
+    &quot;data&quot;: {&quot;retryable&quot;: true}
+  }
+}</code></pre></div>
+  </div><div class="turn-detail-panel" data-turn-panel="6" hidden>
+    <div class="turn-detail-head">
+      <span class="turn-detail-step">STEP 06</span>
+      <h4>ReAct 第二轮 Action：通过 A2A 委派子 Agent</h4>
+      <p>主 Agent 判断还需要复核 3 个 P0 需求与验收标准，于是读取子 Agent 的 Agent Card，发送 A2A 任务并等待完成；子 Agent 在隔离的上下文里独立完成，只把状态与产物返回给主 Agent，结果进入下一轮 Thought。</p>
+    </div>
+    <div class="turn-delta">
+      <div class="turn-delta-head"><span>本步变化</span><span>相对上一步</span></div>
+      <ul><li><b>messages</b><span>追加 assistant tool_use：delegate_to_agent → 需求分析 Agent</span></li><li><b>messages</b><span>追加 user tool_result：3 个 P0 需求与验收标准已复核</span></li><li><b>a2a</b><span>task-p0-review：completed；artifact = P0 需求复核</span></li><li><b>checkpoint</b><span>step-06</span></li></ul>
+    </div>
+    
+    <div class="code-head"><span>携带的信息</span><span>JSON</span></div>
+    <pre class="code-block"><code>{
+  &quot;a2a&quot;: {
+    &quot;agent&quot;: &quot;需求分析 Agent&quot;,
+    &quot;task&quot;: &quot;复核 Q3 的 3 个 P0 需求与验收标准&quot;,
+    &quot;input&quot;: {&quot;p0&quot;: 3, &quot;dependencies&quot;: 5},
+    &quot;artifact&quot;: {&quot;type&quot;: &quot;json&quot;, &quot;p0&quot;: 3, &quot;acceptance_draft&quot;: 3},
+    &quot;status&quot;: &quot;completed&quot;
+  }
+}</code></pre>
+    <div class="turn-proto"><div class="code-head"><span>A2A Agent Card</span><span>GET .well-known/agent-card.json</span></div><pre class="code-block"><code>GET /requirement-analyst/.well-known/agent-card.json HTTP/1.1
+Host: agents.internal
+
+{
+  &quot;name&quot;: &quot;需求分析 Agent&quot;,
+  &quot;description&quot;: &quot;复核 P0 需求与验收标准&quot;,
+  &quot;capabilities&quot;: {&quot;streaming&quot;: true},
+  &quot;skills&quot;: [{&quot;id&quot;: &quot;p0-review&quot;, &quot;name&quot;: &quot;P0 需求复核&quot;}]
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>A2A SendMessage Request</span><span>JSON-RPC 2.0 · A2A-Version: 1.0</span></div><pre class="code-block"><code>POST /a2a HTTP/1.1
+Host: agents.internal
+A2A-Version: 1.0
+Content-Type: application/json
+
+{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: &quot;a2a-1&quot;,
+  &quot;method&quot;: &quot;SendMessage&quot;,
+  &quot;params&quot;: {
+    &quot;message&quot;: {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [{&quot;kind&quot;: &quot;text&quot;, &quot;text&quot;: &quot;复核 Q3 的 3 个 P0 需求与验收标准&quot;}]
+    }
+  }
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>A2A SendMessage Response</span><span>任务状态 + 产物</span></div><pre class="code-block"><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: &quot;a2a-1&quot;,
+  &quot;result&quot;: {
+    &quot;task&quot;: {
+      &quot;id&quot;: &quot;task-p0-review&quot;,
+      &quot;status&quot;: &quot;completed&quot;,
+      &quot;artifacts&quot;: [
+        {
+          &quot;name&quot;: &quot;P0 需求复核&quot;,
+          &quot;parts&quot;: [{&quot;kind&quot;: &quot;text&quot;, &quot;text&quot;: &quot;3 个 P0 需求与验收标准已复核&quot;}]
+        }
+      ]
+    }
+  }
+}</code></pre></div>
+  </div><div class="turn-detail-panel" data-turn-panel="7" hidden>
+    <div class="turn-detail-head">
+      <span class="turn-detail-step">STEP 07</span>
+      <h4>ReAct 第二轮：Observation → Thought → 最终回答</h4>
+      <p>模型收到工具结果和子 Agent 产物后完成第二轮 Thought，输出最终 Action（PRD 初稿）；运行时通过 AG-UI 事件流把内容送回群里，并把产物、回执和记忆写回。如果涉及写操作，先经过第 4 步的门禁与人工审批；模型调用、工具调用、A2A 交接和审批都记录在同一条 trace 中。</p>
+    </div>
+    <div class="turn-delta">
+      <div class="turn-delta-head"><span>本步变化</span><span>相对上一步</span></div>
+      <ul><li><b>messages</b><span>追加 assistant 最终回答：Q3 迭代 PRD 初稿已生成</span></li><li><b>artifact</b><span>+ 飞书文档《Q3 迭代 PRD 初稿》v1</span></li><li><b>memory / audit</b><span>+ PRD 优先级口径 v3；write_doc ok</span></li><li><b>receipt</b><span>delivered / approved_by 林岚</span></li><li><b>checkpoint</b><span>step-07 · RUN_FINISHED</span></li></ul>
+    </div>
+    <div class="turn-reply">
+      <div class="turn-reply-head"><span>最终回复</span><span>Q3 版本需求群 · AG-UI SSE</span></div>
+      <p>已整理好《Q3 迭代 PRD 初稿》：P0 需求 3 条、P1 需求 8 条、P2 需求 3 条；初稿已写入飞书文档《Q3 迭代 PRD 初稿》v1，请周五 10:00 评审前重点确认 P0 范围与验收标准。</p>
+    </div>
+    <div class="code-head"><span>携带的信息</span><span>JSON</span></div>
+    <pre class="code-block"><code>{
+  &quot;artifact&quot;: {
+    &quot;type&quot;: &quot;feishu.doc&quot;,
+    &quot;title&quot;: &quot;Q3 迭代 PRD 初稿&quot;,
+    &quot;url&quot;: &quot;https://feishu.cn/docx/...&quot;,
+    &quot;version&quot;: &quot;v1&quot;
+  },
+  &quot;receipt&quot;: {
+    &quot;status&quot;: &quot;delivered&quot;,
+    &quot;approved_by&quot;: &quot;林岚&quot;,
+    &quot;at&quot;: &quot;2026-12-19T11:20:00+08:00&quot;
+  },
+  &quot;memory_write&quot;: {&quot;key&quot;: &quot;PRD 优先级口径&quot;, &quot;version&quot;: &quot;v3&quot;},
+  &quot;audit&quot;: {&quot;action&quot;: &quot;write_doc&quot;, &quot;result&quot;: &quot;ok&quot;},
+  &quot;react&quot;: {
+    &quot;iteration&quot;: 2,
+    &quot;thought&quot;: &quot;结合需求池与子 Agent 复核，生成 PRD 初稿&quot;,
+    &quot;action&quot;: &quot;final_answer(PRD 初稿)&quot;,
+    &quot;observation&quot;: null
+  }
+}</code></pre>
+    <div class="turn-proto"><div class="code-head"><span>LLM Request（第二轮）</span><span>HTTPS + JSON</span></div><pre class="code-block"><code>{
+  &quot;model&quot;: &quot;claude-sonnet-4-6&quot;,
+  &quot;max_tokens&quot;: 4096,
+  &quot;system&quot;: &quot;你是产品需求 Agent...&quot;,
+  &quot;messages&quot;: [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;把 Q3 迭代需求整理成 PRD 初稿，周五 10:00 评审用。&quot;},
+    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_use&quot;, &quot;id&quot;: &quot;toolu_01...&quot;, &quot;name&quot;: &quot;read_requirements&quot;, &quot;input&quot;: {&quot;project&quot;: &quot;Q3&quot;}}]},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: &quot;toolu_01...&quot;, &quot;content&quot;: &quot;14 条需求，5 个依赖，3 个 P0&quot;}]},
+    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_use&quot;, &quot;id&quot;: &quot;a2a-1&quot;, &quot;name&quot;: &quot;delegate_to_agent&quot;, &quot;input&quot;: {&quot;agent&quot;: &quot;需求分析 Agent&quot;, &quot;task&quot;: &quot;复核 P0 需求与验收标准&quot;}}]},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: &quot;a2a-1&quot;, &quot;content&quot;: &quot;3 个 P0 需求与验收标准已复核&quot;}]}
+  ],
+  &quot;stream&quot;: true
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>LLM Response（最终）</span><span>JSON（流结束后由事件拼接）</span></div><pre class="code-block"><code>{
+  &quot;id&quot;: &quot;msg_02...&quot;,
+  &quot;type&quot;: &quot;message&quot;,
+  &quot;role&quot;: &quot;assistant&quot;,
+  &quot;content&quot;: [
+    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Q3 迭代 PRD 初稿&quot;}
+  ],
+  &quot;stop_reason&quot;: &quot;end_turn&quot;,
+  &quot;usage&quot;: {&quot;input_tokens&quot;: 3620, &quot;output_tokens&quot;: 780}
+}</code></pre></div><div class="turn-proto"><div class="code-head"><span>AG-UI Response</span><span>SSE events</span></div><pre class="code-block"><code>event: TEXT_MESSAGE_START
+data: {&quot;type&quot;:&quot;TEXT_MESSAGE_START&quot;,&quot;messageId&quot;:&quot;msg-02&quot;,&quot;role&quot;:&quot;assistant&quot;}
+
+event: TEXT_MESSAGE_CONTENT
+data: {&quot;type&quot;:&quot;TEXT_MESSAGE_CONTENT&quot;,&quot;messageId&quot;:&quot;msg-02&quot;,&quot;delta&quot;:&quot;Q3 迭代 PRD 初稿&quot;}
+
+event: RUN_FINISHED
+data: {&quot;type&quot;:&quot;RUN_FINISHED&quot;,&quot;threadId&quot;:&quot;q3-prd-2026&quot;,&quot;runId&quot;:&quot;run-01&quot;}</code></pre></div>
+  </div></div>
+  </div>
+  </div>
+  </div>
+</div>
+      <figure class="doc-figure doc-figure-langgraph">
+  <div class="doc-figure-scroll">
+    <svg viewBox="0 0 1120 560" role="img" aria-label="LangGraph 实现 Agent 的运行图" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+      <defs>
+        <marker id="arrow-langgraph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2b5945"/></marker>
+      </defs>
+      <rect x="20" y="18" width="1080" height="58" fill="#f7f6f2" stroke="#d8d6ce"/>
+      <text x="36" y="42" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9.5" letter-spacing=".06em">STATE</text>
+      <text x="36" y="63" fill="#636363" font-size="10.5">messages · task · plan · receipts · approval · budget</text>
+
+      <rect x="24" y="160" width="86" height="50" fill="#ffffff" stroke="#2b5945"/>
+      <text x="67" y="190" text-anchor="middle" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="11">START</text>
+      <rect x="140" y="135" width="180" height="100" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="154" y="160" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="10">assemble_context</text>
+      <text x="154" y="184" fill="#1e2124" font-size="14" font-weight="500">上下文装配</text>
+      <text x="154" y="207" fill="#636363" font-size="10.5">任务 / 记忆 / 权限</text>
+      <rect x="360" y="135" width="150" height="100" fill="#eef3f0" stroke="#c8d8cf"/>
+      <rect x="360" y="135" width="3" height="100" fill="#2b5945"/>
+      <text x="374" y="160" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="10">agent</text>
+      <text x="374" y="184" fill="#1e2124" font-size="14" font-weight="500">LLM 决策</text>
+      <text x="374" y="207" fill="#636363" font-size="10.5">tool_calls / 最终回答</text>
+      <rect x="560" y="135" width="150" height="100" fill="#ffffff" stroke="#d8d6ce"/>
+      <text x="574" y="160" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="10">tools</text>
+      <text x="574" y="184" fill="#1e2124" font-size="14" font-weight="500">工具执行</text>
+      <text x="574" y="207" fill="#636363" font-size="10.5">ToolNode / 回执</text>
+      <rect x="760" y="235" width="190" height="100" fill="#ffffff" stroke="#2b5945"/>
+      <text x="774" y="260" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="10">approval</text>
+      <text x="774" y="284" fill="#1e2124" font-size="14" font-weight="500">人工审批</text>
+      <text x="774" y="306" fill="#636363" font-size="10.5">interrupt() / Command(resume)</text>
+      <rect x="995" y="260" width="80" height="50" fill="#ffffff" stroke="#2b5945"/>
+      <text x="1035" y="290" text-anchor="middle" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="11">END</text>
+
+      <line x1="110" y1="185" x2="140" y2="185" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-langgraph)"/>
+      <line x1="320" y1="185" x2="360" y2="185" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-langgraph)"/>
+      <line x1="510" y1="185" x2="560" y2="185" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-langgraph)"/>
+      <text x="535" y="175" text-anchor="middle" fill="#636363" font-size="9">tool_calls</text>
+      <path d="M635 135 V98 H435 V135" fill="none" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-langgraph)"/>
+      <text x="535" y="90" text-anchor="middle" fill="#636363" font-size="9.5">ToolMessage / 观察回填</text>
+      <path d="M435 235 V280 H755" fill="none" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-langgraph)"/>
+      <text x="590" y="270" text-anchor="middle" fill="#636363" font-size="10">无 tool_calls → 人工审批</text>
+      <line x1="950" y1="285" x2="995" y2="285" stroke="#2b5945" stroke-width="1.4" marker-end="url(#arrow-langgraph)"/>
+
+      <rect x="20" y="390" width="1080" height="140" fill="#f7f6f2" stroke="#d8d6ce" stroke-dasharray="5 4"/>
+      <text x="36" y="416" fill="#2b5945" font-family="Geist Mono, Consolas, monospace" font-size="9.5" letter-spacing=".06em">CHECKPOINTER</text>
+      <text x="36" y="438" fill="#1e2124" font-size="13" font-weight="500">Checkpointer + thread_id（每一步保存 State）</text>
+      <text x="36" y="460" fill="#636363" font-size="10.5">生产环境使用持久化 checkpointer；thread_id 是恢复时的游标。</text>
+      <text x="36" y="482" fill="#636363" font-size="10.5">写操作 → interrupt() 挂起 → 人审 → Command(resume=...) 继续同一 thread。</text>
+      <text x="36" y="504" fill="#636363" font-size="10.5">失败/重启后从最近检查点恢复；评测与审计依赖同一条 trace。</text>
+    </svg>
+  </div>
+  <figcaption>图 3：用 LangGraph 实现 Agent 的运行图。StateGraph 把状态、节点和条件边显式建模；checkpointer 保存每一步状态，interrupt() 在写操作前暂停，人工通过 Command(resume=...) 恢复同一 thread。</figcaption>
+</figure>
+  <div class="visual-pills" aria-label="LangGraph 关键概念">
+    <span class="visual-pill">StateGraph</span>
+    <span class="visual-pill">State</span>
+    <span class="visual-pill">Node</span>
+    <span class="visual-pill">Conditional edge</span>
+    <span class="visual-pill">Checkpointer</span>
+    <span class="visual-pill">interrupt()</span>
+    <span class="visual-pill">Command(resume=...)</span>
+  </div>
+      <ol class="steps">
+        <li>
+          <h3>先把状态和边界写进 State</h3>
+          <p>用 TypedDict 定义 State，把 messages、任务状态、工具回执、审批结果和运行预算放进同一个可序列化对象。LangGraph 的 State 会随执行持久化；Anthropic 也建议把停止条件、权限与检查点写进工作协议，见 <a href="https://docs.langchain.com/oss/python/langgraph/graph-api" target="_blank" rel="noopener noreferrer">Graph API</a> 与 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>用节点与条件边画出决策回路</h3>
+          <p>把模型调用、工具执行和结束判断拆成节点：agent 节点产出 tool_calls 时进入 tools 节点，工具结果回到 agent 形成循环；没有工具调用时通过条件边进入审批或 END。官方 quickstart 用 StateGraph、add_node、add_conditional_edges 与 START/END 描述同一回路，见 <a href="https://docs.langchain.com/oss/python/langgraph/quickstart" target="_blank" rel="noopener noreferrer">LangGraph Quickstart</a>。</p>
+        </li>
+        <li>
+          <h3>用 checkpointer 接住长任务与中断</h3>
+          <p>编译图时挂上 checkpointer，并用 thread_id 标识一次任务；每一步的 State 都会被保存，进程中断后可从上次检查点继续。生产环境应使用持久化 checkpointer，而不是只在内存中保存；需要跨轮恢复、重放和人工介入时都靠它，见 <a href="https://docs.langchain.com/oss/python/langgraph/checkpointers" target="_blank" rel="noopener noreferrer">Checkpointers</a>。</p>
+        </li>
+        <li>
+          <h3>把写操作做成 interrupt + 人工恢复</h3>
+          <p>在写 Jira、合并分支或发布前调用 interrupt() 暂停并等待人审，审批结果通过 Command(resume=...) 回到同一 thread。interrupt 需要 checkpointer 与 thread_id；恢复时节点会从头重跑，所以把副作用放在 interrupt 之后并保持幂等，见 <a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener noreferrer">Interrupts</a>。</p>
+        </li>
+        <li>
+          <h3>用 LangSmith 观测并回填评测</h3>
+          <p>开发阶段打开 tracing，记录模型调用、工具调用、状态变更与中断；线上失败 trace 与人工修正再回流到评测集。LangGraph 的观测页与 LangSmith 评测流程覆盖了这条链路，见 <a href="https://docs.langchain.com/oss/python/langgraph/observability" target="_blank" rel="noopener noreferrer">Observability</a> 与 <a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents" target="_blank" rel="noopener noreferrer">Workflows and agents</a>。</p>
+        </li>
+      </ol>
+      <div class="code-head"><span>LangGraph · 精简示例</span><span>省略模型、工具与导入定义</span></div>
+  <pre class="code-block"><code># 省略：模型、工具、HumanMessage 的导入与定义
+from typing import Annotated, Literal, TypedDict
+import operator
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command, interrupt
+
+class State(TypedDict):
+    messages: Annotated[list, operator.add]
+    receipts: list[str]
+    approved: bool | None
+
+def agent(state: State):
+    # 模型依据 messages 选择工具；没有 tool_calls 就准备交付
+    return {&quot;messages&quot;: [llm_with_tools.invoke(state[&quot;messages&quot;])]}
+
+def tools(state: State):
+    # 执行 tool_calls，把观察结果与回执写回 State
+    ...
+    return {&quot;messages&quot;: tool_messages, &quot;receipts&quot;: receipts}
+
+def approval(state: State):
+    # 写 Jira / 发布前暂停，等待人审
+    ok = interrupt({&quot;action&quot;: &quot;write_jira&quot;, &quot;receipts&quot;: state[&quot;receipts&quot;]})
+    return {&quot;approved&quot;: ok}
+
+def route(state: State) -&gt; Literal[&quot;tools&quot;, &quot;approval&quot;, END]:
+    last = state[&quot;messages&quot;][-1]
+    if getattr(last, &quot;tool_calls&quot;, None):
+        return &quot;tools&quot;
+    if state.get(&quot;approved&quot;) is None:
+        return &quot;approval&quot;
+    return END
+
+builder = StateGraph(State)
+builder.add_node(&quot;agent&quot;, agent)
+builder.add_node(&quot;tools&quot;, tools)
+builder.add_node(&quot;approval&quot;, approval)
+builder.add_edge(START, &quot;agent&quot;)
+builder.add_conditional_edges(&quot;agent&quot;, route, [&quot;tools&quot;, &quot;approval&quot;, END])
+builder.add_edge(&quot;tools&quot;, &quot;agent&quot;)
+builder.add_edge(&quot;approval&quot;, END)
+
+graph = builder.compile(checkpointer=InMemorySaver())
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;q3-prd&quot;}}
+graph.invoke({&quot;messages&quot;: [HumanMessage(content=&quot;整理 Q3 迭代 PRD&quot;)]}, config=config, version=&quot;v2&quot;)
+graph.invoke(Command(resume=True), config=config, version=&quot;v2&quot;)</code></pre>
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Anthropic 以 Claude Agent SDK 与 Managed Agents 覆盖两种路径：SDK 延续 Claude Code 的工具循环；后者将会话、harness 与沙箱解耦，凭据不进沙箱、会话日志独立于上下文，2026 年 5 月加入 dreaming 与多 Agent 编排。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>OpenAI 以 Agents SDK 与 AgentKit 覆盖代码与可视化：SDK 提供 handoff、guardrail 与 tracing；AgentKit 增加 Agent Builder 与 Evals；2026 年又以 Agents API 与 Frontier 托管沙箱与权限边界。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Foundry Agent Service 把 Agent 分为 prompt、voice 与 hosted，提供运行时、工具池、追踪、Entra 身份与 RBAC；Agent Framework 1.0 提供多模型、A2A 与 MCP 及会话原语。身份与网络隔离内建，适合 Azure 体系的企业。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Google 以 ADK 与 Gemini Enterprise 组合：ADK 定义 Agent、工具、会话与多 Agent；Gemini Enterprise 统一开发、编排与治理，提供 Agent Runtime、Agent Identity 与记忆，并用 Model Armor 防护提示注入。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce 360 以 Builder、Atlas、Data Cloud 与 Einstein Trust Layer 组成：Builder 定义主题、指令与动作，Atlas 决定调用哪个动作；2026 年 2 月引入 Agent Script，把确定性流程与自然语言推理写进同一定义。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>Agent 层的差异化不在模型，而在我们替团队收敛了哪些角色、记忆与权限。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>把研发角色做成 Agent 模板</h3>
+          <p>先做四类模板：产品助理、代码实现、测试质检、发布值守。每类模板固定角色、常用工具、可读记忆与权限范围，再从 Q3 迭代 PRD 任务开始试用；模板可复制、可版本化，团队不必从空白提示词开始。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把团队记忆做成 Agent 的一等公民</h3>
+          <p>把需求决策、评审结论、接口约定与踩坑记录沉淀为可检索记忆，并区分项目记忆与个人记忆。Agent 每次运行只加载完成任务所需的片段，写回时附带来源与过期时间，避免把聊天记录无限塞回上下文；这比换更长窗口更可持续。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用权限与回执换取自治</h3>
+          <p>给 Agent 只读与草稿权限，合并、发布、改数据必须带人工签核；每次运行产出计划、工具记录与测试回执。权限越清晰，团队越敢把更大任务交给 Agent，见 <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">Foundry 的说明</a>。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">A practical guide to building agents</a><span class="src-meta">OpenAI · 2025</span></li>
+        <li><a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Building agents with the Claude Agent SDK</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Scaling Managed Agents with stable interfaces</a><span class="src-meta">Anthropic · 2026-04</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://openai.com/index/introducing-the-agents-api/" target="_blank" rel="noopener noreferrer">Introducing the Agents API</a><span class="src-meta">OpenAI · 2026-09</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+        <li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api" target="_blank" rel="noopener noreferrer">LangGraph Graph API overview</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://docs.langchain.com/oss/python/langgraph/quickstart" target="_blank" rel="noopener noreferrer">LangGraph Quickstart</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://docs.langchain.com/oss/python/langgraph/checkpointers" target="_blank" rel="noopener noreferrer">LangGraph Checkpointers</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener noreferrer">LangGraph Interrupts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://docs.langchain.com/oss/python/langgraph/observability" target="_blank" rel="noopener noreferrer">LangGraph Observability</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents" target="_blank" rel="noopener noreferrer">LangGraph Workflows and agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://docs.ag-ui.com/introduction" target="_blank" rel="noopener noreferrer">AG-UI Overview</a><span class="src-meta">AG-UI Protocol · 2026</span></li>
+        <li><a href="https://docs.ag-ui.com/concepts/events" target="_blank" rel="noopener noreferrer">AG-UI Events</a><span class="src-meta">AG-UI Protocol · 2026</span></li>
+        <li><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener noreferrer">A2A Protocol Specification</a><span class="src-meta">A2A Project · 2026</span></li>
+        <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports" target="_blank" rel="noopener noreferrer">Model Context Protocol Transports (2026-07-28)</a><span class="src-meta">Model Context Protocol · 2026-07</span></li>
+        <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">OpenTelemetry GenAI Semantic Conventions</a><span class="src-meta">OpenTelemetry · 2026</span></li>
+        <li><a href="https://platform.openai.com/docs/api-reference/responses" target="_blank" rel="noopener noreferrer">OpenAI Responses API Reference</a><span class="src-meta">OpenAI · 2026</span></li>
+        <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener noreferrer">Tool use with Claude</a><span class="src-meta">Anthropic · 2026</span></li>
+        <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener noreferrer">Streaming messages</a><span class="src-meta">Anthropic · 2026</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="agent-observability.html">运行观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

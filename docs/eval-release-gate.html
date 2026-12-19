@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>发布门禁 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="发布门禁把指标阈值、红队结论与人工签核写成发布条件，让 Agent 的上线决定有证据、有责任、可追溯。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">发布门禁</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>发布门禁</h1>
+    <p class="lede">发布门禁把指标阈值、红队结论与人工签核写成发布条件，让 Agent 的上线决定有证据、有责任、可追溯。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">发布门禁</span><span class="tag">阈值</span><span class="tag">签核</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>发布门禁把评测、红队与签核变成可执行的发布条件，而不是口头承诺。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>上线标准不能被演示左右</h3>
+          <p>发布评审会上，一段流畅的演示往往比一堆指标更有说服力，但演示无法代表长尾任务与权限边界。把阈值、红队结论与签核写成条件，才能让决定基于证据，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>门槛需要事先约定</h3>
+          <p>如果每次发布都临时讨论「这次是否特殊」，门禁就会被人情与进度压力绕过。提前定义分级门槛与豁免流程，并在事后审计，才能保持一致性，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>高风险动作必须留痕</h3>
+          <p>改权限、接生产数据、开放新工具都属于低可逆动作；门禁要记录谁批准、依据哪些指标与红队结果，事后可追责也可复盘，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>门禁由质量阈值、安全结论与人工签核组成，本节界定条件与粒度。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>发布门禁的三类条件</h3>
+          <p>发布门禁通常由三类条件组成：质量阈值（任务完成率、回归结果）、安全结论（红队高危项是否关闭）与人工签核（负责人与风险确认）。三者是并列关系，不能只看分数，见 <a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">Promptfoo 的红队指南</a>。</p>
+        </li>
+        <li>
+          <h3>门禁的对象与粒度</h3>
+          <p>门禁可以卡在多个粒度：模型升级、提示词版本、工具或权限变更、Agent 整体版本。粒度越细越安全，也越需要自动化；实验环境可以宽松，生产发布必须严格，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>边界是门禁不是审批秀</h3>
+          <p>门禁不是多一个签字环节，而是把可验证条件自动执行；无法自动判定的部分（如策略风险）才交人工。门禁还应允许有记录的例外，但例外的范围与有效期要受控，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>定义分级门槛、接入流水线、闭环红队项，并保存证据。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>定义分级门槛与责任人</h3>
+          <p>区分实验、灰度与全量发布：实验看核心指标与成本，灰度看真实任务完成率与护栏，全量看回归、红队与人工签核。每级写清通过条件、责任人与失败处理，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>把检查接进发布流水线</h3>
+          <p>让 CI/CD 在发布前自动运行离线回放与回归集，拉取红队扫描结果，任何一项不达标就停在门禁；结果与 trace 链接写入发布记录，供评审者查看，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>红队高危项要逐项闭环</h3>
+          <p>门禁不看红队报告有多少条，而看高危项是否已修复、有验证结果；未关闭项要有明确的修复计划与风险接受人。Promptfoo 可把红队发现带进 CI 与 PR，便于跟踪，见 <a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">Promptfoo 的红队指南</a>。</p>
+        </li>
+        <li>
+          <h3>留存签核记录与发布证据</h3>
+          <p>每次发布保存版本、评测结果、红队结论、例外项与签核记录，形成可回溯的证据包；发布后若出现严重问题，可据此判断门禁是否失效并修订标准，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 把评测、在线监控与 Engine 的回归监控放进同一条迭代链，实验结果可作为发布依据；它提供证据与对比，门禁规则仍需团队在流水线中定义。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 直接提供 gate deployments：把质量基线写成 CI/CD 中的发布条件，退化即拦截，评分器与实验记录让门禁判断可审计。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 以生产 trace 与 Signal 的失败归因为证据，Agent 实验对比配置；它更强调发布后的持续监控与回归，可作为门禁的线上补充。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 支持在 CI/CD 中运行实验并阻断回归部署，score 与 trace 提供证据；开源与自托管适合把门禁规则和发布记录留在内网。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 以配置化测试与红队扫描支撑门禁：断言结果可进 CI 与 PR，提示注入、越狱、PII 泄露与过度代理等风险项可作为安全门槛的一部分。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先把 Q3 PRD 相关的发布条件写成一张清单，再自动化其中可验证的部分。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>写一张发布条件清单</h3>
+          <p>列出 Q3 PRD 任务上线前必须满足的条件：核心指标不低于基线、关键回归通过、红队高危项关闭、负责人签核；每项写明证据来源与责任人。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>自动化可验证的门槛</h3>
+          <p>把可自动检查的门槛接进发布流水线，不达标就阻断；人工签核只针对策略与风险确认，不重复做机器已做的检查，签核记录归档并在下次评审时引用。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>设立例外与复检流程</h3>
+          <p>确有进度压力时可申请带期限的豁免，必须写明风险与责任人，并在到期后复检；例外要每月统计并在发布评审中公开，连续出现同类例外要回头修订门槛。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-regression.html">回归测试</a><a href="eval-report.html">评测报告</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

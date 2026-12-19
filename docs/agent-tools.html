@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="工具是 Agent 与外部系统之间的合同：它决定 Agent 能读什么、改什么、调用什么，也决定它会在哪里失败。工具设计质量往往比模型选择更影响成功率。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">工具</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>工具</h1>
+    <p class="lede">工具是 Agent 与外部系统之间的合同：它决定 Agent 能读什么、改什么、调用什么，也决定它会在哪里失败。工具设计质量往往比模型选择更影响成功率。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">工具</span><span class="tag">调用</span><span class="tag">校验</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 的能力上限由工具池决定，风险也由工具池放大；评一个 Agent，先看它拿到了哪些工具。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>工具放大能力与风险</h3>
+          <p>每多一个工具，Agent 就多一组可执行动作与误用可能。OpenAI 实践指南把工具定义为 Agent 的基础构件，同时强调工具描述与边界要写清；工具清单一旦失控，能力越强风险越大，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">OpenAI 实践指南</a>。</p>
+        </li>
+        <li>
+          <h3>描述决定调用行为</h3>
+          <p>模型并不真正理解系统接口，而是根据工具名、描述、参数与示例选择调用。Anthropic 建议把工具描述当作与提示同等重要的工程对象，否则再强的模型也会选错工具，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>调用点是权限落点</h3>
+          <p>工具调用天然是权限控制与审计的落点：谁能调、调了哪些参数、返回了什么。Foundry 把工具池与追踪、Entra 身份放在同一运行时，说明工具层必须与身份和记录一起设计，见 <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">Foundry 说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>工具是 Agent 动作能力的边界：每个工具都应有清晰用途、可校验参数、确定返回与明确副作用。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>工具的三项要素</h3>
+          <p>一个可用工具至少有三部分：明确用途与边界的描述、可校验的参数结构、确定的返回格式。Claude Agent SDK 把工具循环与上下文管理作为运行时核心，工具接口的清晰度直接影响循环效率，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+        <li>
+          <h3>按可逆性分层</h3>
+          <p>工具应按可逆性分层：查询与草稿类可放宽，合并、发布、删改类需审批与回滚。OpenAI 的 Agents API 把托管沙箱与权限边界作为运行时能力，工具分层与权限边界可以一起定义，见 <a href="https://openai.com/index/introducing-the-agents-api/" target="_blank" rel="noopener noreferrer">Agents API</a>。</p>
+        </li>
+        <li>
+          <h3>工具不是越多越好</h3>
+          <p>工具集膨胀会增加选择歧义与上下文负担。Anthropic 在上下文工程实践中建议保持最小可行工具集，并让工具返回 token 高效的结果，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地时先写工具合同，再写实现；先做调用前后校验，再谈工具数量。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先写工具合同</h3>
+          <p>为每个工具写清输入、输出、错误与副作用，再决定底层接口。Anthropic 建议为工具提供明确参数与示例，并通过测试迭代，工具合同写不清时不要急着做集成，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>调用前校验参数权限</h3>
+          <p>模型给出的参数不可信，执行前要校验类型、范围与权限，尤其是路径、SQL 与目标环境。Foundry 将工具池纳入托管运行时并配身份与 RBAC，校验应发生在运行时而不是提示里，见 <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">Foundry 说明</a>。</p>
+        </li>
+        <li>
+          <h3>调用后裁剪再回传</h3>
+          <p>工具返回不能原样塞回上下文：要检查状态码、截断大输出、隐藏敏感字段。Claude Agent SDK 的运行时管理上下文，为结果裁剪与错误处理提供统一位置，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+        <li>
+          <h3>为调用留回执</h3>
+          <p>每次调用至少记录工具名、参数摘要、结果状态、耗时与发起者。OpenAI 的 Agents API 与 AgentKit 把追踪作为托管能力，工具回执既是排障材料也是审计证据，见 <a href="https://openai.com/index/introducing-the-agents-api/" target="_blank" rel="noopener noreferrer">Agents API</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Claude Agent SDK 延续 Claude Code 的工具循环，工具描述、允许清单与权限模式都是运行时的显式配置；Managed Agents 把工具运行放进沙箱并隔离凭据。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>Agents SDK 提供工具与 handoff，护栏与追踪是其内建能力；AgentKit 增加 Agent Builder 与 Evals，Agents API 再提供托管沙箱与权限边界。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Foundry Agent Service 为 prompt、voice 与 hosted Agent 提供统一工具池、追踪与 Entra 身份；Agent Framework 支持 MCP 与 A2A，工具既可内建也可外接。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Google 以 ADK 定义工具与会话，Gemini Enterprise 统一 Agent 开发、编排与治理；Model Armor 在工具与模型调用之间提供内容防护。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce 以动作为工具载体，Builder 定义主题、指令与动作，Atlas 负责判断何时调用哪个动作；Agent Script 可把确定性动作编排进定义。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先从研发流程最常用的四类工具入手，把工具清单当作需要维护的接口契约。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先收敛工具清单</h3>
+          <p>从查询、草稿、执行、回执四类工具开始，每类只留必要接口；新增工具要说明它替代了什么，避免工具池无限膨胀，也便于逐项审核权限。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>写合同同时带约束</h3>
+          <p>每个工具都写清参数校验、权限要求、副作用与回滚方式；写操作默认只给草稿权限，合并与发布必须走人工签核，避免 Agent 直接改生产，权限变更需记录理由。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>调用全程留痕</h3>
+          <p>记录工具名、参数摘要、结果状态与耗时，失败重试与人工绕过都要留痕；每周抽查工具调用记录，定位描述歧义与权限过宽，发现异常立即收紧权限。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">A practical guide to building agents</a><span class="src-meta">OpenAI · 2025</span></li>
+        <li><a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Building agents with the Claude Agent SDK</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://openai.com/index/introducing-the-agents-api/" target="_blank" rel="noopener noreferrer">Introducing the Agents API</a><span class="src-meta">OpenAI · 2026-09</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-instructions.html">指令与工作协议</a><a href="agent-skill.html">Skill</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

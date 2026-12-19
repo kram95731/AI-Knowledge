@@ -1,0 +1,1115 @@
+[
+  {
+    "slug": "layer-infra",
+    "title": "基础设施",
+    "group": "layer-infra",
+    "groupLabel": "基础设施",
+    "kicker": "BASE / INFRA · LAYER",
+    "tags": [
+      "算力",
+      "存储",
+      "运行环境"
+    ],
+    "lede": "基础设施是一切上层能力的物理约束：算力、存储、网络与运行观测共同决定 AI 原生团队能否稳定、可负担地交付。它位于六层架构最底部，向上支撑模型、知识与治理。",
+    "why": {
+      "intro": "Agent 与推理负载把基础设施从成本中心变成交付节奏的硬约束：算力、数据路径、治理任一环短板，都会拖慢 Q3 迭代。",
+      "points": [
+        {
+          "title": "推理负载重塑容量规划",
+          "body": "Agent 的长上下文、多轮工具调用与突发并发，让推理成为容量规划的主战场。MLPerf Inference 的公开结果说明，同一模型在不同加速器、精度与并发下吞吐差异显著，按训练峰值采购会系统性高估可用容量，必须按真实请求分布重算副本数与排队上限。[MLPerf Inference v6.0](https://mlcommons.org/2026/04/mlperf-inference-v6-0-results/)"
+        },
+        {
+          "title": "数据供给决定空转率",
+          "body": "训练与长上下文推理的瓶颈常在数据供给，而非芯片算力。AWS P6-B300 把 Blackwell Ultra、EFA 与 GPUDirect Storage 放进同一实例规格，说明容量计划必须把存储、网络、电力与利用率一起核算，否则买到的算力只会变成空转成本。[Amazon EC2 P6-B300](https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/)"
+        },
+        {
+          "title": "供给与治理约束同时收紧",
+          "body": "出口限制、区域数据驻留与内部审计，让单一供应商和单一区域不再安全。华为以 Atlas 950 SuperPoD 超节点争夺主权 AI 市场，微软则把算力、存储、网络与治理打包成平台；团队要在采购阶段就设计多供应商兜底、迁移演练和权限审计，避免涨价或断供时被动切换。[Huawei SuperPoD](https://www.huawei.com/en/news/2026/3/mwc-superpod-ai)[Microsoft Ignite 2026](https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai/)"
+        }
+      ]
+    },
+    "what": {
+      "intro": "基础设施层由算力、存储、网络与运行观测构成，向上提供可计量、可审计的运行底座，向下承接机房与云资源的约束。",
+      "points": [
+        {
+          "title": "四类资源，一套计量口径",
+          "body": "算力提供训练与推理吞吐，存储承载数据、权重与检查点，网络决定数据搬运与卡间互联，观测把利用率、延迟与成本变成信号。四者共同交付的不是某台服务器，而是带配额、SLO 与成本台账的容量能力；Ironwood 将 TPU 与 AI Hypercomputer 整栈打包，正是这种组合方式的代表。[Ironwood TPU 与 AI Hypercomputer](https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer)"
+        },
+        {
+          "title": "基准与规格先于型号营销",
+          "body": "判断基础设施是否合格，先看可复现的基准与完整规格：模型、精度、输入长度、并发、互联与软件版本缺一不可。MLPerf 提供跨厂商的推理对比，NVIDIA Vera Rubin 则把 NVL72 机架与每兆瓦 token 成本作为卖点；口径不统一，采购讨论就只能停留在峰值 FLOPS。[MLPerf Inference v6.0](https://mlcommons.org/2026/04/mlperf-inference-v6-0-results/)[NVIDIA Vera Rubin](https://www.nvidia.com/en-us/data-center/technologies/rubin/)"
+        },
+        {
+          "title": "层内职责与上层边界",
+          "body": "这一层负责资源供给、隔离、调度、可观测性与成本，不负责提示词、检索质量与业务编排；模型调用入口、向量索引与 Agent 运行时都在其上。边界模糊的代价是重复建设与责任真空：数据路径、权限与审计必须由基础设施层留下证据，Datadog GPU Monitoring 把利用率、显存与成本放在同一视图，正是这种证据出口。[Datadog GPU Monitoring](https://www.datadoghq.com/blog/datadog-gpu-monitoring/)"
+        }
+      ]
+    },
+    "how": {
+      "intro": "基础设施层按什么顺序设计，又该用什么标准判断一套 AI 基础设施是否合格。",
+      "steps": [
+        {
+          "title": "先算清容量与单位成本",
+          "body": "不要按峰值算力采购，而要用标准化基准估算真实吞吐，再折算每百万 token 或每次训练的持有成本。GPU 之外还要计入存储、网络与电力，并记录软件栈版本与利用率，否则容量计划会系统性偏乐观。[MLPerf Inference v6.0](https://mlcommons.org/2026/04/mlperf-inference-v6-0-results/)"
+        },
+        {
+          "title": "数据路径先于设备选型",
+          "body": "先画清数据从对象存储、并行文件系统到 GPU 显存的路径，再决定是否使用直通存储、低延迟网络或近计算缓存。数据供给不足时，增加 GPU 只会提高空转率；P6-B300 一类实例把存储与网络一并纳入规格，说明数据路径必须先行。[AWS P6-B300](https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/)"
+        },
+        {
+          "title": "把推理 SLA 变成架构约束",
+          "body": "Agent 负载把长上下文、突增并发与人工审批都压在推理层，需要明确首 token 延迟、交互延迟与排队上限，并据此选择分离式推理、缓存与弹性策略。单卡跑分无法代表服务能力，TPU 与整栈的协同设计也说明基础设施必须围绕端到端指标组织。[Google AI Hypercomputer](https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer)"
+        },
+        {
+          "title": "观测、审计与容量治理内建",
+          "body": "从第一天就采集 GPU 利用率、显存、队列、token 用量与每任务成本，并把权限、预算和审计写进平台而不是事后补。基础设施观测正在从主机指标延伸到推理与 Agent 调用，若不提前设计，团队记忆与敏感数据的访问很难留下可核对的证据。[Datadog GPU Monitoring](https://www.datadoghq.com/blog/datadog-gpu-monitoring/)"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "NVIDIA",
+          "layout": "以 Vera Rubin NVL72、GB300 NVL72 与 DSX 平台推进机架级 AI 工厂，2026 年 Rubin 进入全面量产；卖点从单卡性能转向整柜交付与每兆瓦 token 成本。",
+          "source": {
+            "title": "NVIDIA Vera Rubin Platform",
+            "url": "https://www.nvidia.com/en-us/data-center/technologies/rubin/"
+          }
+        },
+        {
+          "name": "Microsoft Azure",
+          "layout": "Azure 以 Maia、Cobalt 自研芯片叠加 NVIDIA 与 AMD 加速器，Ignite 2026 强调算力、存储、网络一体化，面向需要治理与混合部署的企业与 Agent 负载。",
+          "source": {
+            "title": "Microsoft Ignite 2026: What's new in Azure, the platform purpose-built for AI",
+            "url": "https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai/"
+          }
+        },
+        {
+          "name": "Amazon Web Services",
+          "layout": "Trainium3 采用 3nm，Trn3 UltraServers 单柜最多 144 颗芯片，配合 EFA 与 S3、Lustre 数据路径，以从芯片到存储网络的整栈自研压低单位 token 成本。",
+          "source": {
+            "title": "Announcing Amazon EC2 Trn3 UltraServers for faster, lower-cost generative AI training",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "Ironwood 第七代 TPU 面向大规模训练与推理，单 pod 可达 9,216 颗芯片，配合 Axion、AI Hypercomputer 与 Rapid Storage 做纵向整合，强调单位美元智能。",
+          "source": {
+            "title": "Announcing Ironwood TPUs General Availability and new Axion VMs to power the age of inference",
+            "url": "https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads"
+          }
+        },
+        {
+          "name": "Huawei",
+          "layout": "Atlas 950 SuperPoD 以 UnifiedBus 互联把 8,192 颗昇腾 NPU 组成超节点，2026 年在 MWC 继续推广，面向运营商与行业 AI 基础设施。",
+          "source": {
+            "title": "Huawei Unveiled the Latest SuperPoD, Making an AI Infrastructure New Option to the World",
+            "url": "https://www.huawei.com/en/news/2026/3/mwc-superpod-ai"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们不建大集群，而是在算力供给与团队任务之间做一层可计量的调度与治理。",
+      "items": [
+        {
+          "title": "按任务租算力，按证据结算",
+          "body": "把 Q3 PRD 的需求分析、代码生成与回归测试拆成带预算的任务单，按实际 token 与 GPU 秒计费到项目；预算超限触发人工审批，交付物附调用记录，便于复盘与审计。"
+        },
+        {
+          "title": "把数据路径写进平台规范",
+          "body": "内部平台默认给出「数据在哪、如何到 GPU、谁能访问」的检查表，数据集、模型权重与团队记忆分别归档并版本化；新任务先验证数据供给，再扩算力，避免买卡后等数据，并把责任人写进元数据。"
+        },
+        {
+          "title": "多供应商兜底与退出演练",
+          "body": "关键任务至少准备一家备用推理供应商与一套本地部署方案，每季度演练模型与索引迁移；把迁移成本和停机窗口纳入采购评审，而不是等出口限制或涨价时被动切换，形成可复核的迁移记录。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "MLCommons Releases New MLPerf Inference v6.0 Benchmark Results",
+        "url": "https://mlcommons.org/2026/04/mlperf-inference-v6-0-results/",
+        "publisher": "MLCommons",
+        "date": "2026-04"
+      },
+      {
+        "title": "NVIDIA Vera Rubin Platform",
+        "url": "https://www.nvidia.com/en-us/data-center/technologies/rubin/",
+        "publisher": "NVIDIA",
+        "date": "2026"
+      },
+      {
+        "title": "Accelerate large-scale AI applications with the new Amazon EC2 P6-B300 instances",
+        "url": "https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/",
+        "publisher": "Amazon Web Services",
+        "date": "2025-11"
+      },
+      {
+        "title": "Introducing Ironwood TPUs and new innovations in AI Hypercomputer",
+        "url": "https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer",
+        "publisher": "Google Cloud",
+        "date": "2025-04"
+      },
+      {
+        "title": "Understand GPU usage, performance, and cost across your AI workloads with Datadog GPU Monitoring",
+        "url": "https://www.datadoghq.com/blog/datadog-gpu-monitoring/",
+        "publisher": "Datadog",
+        "date": "2026-04"
+      },
+      {
+        "title": "Microsoft Ignite 2026: What's new in Azure, the platform purpose-built for AI",
+        "url": "https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai/",
+        "publisher": "Microsoft Azure",
+        "date": "2026-11"
+      },
+      {
+        "title": "Announcing Amazon EC2 Trn3 UltraServers for faster, lower-cost generative AI training",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/",
+        "publisher": "Amazon Web Services",
+        "date": "2025-12"
+      },
+      {
+        "title": "Announcing Ironwood TPUs General Availability and new Axion VMs to power the age of inference",
+        "url": "https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads",
+        "publisher": "Google Cloud",
+        "date": "2025-11"
+      },
+      {
+        "title": "Huawei Unveiled the Latest SuperPoD, Making an AI Infrastructure New Option to the World",
+        "url": "https://www.huawei.com/en/news/2026/3/mwc-superpod-ai",
+        "publisher": "Huawei",
+        "date": "2026-03"
+      }
+    ],
+    "related": [
+      "gpu-compute",
+      "model-serving",
+      "storage-network",
+      "infra-observability"
+    ]
+  },
+  {
+    "slug": "gpu-compute",
+    "title": "GPU / 算力",
+    "group": "layer-infra",
+    "groupLabel": "基础设施",
+    "kicker": "BASE / INFRA · CAPABILITY",
+    "tags": [
+      "GPU",
+      "算力"
+    ],
+    "lede": "GPU / 算力提供训练与推理的物理吞吐。它决定模型能跑多大、响应多快、单 token 成本多低，是模型服务与上层 Agent 体验的底层约束。",
+    "why": {
+      "intro": "算力是 AI 原生团队最贵也最易误判的资源：模型变大、上下文变长、推理占比上升，选错卡型会在两年内持续付出成本。",
+      "points": [
+        {
+          "title": "推理占比推高显存与带宽门槛",
+          "body": "模型参数与上下文窗口一起增长，推理首先撞到显存容量与带宽，而不是峰值算力。Ironwood 第七代 TPU 把高带宽内存与大规模推理绑定，谷歌的推理扩展研究也表明，切分策略、显存与延迟目标共同决定成本；只对比 FLOPS，KV cache 与批大小会让实际可用并发远低于纸面数字。[Ironwood TPU](https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads)[推理扩展研究](https://arxiv.org/abs/2211.05102)"
+        },
+        {
+          "title": "单位调用成本决定能否普及",
+          "body": "Agent 一次任务会触发多轮模型调用，token 成本被放大数倍。亚马逊 Trn3 UltraServers 主打更低成本训练，NVIDIA 把每兆瓦 token 成本写进 Rubin 平台叙事；团队要按任务计量 GPU 秒与每百万 token 成本，才能判断方案是否可负担。[Amazon EC2 Trn3](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/)[NVIDIA Vera Rubin](https://www.nvidia.com/en-us/data-center/technologies/rubin/)"
+        },
+        {
+          "title": "供给集中带来切换风险",
+          "body": "高端 AI 芯片供给集中在少数厂商，出口管制与许可变化会直接影响交付节奏。华为 Atlas 950 SuperPoD 用 8,192 颗昇腾 NPU 组成超节点，为国内智算中心提供替代路径；对多数团队而言，现实选择是主力平台加一家备份供应商，并把框架适配、算子覆盖与迁移演练纳入采购评审，而不是等断供时再启动。[Huawei Atlas 950 SuperPoD](https://www.huawei.com/en/news/2025/9/hc-lingqu-ai-superpod)"
+        }
+      ]
+    },
+    "what": {
+      "intro": "GPU / 算力指可供训练与推理使用的加速芯片、显存、互联与配套软件栈的组合，边界到调度与配额层为止。",
+      "points": [
+        {
+          "title": "芯片之外还有互联与软件栈",
+          "body": "加速卡交付的不只是 FLOPS，还包括 HBM 容量与带宽、卡间互联、驱动与编译栈。NVIDIA 以 CUDA、NIM、Dynamo 构成软件生态，Trn3 UltraServers 提供 Neuron SDK 与 EFA；评估时要把软件迁移成本与算子覆盖折算进去，否则纸面性价比会在迁移期被吃掉。[Vera Rubin](https://www.nvidia.com/en-us/data-center/technologies/rubin/)[Trn3 UltraServers](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/)"
+        },
+        {
+          "title": "训练集群与推理集群不同",
+          "body": "训练集群看多卡互联、故障恢复与检查点吞吐，通常以整机柜或超节点交付；推理集群看显存、首 token 延迟、并发与单位 token 成本。Ironwood 单 pod 可达 9,216 颗芯片，NVIDIA Rubin 以 NVL72 机架交付，说明厂商已把系统级规格当作产品；团队也应按训练、批处理与在线推理分别定型。[Ironwood](https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads)[Vera Rubin](https://www.nvidia.com/en-us/data-center/technologies/rubin/)"
+        },
+        {
+          "title": "算力不等于可用吞吐",
+          "body": "芯片规格只是上限，真实可用吞吐还取决于调度、批处理、显存管理、数据供给与故障率。MLPerf 要求在同一模型、精度与并发下比较，正是为了防止把峰值当成交付能力；内部评测应固定请求分布并记录软件版本，否则不同代际、不同配置的结果无法解释，容量计划也会失真。[MLPerf Inference v6.0](https://mlcommons.org/2026/04/mlperf-inference-v6-0-results/)"
+        }
+      ]
+    },
+    "how": {
+      "intro": "算力选型不该只看峰值算力，而要把内存、互联、软件与单位成本一起纳入判断。",
+      "steps": [
+        {
+          "title": "用标准化基准比较真实吞吐",
+          "body": "同一模型、同一精度与同一并发下比较才谈得上性价比。标准化基准会更新数据中心与边缘项目，可用于校准厂商的峰值宣传；同时要记录软件栈版本与输入长度，避免不同代际、不同配置的结果被混在一起比较。[MLPerf Inference v6.0](https://mlcommons.org/2026/04/mlperf-inference-v6-0-results/)"
+        },
+        {
+          "title": "显存容量与带宽先定上限",
+          "body": "长上下文与 MoE 模型首先撞到显存容量和带宽，而不是 FLOPS。AMD MI400 以 HBM4 面向更大模型，Ironwood 把高带宽内存与推理场景绑定；选型时应先估算目标模型的 KV cache 与批大小，再谈芯片代际与峰值算力。[AMD Instinct MI400](https://newsroom.amd.com/news/aai-2026-mi400-instinct-update/)"
+        },
+        {
+          "title": "互联与机架决定扩展效率",
+          "body": "多卡训练看 NVLink、ICI、EFA 的带宽与拓扑，多机推理看 KV 传输与分离式部署。GB300 与 Trn3 都把机架级互联当作一等指标，单卡跑分无法解释集群利用率；华为 Atlas 950 SuperPoD 也把 8,192 颗 NPU 的超节点规模作为卖点。[Amazon EC2 Trn3 UltraServers](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/)"
+        },
+        {
+          "title": "把软件迁移成本计入选型",
+          "body": "把 CUDA、ROCm、Neuron 与昇腾 CANN 的迁移成本纳入评估，并为关键负载准备第二供应商。2025–2026 年 AMD、AWS、Google、华为都在补齐软件与集群方案，但框架适配、算子覆盖与人才储备才决定切换难度，纸面性价比往往在迁移时被吃掉。[Huawei Atlas 950 SuperPoD](https://www.huawei.com/en/news/2025/9/hc-lingqu-ai-superpod)"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "NVIDIA",
+          "layout": "Rubin 平台 2026 年全面量产，NVL72 机架与 Blackwell Ultra 覆盖训练、推理和 Agent 负载；CUDA 与 NIM、Dynamo 软件栈构成迁移壁垒，仍是高端市场默认选项。",
+          "source": {
+            "title": "NVIDIA Vera Rubin Platform",
+            "url": "https://www.nvidia.com/en-us/data-center/technologies/rubin/"
+          }
+        },
+        {
+          "name": "AMD",
+          "layout": "MI400 系列 2026 年发布，MI455X 面向前沿训练与 AI 工厂，MI430X 兼顾主权 AI 与 HPC，以 HBM4 与开放 ROCm 对抗封闭生态，Helios 提供机架方案。",
+          "source": {
+            "title": "AAI 2026: AMD Launches AMD Instinct MI400 Series GPUs for Frontier AI, HPC",
+            "url": "https://newsroom.amd.com/news/aai-2026-mi400-instinct-update/"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "Ironwood 第七代 TPU 于 2025 年 GA，单 pod 9,216 颗、ICI 9.6 Tb/s，主打训练与大规模低延迟推理；仅经 Google Cloud 交付，Gemini 自用规模摊薄成本。",
+          "source": {
+            "title": "Announcing Ironwood TPUs General Availability and new Axion VMs to power the age of inference",
+            "url": "https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads"
+          }
+        },
+        {
+          "name": "Amazon Web Services",
+          "layout": "Trainium3 与 Trn3 UltraServers 2025 年底 GA，单柜最多 144 颗芯片，配合 Neuron SDK 与 EFA，强化推理与 Agent 场景的性价比，减少对 NVIDIA 的依赖。",
+          "source": {
+            "title": "Announcing Amazon EC2 Trn3 UltraServers for faster, lower-cost generative AI training",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/"
+          }
+        },
+        {
+          "name": "Huawei",
+          "layout": "Atlas 950 SuperPoD 以 8,192 颗昇腾 NPU 组成超节点，并用 UnifiedBus 互联；在出口限制与本地制造条件下，它成为国内智算中心与主权 AI 的重要替代。",
+          "source": {
+            "title": "Huawei Unveils World's Most Powerful SuperPoDs and SuperClusters",
+            "url": "https://www.huawei.com/en/news/2025/9/hc-lingqu-ai-superpod"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "算力采购权不在小团队，但算力选择与用量治理可以成为我们的产品能力。",
+      "items": [
+        {
+          "title": "用单位任务成本替代硬件参数",
+          "body": "把「一次 PRD 分析耗时多久、花多少钱」作为内部评测口径，固定模型、输入长度与并发，在不同 GPU 与推理服务上采样；结果写进供应商档案，供下一次采购和路由策略参考。"
+        },
+        {
+          "title": "混合调度与排队策略",
+          "body": "批处理任务优先用闲置或低价算力，交互请求保留低延迟资源；调度层按优先级、截止时间与数据密级排队，并在资源不足时降级到更小模型，保证群内 Q3 PRD 的即时响应。"
+        },
+        {
+          "title": "把配额与审批接到团队权限",
+          "body": "GPU 配额归属项目而非个人，超出预算或访问敏感代码库时需要负责人审批；训练与批量推理任务保留数据、模型与评测版本，形成可核对的交付凭证，并支持事后追责，让审批与产出对应。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "MLCommons Releases New MLPerf Inference v6.0 Benchmark Results",
+        "url": "https://mlcommons.org/2026/04/mlperf-inference-v6-0-results/",
+        "publisher": "MLCommons",
+        "date": "2026-04"
+      },
+      {
+        "title": "NVIDIA Vera Rubin Platform",
+        "url": "https://www.nvidia.com/en-us/data-center/technologies/rubin/",
+        "publisher": "NVIDIA",
+        "date": "2026"
+      },
+      {
+        "title": "AAI 2026: AMD Launches AMD Instinct MI400 Series GPUs for Frontier AI, HPC",
+        "url": "https://newsroom.amd.com/news/aai-2026-mi400-instinct-update/",
+        "publisher": "AMD",
+        "date": "2026-07"
+      },
+      {
+        "title": "Announcing Ironwood TPUs General Availability and new Axion VMs to power the age of inference",
+        "url": "https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads",
+        "publisher": "Google Cloud",
+        "date": "2025-11"
+      },
+      {
+        "title": "Announcing Amazon EC2 Trn3 UltraServers for faster, lower-cost generative AI training",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/",
+        "publisher": "Amazon Web Services",
+        "date": "2025-12"
+      },
+      {
+        "title": "Huawei Unveils World's Most Powerful SuperPoDs and SuperClusters",
+        "url": "https://www.huawei.com/en/news/2025/9/hc-lingqu-ai-superpod",
+        "publisher": "Huawei",
+        "date": "2025-09"
+      },
+      {
+        "title": "Efficiently Scaling Transformer Inference",
+        "url": "https://arxiv.org/abs/2211.05102",
+        "publisher": "arXiv",
+        "date": "2022-11"
+      }
+    ],
+    "related": [
+      "layer-infra",
+      "model-serving",
+      "storage-network"
+    ]
+  },
+  {
+    "slug": "model-serving",
+    "title": "模型服务",
+    "group": "layer-infra",
+    "groupLabel": "基础设施",
+    "kicker": "BASE / INFRA · CAPABILITY",
+    "tags": [
+      "推理服务",
+      "部署"
+    ],
+    "lede": "模型服务把权重变成稳定、可计量的推理接口，决定延迟、并发、成本与隔离。它位于算力之上、模型调用入口之下，是 Agent 真正调用模型的运行层。",
+    "why": {
+      "intro": "Agent 把模型调用从单次问答变成多轮、可并发的长链路，服务层的延迟、成本与隔离一旦失控，Q3 迭代就会被排队拖垮。",
+      "points": [
+        {
+          "title": "长链路放大延迟与成本",
+          "body": "Agent 一次任务会多次调用模型、工具与记忆，单次请求的长尾延迟会被逐步放大。Datadog 已把 LLM 与 Agent 调用的延迟、错误和 token 用量纳入同一观测面，说明服务层必须按任务而非按请求计量；没有端到端 SLO 与成本归属，扩容只能凭感觉，账单却会准确到达。[Datadog LLM Observability](https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/)"
+        },
+        {
+          "title": "多模型与快迭代要求灰度",
+          "body": "模型版本、引擎与提示词都在快速迭代，服务层要能按流量比例灰度、按版本回滚，而不是整集群重启。Microsoft Foundry 把模型目录、Agent 运行时与企业治理放进一个平台，Bedrock AgentCore 则把运行时、会话与身份打包提供；选型时要确认这些能力能否接入内部发布流程。[Microsoft Foundry](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/)[AgentCore](https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/)"
+        },
+        {
+          "title": "敏感数据要求私有与驻留",
+          "body": "代码、需求文档与团队记忆一旦进入模型调用，数据驻留、隔离与审计就成为硬约束。托管 API 适合通用任务，敏感场景需要私有部署或专用实例，并在服务层限制跨境与跨区调用。若服务层不记录模型版本、输入摘要与数据流向，事后既难证明合规，也难界定泄露责任；这比模型跑分更影响能否上线。[Microsoft Foundry](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/)"
+        }
+      ]
+    },
+    "what": {
+      "intro": "模型服务是把训练好的权重变成稳定推理接口的运行层，覆盖引擎、部署形态、路由、弹性与计量，边界止于业务编排。",
+      "points": [
+        {
+          "title": "引擎、运行时与接口",
+          "body": "服务层至少包含推理引擎、模型加载与版本管理、请求队列、路由与可观测接口。vLLM 以 PagedAttention 管理 KV cache、提升批处理吞吐，KServe 则在 Kubernetes 上提供推理路由、自动扩缩与灰度；两者一个解决单机引擎效率，一个解决集群级服务编排。评估时要把它们当作不同层次的能力，而非互相替代的产品。[vLLM](https://arxiv.org/abs/2309.06180)[KServe 文档](https://kserve.github.io/website/docs/install/kserve-install)"
+        },
+        {
+          "title": "三种部署形态的取舍",
+          "body": "托管 API 上线快、按量计费，适合通用模型与峰值流量；专用实例提供隔离与稳定吞吐，适合持续负载；私有部署满足数据驻留与网络约束，但需要自担运维。Microsoft Foundry 与 Bedrock AgentCore 把模型目录、运行时与治理打包，降低混合部署管理成本；关键是让同一请求能在三种形态间有规则路由。[Foundry](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/)[AgentCore](https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/)"
+        },
+        {
+          "title": "服务层的交付物与边界",
+          "body": "这一层交付的是可调用的模型端点、明确的 SLO、配额与计量账单，以及可追溯的调用记录；它不决定检索内容、工具权限与业务流程，也不负责模型训练。NVIDIA Dynamo 把分布式推理的分离式预填充、路由与 KV 缓存做成框架，说明扩展能力应放在服务层；但 Agent 是否可执行某动作，仍要由编排与治理层判定。[NVIDIA Dynamo](https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/)"
+        }
+      ]
+    },
+    "how": {
+      "intro": "模型服务的关键，是把延迟、隔离、弹性和单位成本放在同一张表上比较。",
+      "steps": [
+        {
+          "title": "先分清托管、自建与混合",
+          "body": "按数据敏感度、SLA 与调用规模决定：通用模型走托管 API，代码与团队记忆等敏感场景用私有部署或专用实例。Microsoft Foundry 与 Bedrock AgentCore 都在把模型目录、Agent 运行时和治理打包，选型时要看退出成本与数据驻留，而不只看模型数量。[Microsoft Foundry](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/)"
+        },
+        {
+          "title": "推理引擎按负载特性选",
+          "body": "高并发在线服务优先看 vLLM、SGLang 的连续批处理与 KV 缓存；多框架、多模型混部可用 Triton；跨节点长上下文再考虑 Dynamo 的分离式预填充与解码。引擎不是越新越好，先测目标模型在真实输入长度下的吞吐与尾延迟，再决定替换与否。[vLLM Quickstart](https://docs.vllm.ai/en/stable/getting_started/quickstart/)"
+        },
+        {
+          "title": "用 SLO 驱动弹性与路由",
+          "body": "把首 token 延迟、token 间延迟、错误率与队列等待写成 SLO，再决定副本数、批处理窗口、降级模型与超时。KServe 这类推理平台把路由、自动扩缩与灰度写进 Kubernetes 控制器，适合内部平台复用；没有 SLO 的扩容只是在为峰值买单，也无法解释成本。[KServe Installation](https://kserve.github.io/website/docs/install/kserve-install)"
+        },
+        {
+          "title": "把用量、配额与审计接到服务层",
+          "body": "按团队、项目、任务计量 token 与 GPU 秒，设置预算和审批阈值，并保留调用链、模型版本与提示词版本。Agent 的每次工具调用都应可回溯到请求人和人工审批记录，否则 Q3 PRD 这类交付无法验证，也难以界定责任。[Datadog LLM Observability](https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/)"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Foundry（原 Azure AI Foundry）把模型目录、Foundry Agent Service、托管运行时、持久记忆与企业治理放在一个平台，2025 年 Ignite 后支持多 Agent 工作流与任意框架。",
+          "source": {
+            "title": "What's new in Microsoft Foundry | October and November 2025",
+            "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/"
+          }
+        },
+        {
+          "name": "Amazon Web Services",
+          "layout": "Bedrock AgentCore 2025 年 10 月 GA，提供 Agent 运行时、会话与长期记忆、身份、网关与可观测性，模型无关，并与 AWS IAM、日志和审计体系衔接。",
+          "source": {
+            "title": "Amazon Bedrock AgentCore is now generally available",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "Vertex AI 在 Next '26 上升级为 Gemini Enterprise Agent Platform，保留模型选择、调优与 Agent 运行时，并加入 Agent Studio、A2A 编排与 Agent Identity。",
+          "source": {
+            "title": "Welcome to Google Cloud Next26",
+            "url": "https://cloud.google.com/blog/topics/google-cloud-next/welcome-to-google-cloud-next26"
+          }
+        },
+        {
+          "name": "NVIDIA",
+          "layout": "NIM 提供优化过的推理微服务，Triton 负责多框架模型服务，Dynamo 处理分布式推理的分离式执行、路由与 KV 缓存；2025 年开源，兼容 vLLM、SGLang、TensorRT-LLM。",
+          "source": {
+            "title": "NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+            "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/"
+          }
+        },
+        {
+          "name": "Fireworks AI",
+          "layout": "以推理云服务企业客户，提供数百个开源模型的托管与专用部署、微调与强化学习；公司称日均处理超 10 万亿 token，2025 年 10 月完成 2.5 亿美元 C 轮融资。",
+          "source": {
+            "title": "Fireworks AI Series C: $250M Raised at a $4B Valuation",
+            "url": "https://fireworks.ai/blog/fireworks-ai-series-c-funding"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "模型服务的价值不在接入更多模型，而在把延迟、成本与人审做成团队可用的默认能力。",
+      "items": [
+        {
+          "title": "一个团队级推理入口，带配额与降级",
+          "body": "为内部研发团队提供统一入口：按项目分额度、按请求优先级路由、在故障时自动降级到备用模型；每次调用记录模型版本、输入摘要与 token 成本，财务和技术负责人可查。"
+        },
+        {
+          "title": "把人工审批嵌进 Agent 运行时",
+          "body": "让 Q3 PRD 的变更申请、发布与回滚经过显式审批节点，审批结果写入会话与团队记忆；Agent 不能在未授权时跳过人工签核，运行时保留完整工具调用与审批证据。"
+        },
+        {
+          "title": "敏感数据的私有部署与数据驻留",
+          "body": "代码、需求文档与团队记忆只在私有或专用实例上处理，模型服务与向量索引同区域部署；对跨境调用设置白名单与脱敏规则，并在服务层记录数据流向供审计，模型下线时一并清理缓存与副本。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "What's new in Microsoft Foundry | October and November 2025",
+        "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/",
+        "publisher": "Microsoft Foundry Blog",
+        "date": "2025-12"
+      },
+      {
+        "title": "Amazon Bedrock AgentCore is now generally available",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/",
+        "publisher": "Amazon Web Services",
+        "date": "2025-10"
+      },
+      {
+        "title": "Welcome to Google Cloud Next26",
+        "url": "https://cloud.google.com/blog/topics/google-cloud-next/welcome-to-google-cloud-next26",
+        "publisher": "Google Cloud",
+        "date": "2026-04"
+      },
+      {
+        "title": "NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+        "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+        "publisher": "NVIDIA",
+        "date": "2025-03"
+      },
+      {
+        "title": "Fireworks AI Series C: $250M Raised at a $4B Valuation",
+        "url": "https://fireworks.ai/blog/fireworks-ai-series-c-funding",
+        "publisher": "Fireworks AI",
+        "date": "2025-10"
+      },
+      {
+        "title": "vLLM Quickstart",
+        "url": "https://docs.vllm.ai/en/stable/getting_started/quickstart/",
+        "publisher": "vLLM",
+        "date": "n.d."
+      },
+      {
+        "title": "KServe Installation",
+        "url": "https://kserve.github.io/website/docs/install/kserve-install",
+        "publisher": "KServe",
+        "date": "n.d."
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+        "url": "https://arxiv.org/abs/2309.06180",
+        "publisher": "arXiv",
+        "date": "2023-09"
+      }
+    ],
+    "related": [
+      "layer-infra",
+      "gpu-compute",
+      "vector-database"
+    ]
+  },
+  {
+    "slug": "vector-database",
+    "title": "向量数据库",
+    "group": "layer-infra",
+    "groupLabel": "基础设施",
+    "kicker": "BASE / INFRA · CAPABILITY",
+    "tags": [
+      "向量索引",
+      "召回"
+    ],
+    "lede": "向量数据库为语义召回提供索引、过滤与持久化。它处于知识与上下文层的下方，决定 RAG 与团队记忆能否在权限和延迟约束内稳定召回。",
+    "why": {
+      "intro": "团队记忆与 RAG 让向量检索从实验组件变成在线依赖：召回质量、权限隔离与索引成本，直接决定上下文层能否可信。",
+      "points": [
+        {
+          "title": "RAG 让检索成为在线依赖",
+          "body": "知识密集任务需要从外部语料检索证据，RAG 把参数记忆与非参数索引结合起来，检索质量会直接进入答案。随着团队记忆、需求文档与代码片段持续写入，向量规模与查询量同步上升，检索延迟和索引成本开始挤占推理预算；把检索当作可降级的旁路而非核心依赖，是上线前必须做的容量判断。[RAG 原论文](https://arxiv.org/abs/2005.11401)[Milvus 2.6](https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md)"
+        },
+        {
+          "title": "嵌入升版带来重建风险",
+          "body": "嵌入模型一换，向量空间就变，旧索引无法与新查询混用，必须重建并回填。Zilliz 在 2025 年末的发布记录中强调无需停机加字段与索引能力升级，说明厂商正把在线迁移当作核心卖点；如果平台没有影子集合、灰度切换与回滚开关，一次模型升级就可能让团队记忆大面积失效。[Zilliz Cloud 发布说明](https://docs.zilliz.com/docs/release-notes-2512)[Weaviate in 2025](https://weaviate.io/blog/weaviate-in-2025)"
+        },
+        {
+          "title": "权限过滤不能事后补",
+          "body": "Q3 PRD 的讨论、代码与人事资料有不同可见范围，检索必须按组织、项目与密级在查询时过滤，而不是取回后再删。过滤放在检索之后既拖慢 P95，也会让无权内容进入上下文，造成泄露；Weaviate 的集群 RBAC 与 Pinecone 的单索引多 namespace 都把隔离做进产品能力，自建方案要验证权限与检索共用一套语义。[Weaviate](https://weaviate.io/blog/weaviate-in-2025)[Pinecone](https://www.pinecone.io/blog/launch-week-march-2025/)"
+        }
+      ]
+    },
+    "what": {
+      "intro": "向量数据库是面向向量相似度检索的索引与存储系统，负责索引构建、元数据过滤、持久化与查询接口，边界在检索服务本身。",
+      "points": [
+        {
+          "title": "索引与向量类型是核心",
+          "body": "核心是索引：HNSW 用分层图换取高召回与低延迟，IVF 与量化在内存、延迟与召回之间做交换；此外还有元数据、标量过滤、多租户 namespace 与持久化快照。Milvus 2.6 用 RaBitQ 压缩降低内存，pgvector 0.8.0 增加迭代索引扫描缓解过滤不足；这些都属于同层能力，而非附加功能。[HNSW](https://arxiv.org/abs/1603.09320)[pgvector 0.8.0](https://www.postgresql.org/about/news/pgvector-080-released-2952/)[Milvus](https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md)"
+        },
+        {
+          "title": "检索形态不止稠密向量",
+          "body": "实际系统往往同时需要稠密向量、稀疏向量、多向量与关键词检索，再用融合与重排统一排序。Qdrant 强调查询时可组合过滤，Weaviate 补齐多向量、BM25 与 MUVERA 编码，说明单一索引已不够；选型要确认这些能力是否在同一查询计划内完成，而不是由应用层拼接多个系统，否则延迟与一致性都难以控制。[Qdrant B 轮公告](https://qdrant.tech/blog/series-b-announcement/)[Weaviate in 2025](https://weaviate.io/blog/weaviate-in-2025)"
+        },
+        {
+          "title": "不是知识库，也不是通用库",
+          "body": "向量库不负责文档切分、嵌入模型选型、权限源同步与生成，这些属于知识库与 RAG 编排层；也不应替代事务库保存业务状态。若数据量在百万级以内且权限沿用 PostgreSQL，pgvector 这类扩展能减少系统的运维与一致性成本；只有数据规模、写入吞吐或多租户隔离成为瓶颈时，独立向量库的复杂度才值得付出。[pgvector 仓库](https://github.com/pgvector/pgvector)[pgvector 0.8.0](https://www.postgresql.org/about/news/pgvector-080-released-2952/)"
+        }
+      ]
+    },
+    "how": {
+      "intro": "向量数据库的评估要回到召回质量、权限隔离与总拥有成本，而非索引类型本身。",
+      "steps": [
+        {
+          "title": "先判断是否需要独立向量库",
+          "body": "如果数据已在 PostgreSQL、规模在百万级以内且权限沿用现有体系，pgvector 的 HNSW、IVFFlat 与迭代索引扫描通常足够，新增一个数据库反而增加一致性成本。只有当数据量、写入吞吐或多租户隔离成为瓶颈时，再考虑专用向量库。[pgvector 0.8.0](https://www.postgresql.org/about/news/pgvector-080-released-2952/)"
+        },
+        {
+          "title": "索引与量化决定成本边界",
+          "body": "HNSW 换召回、IVF 换内存、二值或标量量化换存储与延迟，必须用真实查询集测 recall@k 与 P95 延迟。Milvus 2.6 用 RaBitQ 把内存压到约四分之一，Qdrant 强调查询时的可组合检索；这些能力只有放进成本模型才有意义，否则只是在追新。[Introducing Milvus 2.6](https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md)"
+        },
+        {
+          "title": "过滤、多租户与权限要原生",
+          "body": "RAG 与团队记忆的查询往往带组织、项目、文档密级过滤，过滤放在检索之后会拖慢并漏召回。Weaviate 的集群 RBAC 与查询时过滤、Pinecone 的单索引多 namespace，都是把隔离变成产品能力；自建方案要验证过滤与权限是否同一套语义，避免权限只在应用层。[Weaviate in 2025](https://weaviate.io/blog/weaviate-in-2025)"
+        },
+        {
+          "title": "把迁移、备份与评测纳入运维",
+          "body": "embedding 模型会换、索引会膨胀、文档会删除，平台必须支持无中断加字段、重建索引、备份恢复与按集合的 TTL。把召回质量放进回归测试，才能在上新模型时判断是检索退化还是生成退化；否则团队记忆的清理与审计只能靠手工。[Zilliz Cloud Release Notes](https://docs.zilliz.com/docs/release-notes-2512)"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Pinecone",
+          "layout": "Serverless 向量数据库，2025 年推出面向 Agent 的 LSM 自适应索引、单索引数百万 namespace 与稀疏索引，并提供 BYOC、备份恢复与审计日志，主打免运维和多租户隔离。",
+          "source": {
+            "title": "Launch Week: Pinecone for agents, search, recommendations, and more",
+            "url": "https://www.pinecone.io/blog/launch-week-march-2025/"
+          }
+        },
+        {
+          "name": "Weaviate",
+          "layout": "开源加托管云路线，2025 年补齐多向量、BM25、MUVERA 编码、默认量化、异步复制与集群 RBAC，并把 Query Agent 做到 GA，强调可靠检索与 Agent 交互。",
+          "source": {
+            "title": "Weaviate in 2025: Reliable Foundations for Agentic Systems",
+            "url": "https://weaviate.io/blog/weaviate-in-2025"
+          }
+        },
+        {
+          "name": "Qdrant",
+          "layout": "Rust 实现的向量搜索引擎，支持稠密、稀疏、多向量与查询时组合过滤，提供 Cloud、Hybrid、Private、Edge 形态；2026 年 3 月完成 5000 万美元 B 轮，主打开源可控与低尾延迟。",
+          "source": {
+            "title": "We Raised $50M to Build Composable Vector Search as Core Infrastructure",
+            "url": "https://qdrant.tech/blog/series-b-announcement/"
+          }
+        },
+        {
+          "name": "Zilliz",
+          "layout": "Milvus 商业公司，Zilliz Cloud 提供全托管 Milvus；2025 年 12 月 Milvus 2.6 GA，带来 Geometry、Struct 类型、INT8 向量、无需停机加字段与新的重排函数，面向亿级向量。",
+          "source": {
+            "title": "December 2025 Release Notes | Zilliz Cloud",
+            "url": "https://docs.zilliz.com/docs/release-notes-2512"
+          }
+        },
+        {
+          "name": "pgvector",
+          "layout": "PostgreSQL 的向量扩展，提供 HNSW 与 IVFFlat 索引及 halfvec、bit、sparsevec 类型；0.8.0 增加迭代索引扫描缓解过度过滤，是已有 Postgres 团队的最低成本起点。",
+          "source": {
+            "title": "pgvector: Open-source vector similarity search for Postgres",
+            "url": "https://github.com/pgvector/pgvector"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们不必再造索引引擎，机会在于把权限、迁移和成本治理做进团队知识基础设施。",
+      "items": [
+        {
+          "title": "索引即权限边界",
+          "body": "把团队、项目、文档密级写进向量元数据，并在查询时强制过滤；Q3 PRD 的需求讨论只对项目成员可见，离职或转岗时同步回收。自建与托管方案都要用同一套权限语义测试。"
+        },
+        {
+          "title": "embedding 升版的可回滚迁移",
+          "body": "为每个知识集合记录 embedding 模型与索引版本，新模型先在影子集合上对比召回，再灰度切换；保留旧索引与回滚开关，避免团队记忆因一次模型升级而大面积失效。"
+        },
+        {
+          "title": "容量与保留期的成本治理",
+          "body": "按集合统计向量数、索引内存与查询量，设置 TTL、去重与量化策略；删除与归档走审批并留痕，避免测试数据与过期文档长期占用成本，也方便应对审计，每季度复核保留策略。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "pgvector 0.8.0 Released!",
+        "url": "https://www.postgresql.org/about/news/pgvector-080-released-2952/",
+        "publisher": "PostgreSQL",
+        "date": "2024-11"
+      },
+      {
+        "title": "pgvector: Open-source vector similarity search for Postgres",
+        "url": "https://github.com/pgvector/pgvector",
+        "publisher": "GitHub",
+        "date": "n.d."
+      },
+      {
+        "title": "Introducing Milvus 2.6: Affordable Vector Search at Billion Scale",
+        "url": "https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md",
+        "publisher": "Milvus",
+        "date": "2025-06"
+      },
+      {
+        "title": "We Raised $50M to Build Composable Vector Search as Core Infrastructure",
+        "url": "https://qdrant.tech/blog/series-b-announcement/",
+        "publisher": "Qdrant",
+        "date": "2026-03"
+      },
+      {
+        "title": "Weaviate in 2025: Reliable Foundations for Agentic Systems",
+        "url": "https://weaviate.io/blog/weaviate-in-2025",
+        "publisher": "Weaviate",
+        "date": "2026-01"
+      },
+      {
+        "title": "Launch Week: Pinecone for agents, search, recommendations, and more",
+        "url": "https://www.pinecone.io/blog/launch-week-march-2025/",
+        "publisher": "Pinecone",
+        "date": "2025-03"
+      },
+      {
+        "title": "December 2025 Release Notes | Zilliz Cloud",
+        "url": "https://docs.zilliz.com/docs/release-notes-2512",
+        "publisher": "Zilliz",
+        "date": "2025-12"
+      },
+      {
+        "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+        "url": "https://arxiv.org/abs/1603.09320",
+        "publisher": "arXiv",
+        "date": "2016-03"
+      },
+      {
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "url": "https://arxiv.org/abs/2005.11401",
+        "publisher": "arXiv",
+        "date": "2020-05"
+      }
+    ],
+    "related": [
+      "layer-infra",
+      "storage-network",
+      "vector-db-datasets"
+    ]
+  },
+  {
+    "slug": "storage-network",
+    "title": "存储 / 网络",
+    "group": "layer-infra",
+    "groupLabel": "基础设施",
+    "kicker": "BASE / INFRA · CAPABILITY",
+    "tags": [
+      "存储",
+      "网络"
+    ],
+    "lede": "存储与网络承载 AI 数据流：训练集、模型权重、日志与团队记忆在这里移动。带宽与延迟若不匹配，再强的 GPU 也会空转。",
+    "why": {
+      "intro": "AI 数据流把存储与网络从后台支撑推到了前台：带宽、延迟与数据驻留任一环不匹配，昂贵的算力就只能空转。",
+      "points": [
+        {
+          "title": "GPU 等数据，算力就空转",
+          "body": "检查点、数据集与 KV 缓存都要经存储网络到显存。GPUDirect Storage 让 GPU 与存储直接 DMA，绕开 CPU 中转，降低延迟与 CPU 负载；AWS P6-B300 把 GPUDirect Storage 与 EFA 做成实例规格。数据路径未验证时，加卡只会提高空转率与 token 成本。[GPUDirect Storage](https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html)[P6-B300](https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/)"
+        },
+        {
+          "title": "分层与流量成本同步上升",
+          "body": "原始语料、检查点、权重与日志的访问模式差异很大，单一存储层难以同时满足吞吐、延迟与成本。Azure 用 Blob 承担对象层、Managed Lustre 提供并行文件系统，并分层联动；Rapid Storage 主打同区域低延迟随机读。若不在架构阶段区分冷热数据，存储与出口流量账单会随使用量失控。[Azure Storage](https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/)[AI Hypercomputer](https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer)"
+        },
+        {
+          "title": "数据主权与退出不能被锁定",
+          "body": "模型权重、团队记忆与向量索引一旦分散在多个云和区域，数据驻留、密钥归属与退出迁移就会变成长期风险。NetApp 以 ONTAP 在本地数据中心承载 NVIDIA AI 数据平台，适合无法上公共云的代码与记忆资产；采用托管方案时，则要在合同里写明导出格式、迁移窗口与删除凭证，并定期演练回迁。锁定往往不是技术问题，而是选型时没写进要求。[NetApp AIPod](https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/)"
+        }
+      ]
+    },
+    "what": {
+      "intro": "存储与网络为 AI 提供数据落盘、读取与搬运能力，交付物是带宽、延迟、容量、驻留与可用性，而不是单个存储设备。",
+      "points": [
+        {
+          "title": "三层存储与数据路径",
+          "body": "典型组合是对象存储放原始数据与检查点，并行文件系统承接多节点高吞吐读写，本地 NVMe 或分区桶做近计算缓存。访问路径按 GPU 到存储设计：GPUDirect Storage 让数据直接进入显存，EFA 等低延迟网络负责跨节点搬运。AWS P6-B300 将路径做成实例能力，说明存储与网络要和算力一起选型。[GPUDirect Storage](https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html)[P6-B300](https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/)"
+        },
+        {
+          "title": "东西向网络与遥测",
+          "body": "训练与推理集群的流量以东西向为主，需要无损以太网、拥塞控制与逐包遥测；推理入口的南北向流量则更关心配额、隔离与灰度。Cisco Nexus One 把实时遥测与 AgenticOps 放进网络设备，说明可运维性已经是网络能力的一部分。评估网络时要看拥塞下的尾延迟与故障定位速度，而不是只看端口速率。[Cisco N9000](https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html)"
+        },
+        {
+          "title": "边界：不替代上层语义",
+          "body": "这一层负责持久化、读写性能、传输安全与驻留，不定义数据资产目录、索引语义与访问策略；权限的业务规则来自治理层，检索与生成逻辑在知识层。边界清晰的好处是能独立演练故障与迁移：NetApp 用 ONTAP 统一文件与对象服务，Azure 用 Blob 与 Lustre 分层，但谁能读哪份数据仍由上层策略决定。[NetApp AIPod](https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/)[Azure Storage](https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/)"
+        }
+      ]
+    },
+    "how": {
+      "intro": "存储与网络的设计应从数据路径出发，先看数据如何到达 GPU，再决定层级与协议。",
+      "steps": [
+        {
+          "title": "先看 GPU 到存储的数据路径",
+          "body": "训练与推理的瓶颈常在数据供给。直通存储让数据绕过 CPU 在 GPU 与存储间直传，低延迟网络提供跨节点带宽；AWS P6-B300 把这些做成实例能力，说明选型应从数据路径反推存储与网络规格，而不是先买通用存储。[AWS P6-B300](https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/)"
+        },
+        {
+          "title": "对象、文件与缓存分层",
+          "body": "用对象存储放原始数据与检查点，用并行文件系统承接多节点高吞吐读写，用本地 NVMe 或分区桶做近计算缓存。Azure Managed Lustre 与 Blob 的分层联动、Google Rapid Storage 的同区域部署，都是这条分层原则的产品化，关键在按访问模式而非按部门划分。[Azure Storage innovations](https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/)"
+        },
+        {
+          "title": "网络要看东西向与运维",
+          "body": "AI 集群的网络流量以东西向为主，需要无损以太网、拥塞控制与逐包遥测；推理服务的南北向流量则更关心入口配额与隔离。Cisco Nexus One 把实时遥测与 AgenticOps 放进网络本身，说明可运维性已经是网络能力的一部分，而不只是运维团队的流程。[Cisco N9000 AI Networking](https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html)"
+        },
+        {
+          "title": "数据主权与供应商退出",
+          "body": "把数据驻留、加密密钥归属、跨云复制与退出迁移写进架构决策。NetApp AIPod 以 ONTAP 在本地数据中心承载 NVIDIA AI 数据平台，适合无法上公共云的团队记忆与代码资产；同时要预留把索引与数据迁回自建的接口，避免二次锁定。[NetApp AIPod](https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/)"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Amazon Web Services",
+          "layout": "Amazon EC2 P6-B300 于 2025 年 11 月 GA，配 Blackwell Ultra、EFA 与 GPUDirect Storage，可直连 Lustre 与 S3 Express One Zone，围绕 GPU 到存储的数据通路与网络带宽优化。",
+          "source": {
+            "title": "Accelerate large-scale AI applications with the new Amazon EC2 P6-B300 instances",
+            "url": "https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/"
+          }
+        },
+        {
+          "name": "Microsoft Azure",
+          "layout": "Azure Blob 承担对象层，Azure Managed Lustre 提供并行文件系统，20 版预览支持 25 PiB 命名空间与 512 GBps 吞吐，并与 Blob 分层存储联动，覆盖训练与推理数据流。",
+          "source": {
+            "title": "Azure Storage innovations: Unlocking the future of data",
+            "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/"
+          }
+        },
+        {
+          "name": "Google",
+          "layout": "AI Hypercomputer 将 Cloud Storage、Rapid Storage 分区桶与 TPU、GPU 集群组合，Rapid Storage 主打同区域低延迟随机读，官方称随机读最高快 20 倍。",
+          "source": {
+            "title": "Introducing Ironwood TPUs and new innovations in AI Hypercomputer",
+            "url": "https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer"
+          }
+        },
+        {
+          "name": "NetApp",
+          "layout": "以 ONTAP 数据管理为核心，AIPod 参考架构整合 NVIDIA AI Data Platform、NeMo Retriever 与加速节点，面向企业私有 AI 与 Agent 工作负载，强调从边缘到云的数据治理。",
+          "source": {
+            "title": "NetApp Builds AI Infrastructure on NVIDIA AI Data Platform",
+            "url": "https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/"
+          }
+        },
+        {
+          "name": "Cisco",
+          "layout": "以 Nexus One 统一硅、系统、光模块与软件，N9000 系列面向 AI 网络，提供 Intelligent Packet Flow 实时遥测与 AgenticOps，主打大规模 AI fabric 的部署速度与可运维性。",
+          "source": {
+            "title": "Cisco N9000 Series Switches with Nexus One for AI Networking At a Glance",
+            "url": "https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们不卖存储和网络，但可以把数据路径、驻留与审计做成内部平台的默认约束。",
+      "items": [
+        {
+          "title": "按数据密级分区，按任务移动",
+          "body": "把 Q3 PRD 的原始素材、生成中间件与最终交付分层存放：热数据靠近推理服务，冷数据回对象存储；跨区移动需审批，并记录访问者、用途与保留期，到期自动归档或删除。"
+        },
+        {
+          "title": "网络与存储成本摊到项目",
+          "body": "按项目统计数据出口、存储容量与训练读取量，设置预算提醒；对重复下载与冗余副本做治理，避免模型与数据集在多个区域无控制地复制，并把成本纳入任务验收，形成月度成本报告。"
+        },
+        {
+          "title": "退出与迁移演练",
+          "body": "把存储格式、索引导出与模型权重的可迁移性写进选型标准，每半年做一次从托管方案回迁或换云的演练；团队记忆与向量索引必须能完整导出，不能形成新的锁定，并记录演练耗时。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Accelerate large-scale AI applications with the new Amazon EC2 P6-B300 instances",
+        "url": "https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/",
+        "publisher": "Amazon Web Services",
+        "date": "2025-11"
+      },
+      {
+        "title": "Azure Storage innovations: Unlocking the future of data",
+        "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/",
+        "publisher": "Microsoft Azure",
+        "date": "2025-12"
+      },
+      {
+        "title": "Introducing Ironwood TPUs and new innovations in AI Hypercomputer",
+        "url": "https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer",
+        "publisher": "Google Cloud",
+        "date": "2025-04"
+      },
+      {
+        "title": "NetApp Builds AI Infrastructure on NVIDIA AI Data Platform",
+        "url": "https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/",
+        "publisher": "NetApp",
+        "date": "2025-05"
+      },
+      {
+        "title": "Cisco N9000 Series Switches with Nexus One for AI Networking At a Glance",
+        "url": "https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html",
+        "publisher": "Cisco",
+        "date": "2026-02"
+      },
+      {
+        "title": "NVIDIA GPUDirect Storage Overview Guide",
+        "url": "https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html",
+        "publisher": "NVIDIA",
+        "date": "2026-11"
+      }
+    ],
+    "related": [
+      "layer-infra",
+      "gpu-compute",
+      "infra-observability"
+    ]
+  },
+  {
+    "slug": "infra-observability",
+    "title": "运行观测",
+    "group": "layer-infra",
+    "groupLabel": "基础设施",
+    "kicker": "BASE / INFRA · CAPABILITY",
+    "tags": [
+      "监控",
+      "告警",
+      "容量"
+    ],
+    "lede": "运行观测把 GPU、推理服务、存储与 Agent 调用的状态变成可判断的指标。它既是容量与成本的仪表盘，也是告警与审计的证据链。",
+    "why": {
+      "intro": "基础设施观测决定团队能否在延迟升高、成本失控或数据越权时及时看见并解释原因，而不是在事故后翻日志。",
+      "points": [
+        {
+          "title": "GPU 与推理指标缺一不可",
+          "body": "只看 CPU 与内存会漏掉 AI 负载的真实瓶颈：GPU 利用率、显存、队列、首 token 延迟与 token 间延迟都要采集。DCGM 提供硬件层采集，Datadog GPU Monitoring 把利用率、显存与能耗放进与 LLM 调用相同的告警体系；只有把 request id 贯通到下游，才能定位慢在哪一段。[DCGM](https://developer.nvidia.com/dcgm)[Datadog GPU](https://www.datadoghq.com/blog/datadog-gpu-monitoring/)"
+        },
+        {
+          "title": "Agent 调用链跨服务",
+          "body": "Agent 的一次任务会跨入口、编排、模型、检索与工具，任何调用都可能成为延迟与错误的来源。OpenTelemetry 在 2026 年成为 CNCF 毕业项目，被当作事实标准，其语义约定为模型、token 与工具调用定义属性；统一埋点后，换模型或厂商不必重写监控，基础设施信号也能与业务任务对齐。[OpenTelemetry 毕业公告](https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/)[GenAI 语义约定](https://opentelemetry.io/docs/specs/semconv/gen-ai/)"
+        },
+        {
+          "title": "告警降噪与人工兜底",
+          "body": "基础设施告警易淹没值班者，应按业务影响、错误预算与依赖聚合。Grafana 在 2026 年 ObservabilityCON 推出 Watchers、Pages 与 Agent Observability，Assistant 可发起多步调查；但涉及权限与发布仍需人工确认。自动修复若绕过审批改动生产数据，省下的分钟数会在审计时偿还。[Grafana 2026](https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/)"
+        }
+      ]
+    },
+    "what": {
+      "intro": "运行观测把 GPU、推理服务、存储与 Agent 调用的状态变成指标、日志、链路与 profiling，交付可解释的健康与成本视图。",
+      "points": [
+        {
+          "title": "四类信号与采集口径",
+          "body": "核心信号是指标、日志、链路与 profiling：GPU 层用 DCGM 采集利用率与显存，推理层记录排队、首 token 与 token 间延迟，存储网络层记录吞吐，Agent 层记录工具调用与审批。OpenTelemetry 的 GenAI 语义约定统一模型、token 与工具调用的属性名，避免各团队自定义字段导致跨服务无法关联。[DCGM](https://developer.nvidia.com/dcgm)[GenAI 约定](https://opentelemetry.io/docs/specs/semconv/gen-ai/)"
+        },
+        {
+          "title": "从监控看板到成本与容量",
+          "body": "观测产出不止看板，还包括 SLO 达成率、告警记录、容量趋势与按任务成本账单。Splunk 的 AI Infrastructure Monitoring 把资源消耗、成本与 noisy neighbor 放在同一视图，Datadog 把 GPU 与 LLM 观测合并；视图要落到项目与任务维度，否则预算讨论只能停在账单总额。[Splunk](https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html)[Datadog GPU](https://www.datadoghq.com/blog/datadog-gpu-monitoring/)"
+        },
+        {
+          "title": "观测不等于治理与自动修复",
+          "body": "观测负责发现问题、保留证据并给出影响范围，不负责授权决策与生产变更；权限、发布和审批属于治理层，Agent 运行时属于编排层。Grafana 与 New Relic 都在把 AI 助手放进排障流程，但最终确认仍应由人完成。理清这条边界，才能既享受自动调查的效率，又不让一次自动修复越过权限与审计要求。[Grafana 2026](https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/)[New Relic](https://newrelic.com/press-release/20251104-0)"
+        }
+      ]
+    },
+    "how": {
+      "intro": "运行观测要回答三个问题：系统是否健康、为何变慢、下个月的容量与预算够不够用。",
+      "steps": [
+        {
+          "title": "从 GPU 指标延伸到推理链路",
+          "body": "只看 CPU、内存会漏掉 AI 负载的真实瓶颈：GPU 利用率、显存、温度、排队、首 token 延迟与 token 间延迟缺一不可。DCGM 这类工具提供硬件层采集，再把 request id 传到下游服务，才能定位慢在哪一段，而不是只看到某个节点变红。[NVIDIA DCGM](https://developer.nvidia.com/dcgm)"
+        },
+        {
+          "title": "用开放标准统一指标与追踪",
+          "body": "指标、日志、链路与 profiling 若各自为政，Agent 调用链就无法跨服务还原。OpenTelemetry 在 2026 年成为 CNCF 毕业项目，把 OTel 作为默认埋点标准，并约定模型、token、工具调用等语义属性，能减少换供应商时的重写，也方便把基础设施信号与业务信号对齐。[OpenTelemetry Graduation](https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/)"
+        },
+        {
+          "title": "告警降噪与人机协同排障",
+          "body": "基础设施告警最容易淹没值班者，应按业务影响、错误预算与依赖关系聚合，再用 AI 助手做初步调查。Grafana Assistant 等工具在 2026 年已支持从告警自动发起多步调查，但涉及权限与发布的操作仍需人工确认，尤其在自动修复可能触碰生产数据时。[Grafana ObservabilityCON 2026](https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/)"
+        },
+        {
+          "title": "把容量与成本纳入观测",
+          "body": "按团队统计 GPU 小时、token、存储与网络出口，设置预算线、突增告警与降级预案，才能在 Q3 这类冲刺期避免排队挤占关键任务。Splunk 的 AI Infrastructure Monitoring 把资源消耗、成本与 noisy neighbor 放在同一视图，方向值得借鉴，但先要把口径统一到项目与任务。[Splunk .conf25](https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html)"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Datadog",
+          "layout": "把基础设施、GPU、LLM 与 Agent 观测放进同一平台；2026 年推出 GPU Monitoring，覆盖利用率、显存与能耗，并与现有 LLM、Agent 观测共用告警与看板。",
+          "source": {
+            "title": "Understand GPU usage, performance, and cost across your AI workloads with Datadog GPU Monitoring",
+            "url": "https://www.datadoghq.com/blog/datadog-gpu-monitoring/"
+          }
+        },
+        {
+          "name": "Dynatrace",
+          "layout": "以 Grail 数据湖与 Smartscape 拓扑做全栈观测，2025 年与 NVIDIA 合作覆盖 AI 工厂与 Blackwell 参考架构的 AI、LLM 可观测性，并向 Agentic AI 运维延伸。",
+          "source": {
+            "title": "Dynatrace Collaborates with NVIDIA to Deliver AI and LLM Observability for Enterprise AI Factory Deployments",
+            "url": "https://www.dynatrace.com/news/press-release/dynatrace-nvidia-ai-llm-observability/"
+          }
+        },
+        {
+          "name": "Grafana Labs",
+          "layout": "以指标、日志、链路和 profiling 的开源栈起家，Grafana Cloud 提供托管；2026 年 ObservabilityCON 推出 Watchers、Pages 与 Agent Observability，Assistant 支持自动调查。",
+          "source": {
+            "title": "Grafana Labs Charts the Path to Agentic Operations with Watchers, Pages, and Agent Observability at ObservabilityCON 2026",
+            "url": "https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/"
+          }
+        },
+        {
+          "name": "New Relic",
+          "layout": "以 APM 与 AI Monitoring 为基础，2025 年 11 月推出 Agentic AI Monitoring 与 AI MCP Server，可查看 Agent 与工具调用顺序、延迟和错误，并接入现有告警流程。",
+          "source": {
+            "title": "New Relic Launches Agentic AI Monitoring and MCP Server to Accelerate AI Adoption and Observability Workflows in the Enterprise",
+            "url": "https://newrelic.com/press-release/20251104-0"
+          }
+        },
+        {
+          "name": "Splunk",
+          "layout": "Cisco 旗下 Splunk 把 Observability 与安全数据统一，2025 年 .conf25 推出 Agentic AI 观测与 AI Infrastructure Monitoring GA，强调 noisy neighbor 识别、资源消耗与成本。",
+          "source": {
+            "title": "Cisco Supercharges Observability with Agentic AI for Real-Time Business Insights",
+            "url": "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2025/m09/cisco-supercharges-observability-with-agentic-ai-for-real-time-business-insights.html"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们的机会是把基础设施观测翻译成团队看得懂的任务健康、成本与审计证据。",
+      "items": [
+        {
+          "title": "以任务为中心的观测视图",
+          "body": "把 Q3 PRD 的每个 Agent 任务串起模型、工具、GPU 与存储调用，出现延迟或失败时能定位到具体环节；视图按项目开放，避免只给平台团队看一堆主机指标，并支持按角色授权查看。"
+        },
+        {
+          "title": "成本与容量的周报，而不是月底惊吓",
+          "body": "按团队输出 token、GPU 小时、存储与出口的趋势、预测和异常，配合预算阈值与降级预案；超支前提醒负责人，冲刺期优先保障交互任务，批处理任务可以排队或改期。"
+        },
+        {
+          "title": "证据链与人工复核",
+          "body": "调用链、模型版本、审批记录与告警处置留痕并可按任务导出；敏感操作触发人工复核，处置结果回写团队记忆，形成可验证的交付与改进闭环，复核意见由负责人确认，并在周会中复盘。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Understand GPU usage, performance, and cost across your AI workloads with Datadog GPU Monitoring",
+        "url": "https://www.datadoghq.com/blog/datadog-gpu-monitoring/",
+        "publisher": "Datadog",
+        "date": "2026-04"
+      },
+      {
+        "title": "NVIDIA DCGM",
+        "url": "https://developer.nvidia.com/dcgm",
+        "publisher": "NVIDIA",
+        "date": "n.d."
+      },
+      {
+        "title": "Cloud Native Computing Foundation Announces OpenTelemetry's Graduation, Solidifying Status as the De Facto Observability Standard",
+        "url": "https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/",
+        "publisher": "CNCF",
+        "date": "2026-05"
+      },
+      {
+        "title": "Grafana Labs Charts the Path to Agentic Operations with Watchers, Pages, and Agent Observability at ObservabilityCON 2026",
+        "url": "https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/",
+        "publisher": "Grafana Labs",
+        "date": "2026-10"
+      },
+      {
+        "title": "Dynatrace Collaborates with NVIDIA to Deliver AI and LLM Observability for Enterprise AI Factory Deployments",
+        "url": "https://www.dynatrace.com/news/press-release/dynatrace-nvidia-ai-llm-observability/",
+        "publisher": "Dynatrace",
+        "date": "2025-05"
+      },
+      {
+        "title": "A Recap of .conf25 Splunk Observability Announcements",
+        "url": "https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html",
+        "publisher": "Splunk",
+        "date": "2025-09"
+      },
+      {
+        "title": "Cisco Supercharges Observability with Agentic AI for Real-Time Business Insights",
+        "url": "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2025/m09/cisco-supercharges-observability-with-agentic-ai-for-real-time-business-insights.html",
+        "publisher": "Cisco",
+        "date": "2025-09"
+      },
+      {
+        "title": "New Relic Launches Agentic AI Monitoring and MCP Server to Accelerate AI Adoption and Observability Workflows in the Enterprise",
+        "url": "https://newrelic.com/press-release/20251104-0",
+        "publisher": "New Relic",
+        "date": "2025-11"
+      },
+      {
+        "title": "Generative AI semantic conventions",
+        "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+        "publisher": "OpenTelemetry",
+        "date": "n.d."
+      }
+    ],
+    "related": [
+      "layer-infra",
+      "gpu-compute",
+      "model-serving"
+    ]
+  }
+]

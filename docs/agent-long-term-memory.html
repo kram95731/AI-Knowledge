@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长期记忆 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="长期记忆是 Agent 跨会话保留的项目决策、事实与偏好，需要定义写什么、怎么检索、何时过期；它把一次性的任务结果变成团队可复用的经验。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">长期记忆</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>长期记忆</h1>
+    <p class="lede">长期记忆是 Agent 跨会话保留的项目决策、事实与偏好，需要定义写什么、怎么检索、何时过期；它把一次性的任务结果变成团队可复用的经验。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">长期记忆</span><span class="tag">检索</span><span class="tag">过期</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>会话一结束知识就丢，同一个决策被反复解释；长期记忆要让 Agent 在下次任务里带着经验开始。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>会话结束知识就丢</h3>
+          <p>每次会话从零开始，同一个决策被反复解释，团队没有积累。Anthropic 为 Claude 推出记忆功能，让对话之间保留上下文与偏好，说明长期记忆正从应用技巧变为产品能力，见 <a href="https://claude.com/resources/articles/memory" target="_blank" rel="noopener noreferrer">Claude 记忆</a>。</p>
+        </li>
+        <li>
+          <h3>记忆不等于全量历史</h3>
+          <p>把全部对话塞进上下文既贵又容易失焦。LangMem 把记忆分为语义、情景与程序三类，并按语义相似度、时间或应用上下文触发召回；先定义要学什么，再决定怎么存，见 <a href="https://www.langchain.com/blog/langmem-sdk-launch" target="_blank" rel="noopener noreferrer">LangMem SDK</a>。</p>
+        </li>
+        <li>
+          <h3>记忆需要治理</h3>
+          <p>记错、过期或越权共享的记忆比没有记忆更危险。LangMem 为记忆设置命名空间以防跨用户串用；Mem0 通过提取、合并与检索降低全上下文方法的成本，两者都指向记忆必须被管理，见 <a href="https://arxiv.org/abs/2504.19413" target="_blank" rel="noopener noreferrer">Mem0 论文</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>长期记忆是跨会话的经验层：区分记忆类型与共享范围，规定写入、更新、检索与过期，而不是保存全部历史。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>记忆的类型与范围</h3>
+          <p>长期记忆可分为项目事实与决策、用户偏好、流程经验等类型，并区分个人、项目与团队范围。LangMem 用语义、情景、程序三类描述记忆，并以命名空间控制共享范围，见 <a href="https://www.langchain.com/blog/langmem-sdk-launch" target="_blank" rel="noopener noreferrer">LangMem SDK</a>。</p>
+        </li>
+        <li>
+          <h3>写入更新与合并</h3>
+          <p>记忆不是只追加的日志：同一事实出现新版本要覆盖或标注过期，冲突要可追溯。Mem0 通过动态提取、合并与检索对话中的关键信息来维持长期一致性，见 <a href="https://arxiv.org/abs/2504.19413" target="_blank" rel="noopener noreferrer">Mem0 论文</a>。</p>
+        </li>
+        <li>
+          <h3>检索触发与过期</h3>
+          <p>检索要回答哪些记忆该进来：按语义相似度、时间、权限与任务范围过滤，并为记忆设置有效期。Anthropic 的上下文工程建议把记忆作为按需取回的外部资源，而非全部常驻，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地时先划命名空间，再规定写入带来源与过期时间，检索按权限过滤，最后用复盘清理。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先划记忆命名空间</h3>
+          <p>按项目、个人、团队划分命名空间，明确哪些事实可跨项目复用。LangMem 强调记忆命名空间与隐私、性能需求相关，共享范围要显式决定而不是默认全局，见 <a href="https://www.langchain.com/blog/langmem-sdk-launch" target="_blank" rel="noopener noreferrer">LangMem SDK</a>。</p>
+        </li>
+        <li>
+          <h3>写入带来源与有效期</h3>
+          <p>每条记忆附来源、写入人、置信度与过期时间；来自会议纪要、评审结论与失败回放的内容分别标注。Anthropic 的记忆功能让用户可管理记忆，团队也应让每条记忆可追溯、可删除，见 <a href="https://claude.com/resources/articles/memory" target="_blank" rel="noopener noreferrer">Claude 记忆</a>。</p>
+        </li>
+        <li>
+          <h3>检索按权限过滤</h3>
+          <p>检索时先按命名空间与权限过滤，再按相似度与时间排序，最后只把少量高相关片段放进上下文。把一个项目的决策带给另一个项目，往往比记不住更糟，见 <a href="https://www.langchain.com/blog/langmem-sdk-launch" target="_blank" rel="noopener noreferrer">LangMem SDK</a>。</p>
+        </li>
+        <li>
+          <h3>季度复盘与清理</h3>
+          <p>设置季度复盘，合并重复记忆、下架过期记忆、抽查错误记忆；把失败回放中确认的教训写回，而不是让 Agent 反复记下同一错误。Mem0 的合并与检索思路可用于减少重复条目，见 <a href="https://arxiv.org/abs/2504.19413" target="_blank" rel="noopener noreferrer">Mem0 论文</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Anthropic 在 2025 年 9 月为 Claude 引入记忆功能；Managed Agents 把会话日志持久化，并在 2026 年 5 月测试 dreaming，用于跨会话整理记忆。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>OpenAI 未将其单独命名为长期记忆产品，更多通过 AgentKit 的 Agent Builder、工具与检索能力由应用侧组合；Agents SDK 负责会话与追踪。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft 以 Foundry Agent Service 托管 Agent，并结合 Azure 的数据与知识服务提供长期上下文；Agent Framework 的会话原语更多服务单次运行。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Gemini Enterprise 把 Agent 记忆列为平台能力，ADK 提供会话状态，Agent Runtime 托管执行；记忆的写入、检索与调用由平台统一治理，便于设定共享范围。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce 以 Data Cloud 统一客户数据作为 grounding，Agentforce 360 将其与 Builder、Atlas、Einstein Trust Layer 组合；长期记忆更多体现为数据与权限策略。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先把项目决策做成结构化记忆，再让检索走权限，最后用季度复盘维持记忆可用。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先做项目决策记忆</h3>
+          <p>从 Q3 迭代的评审结论、接口约定与踩坑记录开始，把决策、来源、负责人、过期时间写成结构化记忆；每条记忆都关联任务与文件路径。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>检索先过权限</h3>
+          <p>检索按项目与个人命名空间过滤，跨项目复用须显式授权；对外共享的记忆要先脱敏，避免把内部决策带给错误对象，权限规则随记忆一起维护，并定期抽查。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>每季度清理记忆</h3>
+          <p>季度复盘时合并重复条目、标记失效决策、抽查错误记忆并通知来源负责人；记忆库要像代码库一样有人维护，清理记录也要留档，过期条目按策略归档而非直接删除。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://claude.com/resources/articles/memory" target="_blank" rel="noopener noreferrer">Bringing memory to teams</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.langchain.com/blog/langmem-sdk-launch" target="_blank" rel="noopener noreferrer">LangMem SDK for agent long-term memory</a><span class="src-meta">LangChain · 2025-02</span></li>
+        <li><a href="https://arxiv.org/abs/2504.19413" target="_blank" rel="noopener noreferrer">Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</a><span class="src-meta">arXiv · 2025-04</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-short-term-memory.html">短期记忆</a><a href="agent-permissions.html">权限与凭据</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

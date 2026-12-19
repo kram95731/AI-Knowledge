@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>护栏 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="护栏是在 Agent 的输入、输出与工具调用前后设置的过滤、校验与拦截规则，用来限制越狱、数据外泄与越权动作，把风险挡在造成后果之前。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">护栏</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>护栏</h1>
+    <p class="lede">护栏是在 Agent 的输入、输出与工具调用前后设置的过滤、校验与拦截规则，用来限制越狱、数据外泄与越权动作，把风险挡在造成后果之前。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">护栏</span><span class="tag">安全</span><span class="tag">拦截</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 能读写文件、调用系统，一次误判就是真实后果；护栏要回答的是哪一步必须被拦下、由谁签核。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>能力越大误用半径越大</h3>
+          <p>Agent 能读写文件、调用内部系统，一次误判就可能造成真实后果。OpenAI 实践指南把护栏列为 Agent 的基础构件，覆盖相关性、安全与越狱防护；没有护栏的 Agent 只能停在演示，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">OpenAI 实践指南</a>。</p>
+        </li>
+        <li>
+          <h3>提示注入是结构性风险</h3>
+          <p>Agent 读取的网页、文档与工具返回都可能携带指令。OWASP 2025 年 LLM 应用十大风险将提示注入列为首位，护栏需要在输入进入模型前与工具调用前双重拦截，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+        <li>
+          <h3>拦截要发生在动作前</h3>
+          <p>事后审查无法撤回已经发出的邮件或合并的代码。Anthropic 在托管 Agent 中把权限与沙箱放进运行时，护栏必须与执行点绑定，而不是只在系统提示里声明，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>护栏分为三层：输入进入模型前的过滤，工具调用前的校验，以及输出与动作落地前的拦截和脱敏。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>输入护栏</h3>
+          <p>输入护栏识别越狱、提示注入与敏感信息，决定是否拒答、清洗或标记。OWASP 将提示注入与敏感信息泄露列入 LLM 应用主要风险，输入过滤应覆盖用户消息、检索内容与网页，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+        <li>
+          <h3>输出护栏</h3>
+          <p>输出护栏检查格式、内容政策与数据泄露，必要时阻断或改写。OpenAI 的 Agents SDK 与 AgentKit 把 guardrails、tracing 与 Evals 接入同一体系，输出检查与运行记录需要同时存在，才能解释为什么被拦，见 <a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">AgentKit</a>。</p>
+        </li>
+        <li>
+          <h3>工具与动作护栏</h3>
+          <p>工具护栏校验参数、环境与动作可逆性，高风险动作要求人工签核。Gemini Enterprise 用 Model Armor 防护提示注入，并把 Agent Identity 与治理放进同一平台，见 <a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">Gemini Enterprise</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地时先按动作风险分级，再在工具调用前后加确定性校验，最后用红队样本持续校准。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>按风险分级设护栏</h3>
+          <p>先列出 Agent 能做的动作，按可逆性与影响面分级：只读、草稿、提交、发布。发布与改数据必须人审；OpenAI 的 Agents API 把权限边界与沙箱放进托管运行时，可作为分级落点，见 <a href="https://openai.com/index/introducing-the-agents-api/" target="_blank" rel="noopener noreferrer">Agents API</a>。</p>
+        </li>
+        <li>
+          <h3>工具调用前做校验</h3>
+          <p>对参数、目标环境与调用次数做确定性校验，不通过就拒绝并回执。Anthropic 的托管 Agent 把凭据与沙箱隔离，护栏应放在能看见完整调用上下文的位置，见 <a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Managed Agents 的设计</a>。</p>
+        </li>
+        <li>
+          <h3>输出前拦截与脱敏</h3>
+          <p>检查输出是否包含密钥、内部链接或未授权数据，必要时打码或阻断并告警。OWASP 将敏感信息泄露列为 LLM 风险，输出护栏要覆盖模型回复与工具结果，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+        <li>
+          <h3>红队与回放校准</h3>
+          <p>用提示注入、越狱与越权样本定期测试护栏，把失败样本加入回归集。OWASP 的风险清单可作为场景来源，护栏规则应随失败样本更新而不是一次上线即固定，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Managed Agents 把凭据移出沙箱、会话日志独立保存，权限与沙箱属于托管运行时；Claude Agent SDK 以允许工具、权限模式与钩子约束 Agent 循环。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>Agents SDK 内建输入输出 guardrails，AgentKit 把护栏、追踪与 Evals 放在同一平台；Agents API 进一步用托管沙箱限定执行边界。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Foundry Agent Service 以 Entra 身份、RBAC 与网络隔离限定访问，工具池与追踪统一托管；内容安全与平台策略为 Agent 输入输出提供防护。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Gemini Enterprise 以 Model Armor 防护提示注入，并提供 Agent Identity；ADK 的回调与工具机制可在执行前后插入检查。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce 以 Einstein Trust Layer 约束数据与访问，Builder 定义主题、指令与动作，Atlas 负责动作选择；Agent Script 可在流程中写入显式确认点。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先列拦截清单，再给高风险动作加人审，最后用红队样本做常态回归。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先做三张拦截清单</h3>
+          <p>列出禁止输入（密钥、内部信息外带）、禁止输出（未授权数据）、禁止动作（合并、发布、删改）三类清单，写进运行时规则并每季复审。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>高风险动作人审</h3>
+          <p>合并、发布、改数据、对外发送必须人工签核；Agent 只能提交计划与草稿，签核人、时间与理由进入回执，未签核的动作一律拒绝执行，并通知发起人。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>红队样本常态化</h3>
+          <p>把提示注入、越狱与越权场景做成固定样本，每次模型或提示变更后回归；失败样本直接进入护栏规则与评测集，避免只修一次，确保红队覆盖新出现的攻击手法。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">A practical guide to building agents</a><span class="src-meta">OpenAI · 2025</span></li>
+        <li><a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener noreferrer">Scaling Managed Agents with stable interfaces</a><span class="src-meta">Anthropic · 2026-04</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://openai.com/index/introducing-the-agents-api/" target="_blank" rel="noopener noreferrer">Introducing the Agents API</a><span class="src-meta">OpenAI · 2026-09</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+        <li><a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a><span class="src-meta">OWASP · 2025</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-permissions.html">权限与凭据</a><a href="agent-tools.html">工具</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>并行执行 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="并行执行把互不依赖的子任务同时跑起来，用并发换时间；前提是依赖已理清、并发有上限、每个分支都能被单独追踪与停止。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">并行执行</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>并行执行</h1>
+    <p class="lede">并行执行把互不依赖的子任务同时跑起来，用并发换时间；前提是依赖已理清、并发有上限、每个分支都能被单独追踪与停止。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">并发</span><span class="tag">依赖</span><span class="tag">并发度</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>长任务的时间多半耗在串行等待上。但并行不是把任务同时丢出去：依赖、额度与结果合并成本都会随之放大。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>并行收益有前提</h3>
+          <p>Anthropic 披露其多 Agent 研究系统在内部评测上明显优于单 Agent，但 token 消耗约为普通对话的 15 倍；只有可并行、子任务边界清晰、信息量超出单窗口的任务才值得这种结构，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>依赖不明会让并行失效</h3>
+          <p>看似独立的子任务可能在数据或结论上互相依赖，先跑完的分支会基于过期输入得出错误结论。Anthropic 让子 Agent 把长产物写入文件、只回传引用，正是为了减少并发分支之间的信息分叉与传话损耗，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>并发必须有上限</h3>
+          <p>并发度不受限时，成本、工具配额与下游系统压力会同时失控。Temporal 用持久工作流管理长任务的重试与超时，并把人审做成原语；并行分支同样需要预算与时限，超限时停止或降级，而不是无限扩张，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>并行执行是对已确认独立的子任务同时调度，并管理并发度、超时、取消与中间结果收集的能力。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>独立性检查与依赖图</h3>
+          <p>进入并行前先做独立性检查：两个子任务是否读写同一份数据、是否需要同一把锁、是否共享外部配额。把依赖画成有向图，只有入度为零的节点才进入执行队列；存在环或无法判定时退回拆解，而不是带着隐患并发，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>扇出、扇入与结果收集</h3>
+          <p>并行结构通常是扇出与扇入：调度器为每个子任务创建分支、传递只读输入与预算，各分支完成后把结构化结果写回约定位置，再由汇合步骤收集。分支之间不直接通信，所有交互通过共享状态或产物引用完成，便于追溯与重放，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>取消、超时与部分成功</h3>
+          <p>并非所有分支都能成功。调度器要定义整体语义：全部分支成功才算完成，还是允许部分成功并标记缺口；同时支持超时取消与联动取消，避免一个分支失败后其余分支继续消耗预算。Temporal 的持久执行让人工介入与重试成为流程原语，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>先把并行限制在能验证独立性的子任务上，再为并发度、超时和部分失败定规则。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先画依赖图，再开并发</h3>
+          <p>把拆解出的子任务连成依赖图，标注输入来源与输出消费方；只有输入已就绪且无共享写冲突的节点才能并发。对无法确定的边，宁可串行；并行收益应能覆盖协调成本，否则并行只是把排队搬到了模型调用上，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>给每个分支设预算与时限</h3>
+          <p>每个并行分支继承独立预算：最大步数、token、时长与工具调用次数，并设统一截止时间。超时分支被取消并标记为未完成，其占用的额度记入回执；总额度由编排层统一分配，避免多个分支同时耗尽配额，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>用共享状态而非消息传话</h3>
+          <p>分支的输入以只读引用传入，输出写入版本化的共享状态或文件，并附摘要；汇合步骤只读这些产物，不依赖分支之间的聊天记录。LangGraph 以状态图与检查点管理分支和汇总，使并行结果可以被逐项核对与重放，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>定义部分失败的合并语义</h3>
+          <p>事先写明：分支失败时是重试、用降级结果补齐，还是把缺口交由主管 Agent 与人工裁决。部分成功的结果必须显式标注覆盖范围与未完成项，禁止把三个分支的结论当成完整答案交付；Microsoft Agent Framework 的并行与群聊原语可作为实现参考，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 以状态图表达分支，用检查点保存每个并行节点的进度，支持中断后恢复；LangChain 1.0 的中间件在 Agent 循环中处理人工介入与摘要，适合需要显式控制并发分支与汇总状态的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Agent Framework 1.0 把并行作为编排原语之一，并与顺序、交接、群聊并列；结合 Foundry 的托管运行时与追踪，可对多个 Agent 的并发执行统一做身份、预算与可观测管理。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>CrewAI 支持在 Crew 中把任务分配给多个角色并行协作，Flows 用于事件驱动的流程控制；AMP 平台提供实时追踪、评估与部署能力，适合业务团队用较少代码组织多 Agent 并发，但需要自行约定汇总格式。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>Temporal 把并发分支实现为可持久化的 Activity，超时、重试、补偿与人工介入是内建原语；2026 年提供 OpenAI Agents SDK 集成，适合需要跨系统并发且失败后能精确恢复的长流程。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>Dify 工作流支持并行分支节点，可在同一流程中运行多条支路再汇合；人工审核与条件分支可接在并行之后。New Agent 让并行节点中的 Agent 配置可复用，2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>并行先在只读子任务上试点，设清全局上限与部分失败语义，再逐步扩大范围。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>只对读操作先开并行</h3>
+          <p>在研发流程里先挑确认为只读的子任务，例如检索历史决策、收集相关文档、做代码影响面分析，并发执行；写操作仍保持串行或经人工审批。用回执对比串行与并行的耗时与成本，确认收益后再扩大范围。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>设全局并发上限与排队</h3>
+          <p>为每个任务设最大并发分支数、总 token 与时长上限，超出后排队而不是放大调用；下游工具配额不足时自动降并发。上限值写进编排配置并随模板版本发布，避免临时调参绕过治理。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>让部分成功可被识别</h3>
+          <p>规定每个并行分支必须输出完成度与未覆盖范围，汇合结果标注缺失项；主管 Agent 不得把缺失项当作已满足。对反复失败的分支保留失败样本，供后续改拆解或换执行者时参考。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph: Agent Orchestration Framework for Reliable AI Agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="orchestration-merge.html">汇合与冲突裁决</a><a href="orchestration-checkpoint.html">状态与检查点</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

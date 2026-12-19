@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识库 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="知识库把散落在文档、代码库、需求单、复盘和会议纪要里的信息，收拢成有结构、有责任人、可授权的团队事实源。它解决去哪儿找、以谁为准、谁有权看，是 RAG 与团队记忆的上游。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-knowledge.html">知识与上下文</a><span class="sep">/</span>
+      <span class="current">知识库</span>
+    </div>
+    <div class="eyebrow">04 / KNOWLEDGE · CAPABILITY</div>
+    <h1>知识库</h1>
+    <p class="lede">知识库把散落在文档、代码库、需求单、复盘和会议纪要里的信息，收拢成有结构、有责任人、可授权的团队事实源。它解决去哪儿找、以谁为准、谁有权看，是 RAG 与团队记忆的上游。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-knowledge.html">知识与上下文</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">文档</span><span class="tag">代码</span><span class="tag">需求</span><span class="tag">复盘</span><span class="tag">会议</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>研发团队每天都在产生需求、评审与复盘，但能被 Agent 放心引用的事实源很少；内容散落、口径不一、责任不清时，每次提问都要重新核对一遍。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>找得到不等于敢引用</h3>
+          <p>同一字段在 PRD、群聊与代码注释里出现三种说法时，检索越顺，错误越快扩散。飞书知识库用知识空间、页面树与精细权限组织内容（<a href="https://www.feishu.cn/product/wiki" target="_blank" rel="noopener noreferrer">飞书知识库</a>），但结构与责任人缺位时，它仍只是文件堆。Agent 无法判断以谁为准，核对成本最终退回给林岚。</p>
+        </li>
+        <li>
+          <h3>过期知识会被 Agent 放大</h3>
+          <p>Notion 3.0 把 Agent 放进工作区，让它用页面与数据库做记忆（<a href="https://www.notion.com/releases/2025-09-18" target="_blank" rel="noopener noreferrer">Notion 3.0</a>）。当知识页没有 owner 与复审周期，Agent 会把一年前的评审结论当作当前决策依据，而且语气比人更确定。Q3 迭代周期短，一次过期接口约定就可能让实现返工。</p>
+        </li>
+        <li>
+          <h3>知识助手放大了治理缺口</h3>
+          <p>Notion AI 把企业搜索、会议记录与问答放进工作区（<a href="https://www.notion.com/product/ai" target="_blank" rel="noopener noreferrer">Notion AI</a>），问答越自然，用户越容易默认答案可信。知识库若不对冲突口径、失效页面与权限继承做显式处理，第二大脑只会把旧结论包装得更像结论。治理是知识库被 Agent 采用的前提。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>知识库是团队事实源的载体：用知识空间、页面树、结构化条目与权限模型，把稳定事实、过程知识与经验组织成可检索、可追责的内容。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>三类知识用三种生命周期</h3>
+          <p>研发知识至少分三类：制度、术语与接口约定是稳定事实，需求与评审是过程知识，复盘与事故是经验。三类的 owner、复审周期与可见范围不同，不能用同一棵目录树管理。Atlassian 在 Confluence 与 Jira 之上提供 Rovo 搜索、问答与 Agent（<a href="https://www.atlassian.com/software/rovo" target="_blank" rel="noopener noreferrer">Rovo</a>），底层知识仍需按用途分层维护。</p>
+        </li>
+        <li>
+          <h3>责任人与复审记录是交付物</h3>
+          <p>知识库的交付物不只有页面正文，还包括 owner、版本、最后更新时间、复审日期、替代关系与权限状态。Glean 把连接器、索引、记忆与动作统一为上下文层，并以权限感知为前提（<a href="https://www.glean.com/platform/enterprise-context" target="_blank" rel="noopener noreferrer">Glean</a>）。没有这些字段，Agent 无法判断内容是否仍有效，人也不敢把回答当作决策依据。</p>
+        </li>
+        <li>
+          <h3>知识库位于 RAG 上游</h3>
+          <p>知识库负责保存和授权事实，RAG 负责按任务取片段并附引用，团队记忆负责跨会话经验；三者混成一个库，权限、版本与新鲜度会互相牵制。微软把 SharePoint 定位为 Copilot 与 Agent 的知识平台（<a href="https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration" target="_blank" rel="noopener noreferrer">官方定位</a>），其边界是站点、文件与列表，不是查询规划与重排。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节回答：研发团队该把什么放进知识库，怎样让它持续可信、可被 Agent 使用。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>按用途分层，不按部门堆放</h3>
+          <p>先分清三层：制度、术语与接口约定是稳定事实；需求、方案与评审记录是过程知识；复盘与事故记录是经验。生命周期不同，不应堆进同一棵目录树。SharePoint 已把自己定位为 Copilot 与 Agent 的知识平台（<a href="https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration" target="_blank" rel="noopener noreferrer">官方定位</a>），强调授权来源而非文件堆。</p>
+        </li>
+        <li>
+          <h3>让权限成为知识库骨架</h3>
+          <p>知识库的目录结构应映射组织关系与权限边界：空间、页面树、数据库行级权限共同决定谁能看、谁能改。Notion 在 3.0 中把数据库行级权限与 Agent 一起发布，强调 Agent 只在用户权限内取上下文（<a href="https://www.notion.com/releases/2025-09-18" target="_blank" rel="noopener noreferrer">发布说明</a>）；飞书知识库也以精细权限管控为卖点。脱离权限的全员知识库最后只会被绕过。</p>
+        </li>
+        <li>
+          <h3>让沉淀发生在工作流里</h3>
+          <p>知识库最大的敌人是额外誊写。应在需求评审、站会、代码评审与故障复盘中直接生成草稿，由责任人确认后入库；飞书把 AI 知识库做成可问答的知识助手（<a href="https://www.feishu.cn/content/article/7594770730974252246" target="_blank" rel="noopener noreferrer">介绍</a>），Notion 也把 AI Meeting Notes 放进工作区。至少保留原文链接与决议人，避免二手摘要替代事实源。</p>
+        </li>
+        <li>
+          <h3>用责任人与评审对抗过期</h3>
+          <p>每篇知识页要有 owner、复审周期与替代关系，发布前去重、发布后监测引用与过期；Agent 回答时带出最后更新时间和来源。Glean 把连接器、索引、记忆与动作统一为上下文层，并以权限感知为前提（<a href="https://www.glean.com/platform/enterprise-context" target="_blank" rel="noopener noreferrer">产品页</a>）；知识库的竞争力在新鲜与可信，不在条目数。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>SharePoint 是微软面向 Copilot 与 Agent 的知识平台：站点、页面、文件与列表构成可授权的知识源，Work IQ 把组织知识接入 Copilot，并支持按知识范围创建自定义 Agent。</p>
+            <div class="vendor-source">来源：<a href="https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration" target="_blank" rel="noopener noreferrer">Microsoft SharePoint: The knowledge platform for Copilot and agents ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Atlassian</h3>
+            <p>Confluence 承载需求、方案、决策与复盘，Rovo 在其上提供企业搜索、问答与 Agent；2025 年 Team &#39;25 后 Rovo 面向所有客户，并与 Jira、Confluence、Loom 组成 Teamwork Collection。</p>
+            <div class="vendor-source">来源：<a href="https://www.atlassian.com/software/rovo" target="_blank" rel="noopener noreferrer">Rovo: Unlock organizational knowledge with GenAI ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Notion</h3>
+            <p>Notion 把文档、数据库与页面树做成工作区事实源；2025 年 3.0 将 AI 重构为 Agent，用页面与数据库做记忆，并有 Enterprise Search 跨 Slack、Drive、GitHub 检索。</p>
+            <div class="vendor-source">来源：<a href="https://www.notion.com/releases/2025-09-18" target="_blank" rel="noopener noreferrer">Notion 3.0: Agents ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Glean</h3>
+            <p>Glean 以 275+ 连接器聚合文档、IM、工单、CRM 与代码平台，提供权限感知的搜索和问答；2025 年 9 月推出第三代 Assistant 与 Enterprise Graph，2026 年进一步推出基于企业上下文的自主 Agent。</p>
+            <div class="vendor-source">来源：<a href="https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise" target="_blank" rel="noopener noreferrer">Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>飞书</h3>
+            <p>飞书知识库用知识空间、页面树与精细权限组织知识，并与云文档、词典、全局搜索打通；2026 年把知识库升级为支持问答的 AI 知识库，让沉淀内容变成可追问、可引用的知识助手。</p>
+            <div class="vendor-source">来源：<a href="https://www.feishu.cn/content/article/7594770730974252246" target="_blank" rel="noopener noreferrer">飞书AI知识库：支持问答的AI知识库，打造真正可用的第二大脑 ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>机会在于把知识库从文档仓库变成 Q3 PRD 这类任务可直接调用、可追责的研发事实源。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>把需求、代码与复盘连成一张网</h3>
+          <p>知识库不只存 PRD 正文，还应把需求条目、接口约定、相关 PR 与故障复盘双向关联。这样林岚追问这个字段为什么改时，小艾能沿着需求—代码—复盘链路给出证据，而不是只搜到一份过期文档。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>在群聊和评审会里完成沉淀</h3>
+          <p>把需求群结论、评审意见与会议决议直接转成带出处的知识草稿，责任人一键确认入库。研发团队最难的不是写文档，而是愿意持续写；把写入嵌进现有协作动作，才可能积累出可用的团队知识。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用责任人和新鲜度做差异</h3>
+          <p>为大厂知识库难以覆盖的中小研发团队提供轻量治理：owner、复审日期、冲突提示、过期标记与引用追踪。知识库的价值不在条目数量，而在 Agent 敢不敢拿它作为回答依据。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration" target="_blank" rel="noopener noreferrer">Microsoft SharePoint: The knowledge platform for Copilot and agents</a><span class="src-meta">Microsoft · 2026</span></li>
+        <li><a href="https://www.atlassian.com/software/rovo" target="_blank" rel="noopener noreferrer">Rovo: Unlock organizational knowledge with GenAI</a><span class="src-meta">Atlassian · n.d.</span></li>
+        <li><a href="https://www.notion.com/releases/2025-09-18" target="_blank" rel="noopener noreferrer">Notion 3.0: Agents</a><span class="src-meta">Notion · 2025-09</span></li>
+        <li><a href="https://www.notion.com/product/ai" target="_blank" rel="noopener noreferrer">Notion AI: Meet your AI team</a><span class="src-meta">Notion · n.d.</span></li>
+        <li><a href="https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise" target="_blank" rel="noopener noreferrer">Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise</a><span class="src-meta">Glean · 2025-09</span></li>
+        <li><a href="https://www.glean.com/platform/enterprise-context" target="_blank" rel="noopener noreferrer">Enterprise context for AI</a><span class="src-meta">Glean · n.d.</span></li>
+        <li><a href="https://www.feishu.cn/content/article/7594770730974252246" target="_blank" rel="noopener noreferrer">飞书AI知识库：支持问答的AI知识库，打造真正可用的第二大脑</a><span class="src-meta">飞书 · 2026-01</span></li>
+        <li><a href="https://www.feishu.cn/product/wiki" target="_blank" rel="noopener noreferrer">飞书知识库：AI 赋能的企业级结构化知识管理工具</a><span class="src-meta">飞书 · n.d.</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-knowledge.html">知识与上下文</a><a href="rag.html">RAG 检索</a><a href="collab-entry.html">协作入口</a><a href="team-memory-skill.html">团队记忆 / Skill</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

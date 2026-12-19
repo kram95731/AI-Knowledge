@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交接 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="交接是在 Agent 之间、Agent 与人之间转移任务的过程，交付的是目标、上下文、产物与责任，而不只是一句转交说明。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">交接</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>交接</h1>
+    <p class="lede">交接是在 Agent 之间、Agent 与人之间转移任务的过程，交付的是目标、上下文、产物与责任，而不只是一句转交说明。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">上下文</span><span class="tag">产物</span><span class="tag">责任移交</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>任务换手处最容易丢信息。交接若只靠聊天记录或一句「你来处理」，接手者要么重复劳动，要么在缺失前提上继续推进。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>交接丢失的是上下文</h3>
+          <p>多 Agent 系统的失败常出在交接：子 Agent 的工作成果若只以长对话传递，会被压缩、遗漏或误读。Anthropic 让子 Agent 把长产物写入文件、只回传引用与摘要，主管再据此整合，减少跨 Agent 的信息损耗，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>交接同时是责任转移</h3>
+          <p>谁在什么条件下把任务交给谁、接手者承诺什么，必须明确，否则任务会停在两个角色之间无人负责。CrewAI 以角色定义职责、以 Flows 定义事件顺序，说明交接需要结构化的角色与触发条件，而不是口头约定，见 <a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a>。</p>
+        </li>
+        <li>
+          <h3>人机交接要有恢复路径</h3>
+          <p>Agent 把任务交给人工时，应同时交出当前状态、已完成项、待决问题与恢复入口；人工处理完还要能交回 Agent 继续。Temporal 的持久执行把人审做成流程原语，人工介入后可以从原状态继续，而不是重跑整条流程，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>交接是任务所有权的转移，包含目标、约束、上下文、产物、未决项、下一责任人与回交条件。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>交接包：六类要素</h3>
+          <p>一份完整交接包包括当前目标与约束、必要上下文（含来源与结论）、已产出产物及其位置、未决问题与假设、下一责任人与期限、以及什么条件下交回。缺项由接手方拒收或列为待补，不应默认对方知道，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>产物传递用引用</h3>
+          <p>长文档、代码变更与数据结果应以文件、链接或版本标识传递，交接包只带摘要与定位信息，避免在对话中复制导致版本不一致。Anthropic 的研究系统让子 Agent 把长产物写入文件、只回传引用，是降低传话损耗的直接做法，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>交接触发与回交</h3>
+          <p>交接由事件触发：子任务完成、能力不匹配、权限不足、异常升级、需要人审。回交时说明结果与变更；人机交接还要记录谁接受、何时接受。Microsoft Agent Framework 把交接作为一等编排原语，便于把触发与回交写进流程，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>先把交接包格式定下来，再把它绑定到流程中的具体触发点与责任人。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>定义统一的交接包格式</h3>
+          <p>交接包用固定字段描述：任务目标与约束、输入与来源、已完成产物及版本、未决问题、风险、下一责任人、验收标准与期限。字段简单明了，可以由 Agent 生成、由接手方校验，也便于写入回执留档，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>产物落盘，对话只传引用</h3>
+          <p>要求长产物写入指定目录或文档系统并生成版本号，交接包携带引用与摘要；代码类任务附分支与提交，数据类附查询与快照。这样接手方能验证来源，也避免同一结论在多次转述中失真，参考 Anthropic 的子 Agent 文件回传做法，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>把交接写进流程触发点</h3>
+          <p>在编排图中标注哪些节点会产生交接：子任务结束、打回重做、升级人工、审批通过后继续。每个触发点指定发送方、接收方、超时与拒收规则；接收方未在时限内确认时，任务回到发送方或升级，而不是悬空，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>记录接受与回交</h3>
+          <p>交接完成以接收方确认开始，以回交说明结束；记录内容包括时间、接手人、承诺的处理范围与回交结果。CrewAI 的 Flows 以事件驱动步骤流转，补上人工 HITL 与追踪，可作为实现交接确认与审计的参考，见 <a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 的状态与检查点让任务在节点间转移时保留完整上下文，交接不会因进程中断丢失；LangChain 1.0 在 Agent 循环中内置人工介入与摘要中间件，便于在交接时压缩必要信息。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Agent Framework 1.0 将交接（handoff）作为编排原语，支持把会话与任务转给另一个 Agent；配合 Foundry 的托管、身份与追踪，可记录交接对象与上下文，适合需要明确责任边界的企业流程。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>CrewAI 以角色化 Crew 定义各 Agent 的职责委派，任务在角色间按顺序或事件传递；AMP 平台提供实时追踪、A2A 互操作与 HITL 管理，适合把交接与人工介入放进同一套可观测平台。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>Temporal 的持久工作流在等待人工输入或外部事件时保存状态，交接后可从原步骤继续；重试、超时与补偿是原语，2026 年提供 OpenAI Agents SDK 集成，适合跨系统、跨天的人机交接。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>Dify 工作流以节点连接传递变量与文件，条件分支与人工审核节点可作为交接点；New Agent 让交接中的 Agent 配置可复用，企业版支持私有化与审计，适合把交接规则做成可视化流程并逐步交给 Agent。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>用固定模板和可版本化的产物位置替代口头转交，让每次交接都可确认、可回交。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>用固定模板取代口头转交</h3>
+          <p>为内部的 Agent 交接与人审交接各定一份模板：目标、输入、产物引用、未决项、下一责任人与期限。模板在协作工具里可直接填写，拒绝以聊天记录代替；先强制使用两周，再根据缺项统计精简字段。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>长产物一律写入可版本的位置</h3>
+          <p>PRD、方案、代码与数据结果统一落到团队文档或仓库，交接只带链接与摘要；版本变化时通知接手方。这样既减少重复劳动，也让「谁基于哪个版本做的判断」有据可查。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>记录接受与回交，避免任务悬空</h3>
+          <p>每次交接都要求接手方确认，超过时限未确认则退回发送方或升级；回交时写明处理结果与剩余问题。把交接记录纳入任务回执，后续排查「任务停在谁那里」时不必翻聊天记录。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph: Agent Orchestration Framework for Reliable AI Agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="orchestration-supervisor.html">主管 Agent</a><a href="orchestration-checkpoint.html">状态与检查点</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

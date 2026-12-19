@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汇合与冲突裁决 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="汇合把并行分支的结果合成一份可交付答案，并处理重复、矛盾与缺口。汇合规则若不在并行前写好，汇总就会变成各说各话。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">汇合与冲突裁决</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>汇合与冲突裁决</h1>
+    <p class="lede">汇合把并行分支的结果合成一份可交付答案，并处理重复、矛盾与缺口。汇合规则若不在并行前写好，汇总就会变成各说各话。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">合并</span><span class="tag">去重</span><span class="tag">冲突裁决</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>多个分支给出不同结论时，汇总比执行更难。没有明确的合并与裁决规则，结果会被最晚返回或最自信的分支主导。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>重复与矛盾必然出现</h3>
+          <p>并行分支常带回重复信息与相互冲突的结论。Anthropic 在多 Agent 研究系统中要求主管明确分工、避免重复搜索，并让子 Agent 只回传引用；即便如此，汇总仍要由主管统一核对，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>汇合决定质量而非速度</h3>
+          <p>并行缩短的是执行时间，交付质量却由汇合决定。若汇总只是把各分支文字拼接，读者无法判断哪条结论可靠。汇合步骤必须做去重、对照来源、标注证据与未决项，并把冲突显式记录下来，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>冲突需要可追责的裁决</h3>
+          <p>冲突时，不让模型自己投票了事。裁决需要规则（来源可信度、时效、权限范围）与责任人，高风险结论应由人工确认。Microsoft Agent Framework 的群聊与交接原语为多 Agent 汇总提供结构，但裁决规则仍要团队自己定义，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>汇合是对并行产物做收集、去重、对齐、冲突裁决并形成单一交付物的步骤，附带缺口清单与证据索引。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>合并的三种结果</h3>
+          <p>汇合后可能出现三类结果：可合并的一致结论、需要取舍的矛盾、以及没有分支覆盖的缺口。对一致结论保留来源；对矛盾列出各方主张与证据，按规则裁决或升级；对缺口显式标注并决定补做还是接受，不允许静默省略，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>裁决依据：来源、时效、权限</h3>
+          <p>裁决规则应事先约定：哪类来源优先、信息多久失效、哪个系统是权威、谁有权做最终决定。规则越具体，冲突越少落到个人偏好；过程与依据要写进回执，Microsoft Agent Framework 的群聊、交接模式让多方结果汇入同一上下文，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+        <li>
+          <h3>输出格式与证据索引</h3>
+          <p>汇合结果要有固定结构：结论、依据、冲突点、未决项、负责人。每条结论附来源链接或文件引用，冲突点写明各方立场与处理方式。固定格式让下游与人工能快速复核，也让同一流程可以接入自动评估，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>汇合规则要在并行开始前写定：谁收集、按什么对齐、冲突交给谁、缺口如何标注。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先定统一的结果模式</h3>
+          <p>在并行前定义每个分支必须返回的字段：结论摘要、证据引用、置信度或完成度、未覆盖范围、需要的后续动作。字段一致才能自动对齐与去重；否则汇合只能靠模型自由总结，既慢又难验证，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>对齐与去重按实体而非文字</h3>
+          <p>去重按实体与来源对齐，而不是按文本相似度：同一需求、同一缺陷、同一数据项只保留一条，并合并其证据。重复信息保留最完整来源，冲突信息并列展示；LangGraph 的状态图让各分支结果写入结构化状态字段，便于逐项合并，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>冲突按规则升级而非投票</h3>
+          <p>预先定义冲突等级：低风险结论按来源与时效规则裁决，中等冲突由主管 Agent 复核证据，高风险冲突（涉及范围、预算、对外承诺）直接升级给人。裁决人与依据写入回执；Temporal 的持久执行保证升级期间流程可暂停、恢复并保留状态，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>把缺口显式交付</h3>
+          <p>汇合时逐项核对验收清单，标记哪些要求没有分支覆盖；缺口要么触发补做子任务，要么在交付物中写明未完成原因与影响。禁止用推测填补缺口。Microsoft Agent Framework 的顺序与并行原语适合把汇合集成为流程中的固定步骤，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 用共享状态图让并行分支把结果写入同一状态对象，再由汇合节点读取与整理；检查点保存中间状态，便于比较不同分支并重放汇合逻辑，适合需要显式定义合并结构的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Agent Framework 1.0 的群聊与交接模式让多个 Agent 的结果进入同一会话或由 Agent 依次处理；Foundry 的追踪与身份能力帮助记录谁在何时做出裁决，适合需要把汇总与追责一起设计的企业。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>CrewAI 的 Crew 以角色分工产出内容，再由流程或管理者角色整合；Flows 支持按事件顺序汇总结果。AMP 提供实时追踪与评估，适合业务侧快速搭建汇总流程，但冲突裁决规则需团队自行补充。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>Temporal 让汇合成为工作流中的确定性步骤：等所有或部分 Activity 完成后，按定义好的规则处理结果；重试、超时与人工介入都是原语，适合汇合期间需要等待审批或补做数据的场景。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>Dify 工作流支持将多个分支的输出汇入同一节点做变量聚合，再经人工审核或后续节点处理；New Agent 让汇总节点可以调用带工具与 Skill 的 Agent，2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>汇合从一份验收清单与一张冲突裁决表开始，先把 Q3 PRD 的合并做对。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>为 PRD 汇合定一份清单</h3>
+          <p>Q3 PRD 的各分支结果汇合时，逐项核对目标用户与场景、范围与优先级、里程碑、依赖与风险、验收标准、未决问题。每项标注来源分支与证据；缺失项列成缺口清单，不合并成笼统的「已完成」。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>冲突回到规则和责任人</h3>
+          <p>预先列出常见冲突及裁决人：范围分歧由产品负责人、排期分歧由研发负责人、安全与合规分歧由对应责任人。主管 Agent 只整理冲突与证据，不做最终决定；裁决结果写回任务状态，供后续引用。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把汇合结果做成可评估样本</h3>
+          <p>保留每次汇合的输入摘要、裁决依据与最终结论，定期抽查是否存在漏项与错误合并；把典型冲突整理成评测样本，用于回归测试汇合规则与提示。评测通过后再调整规则，避免凭感觉改动。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph: Agent Orchestration Framework for Reliable AI Agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="orchestration-parallel.html">并行执行</a><a href="orchestration-supervisor.html">主管 Agent</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

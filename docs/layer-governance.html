@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连接与治理 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="连接层决定 Agent 能碰到哪些系统，治理层决定这些动作是否被允许、被记录、被追责。两者必须一起设计：工具可见、动作可控、结果可审计，Agent 才能从演示走进 Q3 PRD 这类真实交付。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <span class="current">连接与治理</span><span class="sep">/</span>
+      <span class="current">连接与治理</span>
+    </div>
+    <div class="eyebrow">06 / CONNECT &amp; GOVERN · LAYER</div>
+    <h1>连接与治理</h1>
+    <p class="lede">连接层决定 Agent 能碰到哪些系统，治理层决定这些动作是否被允许、被记录、被追责。两者必须一起设计：工具可见、动作可控、结果可审计，Agent 才能从演示走进 Q3 PRD 这类真实交付。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-governance.html">连接与治理</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">可读</span><span class="tag">可写</span><span class="tag">可控</span><span class="tag">可审计</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 从演示走向交付后，风险不再来自模型答错，而来自它能碰到真实系统、能替人做决定。可控与可审计必须先补齐，能力才敢开放。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>工具开放速度超过权限治理</h3>
+          <p>MCP 在 2025 年 12 月捐给 Linux 基金会下的 Agentic AI Foundation，规范也按无状态与版本协商演进，公开 Server 与接入客户端持续增加（<a href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Anthropic 公告</a>、<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP 规范</a>）。工具变得可发现、可组合，也意味着一次配置就能让 Agent 触达多个业务系统，默认权限、调用记录与写操作审批必须同步长出来。</p>
+        </li>
+        <li>
+          <h3>写操作把演示变成事故</h3>
+          <p>OWASP 把提示注入与过度代理列为 LLM 应用的关键风险：模型可能被工具返回内容影响，进而调用超出任务需要的动作（<a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a>）。在 Q3 PRD 链路里，建缺陷、提 MR、改状态都是写操作，一次误调用就会污染真实数据。读操作可以放开，写操作必须限权、限时、留审批。</p>
+        </li>
+        <li>
+          <h3>监管与客户都要证据链</h3>
+          <p>NIST 生成式 AI 概要要求把人工监督、风险记录与持续监控制度化，EU AI Act 对高风险系统明确要求适当的人类监督（<a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST AI 600-1</a>、<a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">EU AI Act</a>）。客户和审计问的不是有没有用 AI，而是谁批准了这次变更、依据什么、能否回放。缺少审计事件流，能力越强越难通过评审。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>这一层由两个平面组成：连接平面把系统动作收成工具，治理平面用身份、策略、审批和审计约束每一次调用。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>连接平面与治理平面</h3>
+          <p>连接平面以 MCP Server 为载体，把 Jira、Git、飞书、测试平台的动作描述成 tools、resources 与 prompts，供 Agent 发现和调用（<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP 规范</a>）。治理平面不执行业务动作，只回答三个问题：谁被允许调用、什么情况需要人签字、调用后留下什么证据。两个平面共用同一份工具清单和调用标识，才能做到按动作授权。</p>
+        </li>
+        <li>
+          <h3>身份、策略、审批、审计</h3>
+          <p>身份侧给 Agent 独立账号而不是借用个人令牌，Microsoft 用 Entra Agent ID 配合条件访问与 Agent 注册表管理自主系统（<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">Microsoft AI 安全更新</a>）。策略侧定义读写范围与数据边界，审批侧把高风险动作挂到责任人和时限，审计侧记录入参、结果与签核。IBM 把 Agent 行为监控与安全指标并入治理控制台，说明这四件事正在合成一个操作面（<a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">IBM</a>）。</p>
+        </li>
+        <li>
+          <h3>边界在通路，不在业务</h3>
+          <p>这一层不实现 PRD 生成、代码编写或模型路由，也不替业务判断优先级，只保证所有外部动作走同一条通路。交付物有四类：带策略的 MCP Server 清单、Agent 身份与权限矩阵、高风险动作的审批卡片、可回放的标准 trace（<a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">OTel GenAI</a>）。有了它们，上层 Agent 才能被放心授权。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一层回答：如何把工具接进来，同时让每次调用可授权、可审查、可追溯。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>把工具接入收敛到 MCP</h3>
+          <p>MCP 已从 Anthropic 的开源项目变成厂商中立标准：2025 年 12 月捐给 Linux 基金会下的 Agentic AI Foundation，ChatGPT、Cursor、Gemini、Microsoft Copilot 等均已接入（<a href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Anthropic 公告</a>、<a href="https://github.com/modelcontextprotocol/registry" target="_blank" rel="noopener noreferrer">MCP Registry</a>）。2026 年 7 月版规范改为无状态、以 server/discover 协商版本（<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP 规范</a>）。企业不应再把接入写成点对点脚本，而应统一为可发现、可版本化的 Server。</p>
+        </li>
+        <li>
+          <h3>权限跟着 Agent 身份走</h3>
+          <p>Agent 需要独立身份，而不是借用某个人的长期令牌。Microsoft 在 2025 年把 Entra Agent ID 做成 Agent 目录，并用条件访问、Agent 注册表和风险检测覆盖自主系统；Copilot Studio 接 MCP 时提供 API Key 或 OAuth 2.0，并受 Power Platform 数据策略约束（<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">Microsoft AI 安全更新</a>、<a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent" target="_blank" rel="noopener noreferrer">Copilot Studio 文档</a>）。我们的平台应默认按人、Agent、工具三层发放最小权限，写操作再单独收口。</p>
+        </li>
+        <li>
+          <h3>高风险动作留人类签字</h3>
+          <p>Agent 可以自动起草，但涉及对外发布、权限变更、数据删除的动作必须有明确的人类责任点。NIST 生成式 AI 概要不只要求评测，也要求记录人机分工与监督安排；EU AI Act 对高风险系统明确要求适当的人类监督（<a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST AI 600-1</a>、<a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">EU AI Act</a>）。落到 Q3 PRD，就是 PRD 定稿、工单关闭、代码合并三类动作各自指定签核人，并留下可回放的审批记录。</p>
+        </li>
+        <li>
+          <h3>用审计和观测闭环证明</h3>
+          <p>治理不是一张制度表，而是可查询的事件流。微软 Purview 已把 DLP、内部风险和审计扩展到 Agent，IBM watsonx.governance 则把 Agent 行为监控与安全指标并到一个控制台（<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">Microsoft</a>、<a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">IBM</a>）。连接层应统一产生调用链、工具入参、模型用量和审批结果，最好遵循 OpenTelemetry GenAI 语义约定，才能按人、Agent、项目还原一次交付（<a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">OTel GenAI</a>）。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、企业客户覆盖与 2025–2026 市场声量选五家代表性厂商，同时覆盖连接与治理两类布局，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft 把连接与治理分到两套平面：Power Platform/Copilot Studio 负责连接器、MCP 接入与数据策略，Purview 负责 DLP、审计与 AI 合规，Entra Agent ID 提供 Agent 身份与条件访问。Agent 365 作为统一控制面，适合 Microsoft 365 用户。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">What&#39;s new in Microsoft AI security ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Salesforce 的路径是把集成资产变成 Agent 能力：MuleSoft 用 MCP Connector 将任意 API 与应用转为 MCP 工具，Flex Gateway 为 MCP 提供安全与标准化通信，并支持 A2A；Agentforce 3 原生接 MCP，让 Agent 在受控范围内跨系统执行。</p>
+            <div class="vendor-source">来源：<a href="https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/" target="_blank" rel="noopener noreferrer">New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>IBM</h3>
+            <p>IBM 以 watsonx.governance 为企业提供统一的 AI 治理台：2025 年 10 月宣布引入 Agent Monitoring and Insights，跟踪 Agent 决策、行为与工具级评测，并把 Guardium AI Security 的漏洞、提示注入等指标并入控制台，面向受监管行业的审计与风险管理。</p>
+            <div class="vendor-source">来源：<a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">Agent monitoring and insights plus security metrics in watsonx.governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>ServiceNow</h3>
+            <p>ServiceNow 用 AI Control Tower 统一清点、治理原生与第三方 Agent、模型和工作流，内置 GRC、风险管控与实时报表；AI Agent Fabric 以 MCP/A2A 连接跨厂商 Agent，AI Agent Orchestrator 负责编排，定位是“数字劳动力”的管理层。</p>
+            <div class="vendor-source">来源：<a href="https://newsroom.servicenow.com/press-releases/details/2025/ServiceNow-Launches-AI-Control-Tower-a-Centralized-Command-Center-to-Govern-Manage-Secure-and-Realize-Value-From-Any-AI-Agent-Model-and-Workflow/default.aspx" target="_blank" rel="noopener noreferrer">ServiceNow Launches AI Control Tower, a Centralized Command Center to Govern, Manage, Secure, and Realize Value From Any AI Agent, Model, and Workflow ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Workato</h3>
+            <p>Workato 把 Enterprise MCP 建在自动化平台上：已有 API Recipe 与项目资产可转成 MCP Server，2026 年 1 月推出首批预置 MCP 100，带企业 SSO、Workato Identity、RBAC、策略与审计；定位是让企业把既有自动化资产开放给第三方 Agent。</p>
+            <div class="vendor-source">来源：<a href="https://www.workato.com/product-hub/product-scoop-january-2026/" target="_blank" rel="noopener noreferrer">Product Scoop - January 2026 ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对我们的小团队，连接与治理是同一条产品线：先把 Q3 PRD 链路上的四个系统接稳，再把权限、审批和审计做成默认能力。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>从研发四件套连接器做起</h3>
+          <p>不要做通用 iPaaS。先把 Q3 PRD 实际用到的四类系统做成官方连接器：Jira 读写需求与缺陷、Git 读写分支与 MR、飞书收发消息与文档、测试平台触发用例并回收结果。每个连接器只开放明确动作，写操作默认需要审批，并用同一套 MCP 描述让 Agent 发现。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把审批记录写进团队记忆</h3>
+          <p>每次写回 Jira/Git 的结果、谁批准的、依据哪条权限，都应写进团队记忆，而不是留在聊天记录里。Agent 下次处理同类 PRD 时能引用上一次的审批与回滚记录，治理数据反过来成为上下文，减少重复确认。这比单独做一个合规台账更贴近研发日常。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用“可回放交付”作为治理卖点</h3>
+          <p>对研发负责人，最有说服力的不是合规清单，而是任意一次 Q3 PRD 交付都能回放：谁发起了什么、Agent 调了哪些工具、模型花了多少、谁在何时签核。用 OpenTelemetry GenAI 语义约定采集，再把审批结果挂到同一条 trace 上（<a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">OTel GenAI</a>），就能把可控、可审计变成可演示的能力。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Donating the Model Context Protocol and establishing the Agentic AI Foundation</a><span class="src-meta">Anthropic · 2025-12</span></li>
+        <li><a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">Model Context Protocol 规范（2026-07-28）</a><span class="src-meta">Model Context Protocol · 2026-07</span></li>
+        <li><a href="https://github.com/modelcontextprotocol/registry" target="_blank" rel="noopener noreferrer">MCP Registry</a><span class="src-meta">Model Context Protocol · n.d.</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">What&#39;s new in Microsoft AI security</a><span class="src-meta">Microsoft Learn · 2026-05</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent" target="_blank" rel="noopener noreferrer">Connect your agent to an existing Model Context Protocol (MCP) server</a><span class="src-meta">Microsoft Learn · 2026-11</span></li>
+        <li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (NIST AI 600-1)</a><span class="src-meta">NIST · 2024-07</span></li>
+        <li><a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">AI Act</a><span class="src-meta">European Commission · 2026-11</span></li>
+        <li><a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">Agent monitoring and insights plus security metrics in watsonx.governance</a><span class="src-meta">IBM · 2025-10</span></li>
+        <li><a href="https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/" target="_blank" rel="noopener noreferrer">New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation</a><span class="src-meta">Salesforce · 2025-06</span></li>
+        <li><a href="https://newsroom.servicenow.com/press-releases/details/2025/ServiceNow-Launches-AI-Control-Tower-a-Centralized-Command-Center-to-Govern-Manage-Secure-and-Realize-Value-From-Any-AI-Agent-Model-and-Workflow/default.aspx" target="_blank" rel="noopener noreferrer">ServiceNow Launches AI Control Tower, a Centralized Command Center to Govern, Manage, Secure, and Realize Value From Any AI Agent, Model, and Workflow</a><span class="src-meta">ServiceNow · 2025-05</span></li>
+        <li><a href="https://www.workato.com/product-hub/product-scoop-january-2026/" target="_blank" rel="noopener noreferrer">Product Scoop - January 2026</a><span class="src-meta">Workato · 2026-01</span></li>
+        <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">Generative AI semantic conventions</a><span class="src-meta">OpenTelemetry · 2026</span></li>
+        <li><a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a><span class="src-meta">OWASP Gen AI Security Project · 2025</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="connectors-tools.html">连接与工具</a><a href="ai-governance.html">治理</a><a href="observability.html">可观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

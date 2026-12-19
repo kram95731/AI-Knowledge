@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重试与恢复 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="重试与恢复管理 Agent 任务的重试预算、退避、超时、幂等与断点续跑；它把失败从终点变成有边界的下一步。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">重试与恢复</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>重试与恢复</h1>
+    <p class="lede">重试与恢复管理 Agent 任务的重试预算、退避、超时、幂等与断点续跑；它把失败从终点变成有边界的下一步。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">重试</span><span class="tag">恢复</span><span class="tag">退避</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 调用外部模型与工具，失败是常态。没有预算与断点，重试会放大成本，恢复会从零开始。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>失败是常态，重试要有边界</h3>
+          <p>工具超时、限流与模型格式错误都会发生，无限重试会把小故障放大成费用与延迟事故。需要按任务设次数、退避与预算上限；Temporal 把自动重试、超时与人工介入做成持久执行原语，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>恢复不等于从头重跑</h3>
+          <p>长任务重跑会重复检索、重复写文件，甚至重复发消息。恢复要基于检查点续跑，并保证写入幂等；Anthropic 的多 Agent 研究系统把计划保存在外部存储、由子 Agent 回传结果，说明状态外置是恢复的前提，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>把失败路径留成证据</h3>
+          <p>每次重试的决定、间隔与结果都应写回 trace 与回执，否则团队不知道哪些失败来自偶发、哪些来自配置。Datadog 的观测关联错误工具调用与死循环，可用于区分重试与真正修复，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>重试与恢复是编排与观测的交界：它规定何时重试、如何退避、从哪续跑、何时升级；产出是任务最终状态与失败记录。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>重试策略的四个参数</h3>
+          <p>至少定义可重试错误、最大次数、退避方式与总预算。对模型限流用指数退避加抖动，对参数错误直接失败；工具调用需带幂等键。Temporal 把这些控制做成任务代码之外的原语，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>检查点保存什么</h3>
+          <p>检查点要保存已完成步骤、中间产物、工具返回摘要、待审批项与上下文位置；恢复时只重放未完成部分。检查点过大反而拖慢写入，应保存引用与摘要；编排层的检查点与这里共用一套格式，参考 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a> 的计划与记忆做法。</p>
+        </li>
+        <li>
+          <h3>重试的升级与降级</h3>
+          <p>达到重试上限、连续同类错误或等待超过时限时应停止重试，升级给人或降级到确定性流程。升级要带已尝试路径与建议下一步；Datadog 的观测能指出死循环与错误工具调用，帮助判断是否该降级，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地时先定义错误分类，再把重试参数写进任务模板，最后让检查点与幂等写入成为默认能力。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>按错误类型分流</h3>
+          <p>先枚举可重试、不可重试与需人工三类错误：限流、超时、临时网络属于第一类，权限与参数错误属于第二类，数据冲突与审批阻塞属于第三类。每类绑定处理动作与预算，避免统一无脑重试；Temporal 的重试与超时原语可作为状态机骨架，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>检查点外置、写入幂等</h3>
+          <p>把步骤状态与中间产物写入持久存储，每次写入带任务 id 与步骤幂等键；恢复时先核对已提交结果再继续。Anthropic 的多 Agent 系统把计划与子任务结果放到上下文之外，正是为了压缩上下文并支持续跑，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>记录每次尝试并设置熔断</h3>
+          <p>每次重试写入 trace 事件，记录原因、等待时长与结果；同一任务在窗口内失败次数超阈值即熔断并升级。超时与人工升级应进入通知渠道并留下事件记录，相关做法可参考 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a> 与 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 的 trace 保留每一步与重试记录，Engine 在 2026 年自动发现问题、生成修复并监控回归；适合把失败与修复过程放在同一视图里核对。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 记录模型调用与提示版本，可自托管或云用；AI Gateway 将每次调用落成可检索 trace，便于追查重试由限流还是工具错误触发。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 用 Signal 持续审查生产 trace、聚类失败并给出根因，Agent-as-Judge 生成新评估信号；重试后仍失败的样本可直接进入调查。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>Datadog 的 AI Agent Monitoring 关联延迟、错误工具调用、死循环与成本，能在交互图里看到重试发生在哪个节点；底层基于 OpenTelemetry。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 把 trace、在线评估与数据集放在同一工作流，重试后的结果可以与修复前版本并排比较；Discover 用于发现反复出现的问题模式。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先给最常失败的三类研发任务设重试预算，再把检查点与幂等做成默认能力。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先给三类任务设重试预算</h3>
+          <p>为检索类、代码生成类与审批类任务分别设定重试次数、超时与预算上限，并在看板标出已消耗预算；超过预算自动升级，不再静默重试。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>检查点进入任务模板</h3>
+          <p>把检查点写入与幂等键设为任务模板的默认字段，恢复时由编排读取上次检查点，失败时先核对已提交步骤再继续；禁止 Agent 自行决定是否从头重跑。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把重试轨迹计入成本与质量</h3>
+          <p>统计每次重试带来的 token、费用与延迟增量，并把反复重试的任务列入失败样本；长期重试但最终成功的任务同样需要复盘，避免用重试掩盖配置问题。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Agent Observability | LLM Observability | Datadog</a><span class="src-meta">Datadog · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway</a><span class="src-meta">Langfuse · 2026-11</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI</a><span class="src-meta">Braintrust · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-observability.html">运行观测</a><a href="orchestration-checkpoint.html">状态与检查点</a><a href="orchestration-escalation.html">异常升级</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

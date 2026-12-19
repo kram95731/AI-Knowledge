@@ -1,0 +1,2013 @@
+[
+  {
+    "slug": "orchestration-task-decomposition",
+    "title": "任务拆解",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["子任务", "输入输出", "验收标准"],
+    "lede": "任务拆解把一句模糊目标变成若干边界清晰、可独立验收的子任务。拆得好，路由、并行与汇合才有意义；拆得差，多 Agent 只是在放大混乱。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "任务拆解失败是所有编排事故的源头。子任务边界不清，后续的路由、并行与验收都会失真。",
+      "points": [
+        {
+          "title": "边界不清导致重复劳动",
+          "body": "Anthropic 的多 Agent 研究系统要求主管先明确分工、写清每个子 Agent 的搜索方向，否则子 Agent 会重复搜索同一问题。拆解的第一产出不是任务列表，而是彼此不重叠的职责边界，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "拆解也是上下文裁剪",
+          "body": "单个 Agent 的上下文窗口有限，拆解时每个子任务只需携带完成它所需的材料、约束与既有结论，长产物写入文件、只回传引用。Anthropic 的多 Agent 系统正是用这种分工把研究任务摊到多个窗口里，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "可验收才能触发退回",
+          "body": "没有验收标准的子任务无法判断是否完成，也无法触发退回与升级。Temporal 把每个 Activity 的输入、输出与失败边界显式定义，使工作流的每一步都能被重试或替换；拆解时写清输入输出与验收标准，是后续自动化的前提，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "任务拆解是把目标转成子任务清单的过程，交付物是每个子任务的目标、输入、输出、验收标准与依赖关系。",
+      "points": [
+        {
+          "title": "四要素：目标、输入、输出、验收",
+          "body": "合格子任务至少写清四件事：目标、开始前必须拿到的输入、产物形态、验收标准。缺项时执行者只能猜测，主管也难以判断该退回还是升级。Microsoft Agent Framework 用独立 Agent 与消息契约承载子任务，便于验收，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "边界划分与依赖排序",
+          "body": "拆解要回答两个结构问题：子任务之间是否重叠、哪些必须串行。重叠会带来重复劳动与冲突，隐含依赖会让并行结果互相失效。把可并行的部分标出来，把必须等待的依赖写成显式前置条件，后续的路由与并行才有依据，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "拆解粒度与停止条件",
+          "body": "粒度过粗，执行者仍要面对多步决策；粒度过细，协调开销会超过执行成本。判断标准是子任务能由单个 Agent 在一个上下文窗口内完成，并能独立验收。同时要给拆解本身设停止条件，例如达到最大子任务数或预算上限即转人工，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "从 Q3 PRD 这类真实研发任务开始，把拆解写成可执行、可验收、可回退的步骤。",
+      "steps": [
+        {
+          "title": "从交付物倒推任务树",
+          "body": "先写清最终交付物，即一份可评审的 Q3 迭代 PRD 与配套验收清单，再倒推需要的中间产物：需求澄清结论、范围与优先级、里程碑与依赖、风险与验收标准。任务树按产物而非按角色划分，可以避免出现「某人负责思考」这类无法验收的节点，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "为每个子任务写验收清单",
+          "body": "每个子任务都要附一份可判定的验收清单：产出文件、必须包含的字段、需要引用的信息来源、以及谁有权签核。清单同时是失败时退回的依据，应随任务一起分发；LangGraph 的显式状态与检查点让每一步的输入输出都可追溯，便于对照清单核验，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "显式标注依赖与并行候选",
+          "body": "拆解时标记每个子任务的前置条件、可并行对象与预计时长。只有互不依赖且输入已就绪的节点才可并发，依赖未满足的节点应等待而不是空转。CrewAI 的事件驱动 Flows 与 Microsoft Agent Framework 的编排原语都要求先定义步骤关系，再交给运行时调度，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "设拆解上限并允许退回",
+          "body": "给拆解设置边界：最多拆出多少子任务、每层拆到多细、超过预算或无法判定时转人工。验收不通过的子任务应退回执行者并附缺失项，而不是让主管自行补写或宣布完成；Temporal 的持久执行让人工介入与重试成为流程原语，退回与接手都能留下记录，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 用显式状态图与节点定义任务边界，每个节点声明输入输出并共享图状态；LangChain 1.0 的中间件把子任务执行与人工介入串在同一运行里，适合把拆解结果直接落成可运行图。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊做成统一编排原语；配合 Foundry 的托管与追踪，可把拆出的子任务映射为独立 Agent 或步骤，适合 Azure 上的多 Agent 分工。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 以角色化 Crew 与事件驱动 Flows 组织任务，流程中的每个步骤可定义目标与期望输出，适合把研发流程拆成有明确职责与验收标准的小任务；其 AMP 平台补充部署、实时追踪与评估，让拆解后的执行可观测。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 把工作流拆成可持久化的 Activity，每一步的输入输出显式定义、失败可重试；2026 年提供 OpenAI Agents SDK 集成，适合把跨天研发流程中的子任务做成可恢复、可由人接手的步骤。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流把任务拆成可视化节点，每个节点可单独配置输入输出与错误处理；2026 年 8 月重构的 New Agent 支持把模型、提示、Skill 与工具配置复用到 Agent Task，便于先拆解流程、再把节点交给 Agent。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先把 Q3 PRD 拆成可验收工单，跑通输入输出与验收标准，再谈自动调度。",
+      "items": [
+        {
+          "title": "先写 Q3 PRD 的任务树",
+          "body": "从 Q3 迭代 PRD 入手，按产物拆成需求澄清、范围与优先级、里程碑与依赖、风险与验收四类子任务；每个子任务写清输入、输出与验收清单，并指定负责人是 Agent 还是人。先用一张表跑通，再考虑并行与自动调度。"
+        },
+        {
+          "title": "给拆解结果加前置校验",
+          "body": "在任务进入执行队列前做一次自动检查：子任务是否重叠、输入是否齐备、验收清单是否可判定、依赖是否成环。检查不通过就打回拆解人，而不是让执行 Agent 自行补全；这样能把大部分返工挡在调用模型之前，也便于积累拆解模板。"
+        },
+        {
+          "title": "把拆解规则沉淀成模板",
+          "body": "把 PRD、缺陷修复、发布检查等常见任务的拆法固化为模板，模板包含原子任务、输入输出字段与验收清单，并随版本发布。新任务先套模板再人工调整，拆解质量就有了基线，也便于用历史回执评估哪个模板真正减少了返工。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-routing", "orchestration-supervisor"]
+  },
+  {
+    "slug": "orchestration-routing",
+    "title": "路由",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["分发规则", "复杂度", "权限"],
+    "lede": "路由决定一件事该交给谁：按任务类型、复杂度、成本或权限，把请求分发给合适的 Agent、流程或人。分错对象，后面的并行与验收都无从谈起。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "多个 Agent 并存时，第一道岔路口就是路由。分发规则不清，强模型做小事、弱模型接难题、越权操作都会发生。",
+      "points": [
+        {
+          "title": "按类别处理是成本控制",
+          "body": "Anthropic 把路由归为一种基础工作流模式：先用模型或规则对输入分类，再交给对应的专门处理链路；简单查询走轻量路径，复杂任务才进入长流程。这样既缩短延迟，也避免为每个请求都调用最贵的模型，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "权限决定能路由到谁",
+          "body": "路由不只是能力匹配，也是权限边界。涉及生产数据、对外发布与密钥的操作，只能交给被授予相应权限的 Agent，或直接转人工。CrewAI 的企业平台以 RBAC 与 Agent Control Plane 管理谁能调用什么，说明路由需与身份、权限一起定义，见 [CrewAI AMP](https://docs-platform.crewai.com/platform/en/introduction)。"
+        },
+        {
+          "title": "分类边界会随需求漂移",
+          "body": "路由规则上线后会遇到新任务类型与语义漂移，固定关键词很快失效。Gartner 在 2026 年的 AI Agent 管理平台评估中把发现、可观测与治理列为选型维度，Dify 以开源平台入选；路由因此需要可观测的命中率与转人工比例，才能持续校准，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "路由是按规则把任务分发给执行者的组件，规则来源包括意图分类、显式标签、复杂度判断、预算与权限校验。",
+      "points": [
+        {
+          "title": "三层判断：类型、难度、权限",
+          "body": "一次路由至少做三层判断：任务属于哪一类、难度与风险有多高、调用者与执行者是否具备所需权限。类型决定候选 Agent，难度决定用哪一档模型与是否拆分，权限决定候选是否合法。三层都通过才分发，否则转人工或返回补充信息，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "规则与模型分类并用",
+          "body": "路由可由规则、分类器或模型判断实现。固定类型适合规则，语义边界模糊的请求适合分类模型，两者都要能解释理由并记录命中路径。Microsoft Agent Framework 1.0 的顺序与交接原语可把路由写成显式分支，或交给模型判断，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "默认路径与兜底",
+          "body": "任何路由都要有兜底：无法分类、置信度不足、候选都不可用或权限不足时，请求不应被静默丢弃，而应进入人工队列并附上已尝试的规则。兜底路径同样要有响应时限与责任人，否则路由的失败会变成无人接手的悬案，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "路由落地要从一张规则表开始，先能解释每一次分发，再逐步引入自动分类。",
+      "steps": [
+        {
+          "title": "先列任务类型与执行者清单",
+          "body": "把团队高频任务列成类型表：需求澄清、方案设计、代码实现、测试、文档、发布审批等；同时列出可用执行者，即各 Agent、流程模板与人，以及它们的能力、权限与成本。类型与执行者的交叉表就是路由规则的起点，可以避免先写复杂分类器、却没有可路由对象的情况，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "把权限校验放在分发之前",
+          "body": "路由命中后、任务发出前，先校验调用者身份与目标执行者的权限，包括数据范围、工具与写操作权限；校验失败时直接转人工审批或返回拒绝原因。CrewAI 在平台层提供 RBAC 与密钥管理，说明权限应独立于提示词实现，不能只靠指令约束，见 [CrewAI AMP](https://docs-platform.crewai.com/platform/en/introduction)。"
+        },
+        {
+          "title": "记录命中路径并设转人工阈值",
+          "body": "每次路由都记录规则或分类器版本、命中分支、置信度、耗时与最终执行者。按类型统计转人工率、误分发与重复分发，把高误判类型改回规则或补充样例；置信度低于阈值一律转人工，而不是让模型猜测，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        },
+        {
+          "title": "为灰度与回退留出开关",
+          "body": "新规则先在小流量试运行，对比旧规则的完成率、成本与人工介入率；出现异常时一键切回旧规则。Microsoft Agent Framework 把顺序、并行、交接等模式纳入统一框架，便于在同一流程里替换路由分支而不用重写整体编排，减少切换成本，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 用条件边与状态图表达路由，节点按当前状态决定下一跳；LangChain 1.0 的中间件可在模型调用与工具调用之间插入护栏与人工介入，适合把复杂分发逻辑写成显式分支，而不是藏在提示词里。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 提供顺序、并行、交接与群聊原语，交接即一种路由：把会话与任务转给具备相应能力的 Agent；配合 Foundry 的身份与追踪，可把路由与权限校验放在同一托管层完成。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 以角色化 Crew 定义各 Agent 的职责，由流程决定任务交给哪位角色；事件驱动 Flows 支持按条件跳转，AMP 平台再叠加 RBAC、密钥管理与 Agent Control Plane，适合按角色与权限分发任务。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 的工作流可根据 Activity 结果决定后续分支，重试、超时与补偿都是原语；2026 年提供 OpenAI Agents SDK 集成，适合把跨系统的路由与等待人审做成持久、可恢复的流程，而不依赖进程内状态。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流用条件分支与分类节点做任务分发，可在同一流程里接入不同模型、工具与人工审核；New Agent 把模型、提示、Skill 与工具配置复用为 Agent Task，适合用低代码维护路由规则并逐步开放给业务团队。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先把研发任务的分发规则写成一张可查的表，再谈自动分类与动态路由。",
+      "items": [
+        {
+          "title": "先建一张研发任务路由表",
+          "body": "把 Q3 迭代 PRD 相关请求分成澄清、设计、实现、测试、发布五类，逐类指定默认执行者、备用执行者与权限要求；表里写清无法分类时的去向。先用人工维护并逐条记录命中结果，两周后再决定哪些类别交给分类器。"
+        },
+        {
+          "title": "路由理由必须可查",
+          "body": "在任务回执里固定记录路由理由：命中的规则、分类器版本与置信度、权限校验结果、最终执行者。出问题时先看回执再改规则，不靠回忆；这也让人工接手时能快速理解请求为何走到这里，减少重复确认。"
+        },
+        {
+          "title": "把转人工做成正常出口",
+          "body": "权限不足、置信度低、候选不可用的请求统一进入人工队列，标明缺少什么信息与谁负责。不要为了自动化率强行分发；统计各类型的转人工比例，按期收缩或扩大自动范围，让路由的自动化程度与风险匹配。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player",
+        "url": "https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026",
+        "publisher": "Dify",
+        "date": "2026-10"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-task-decomposition", "orchestration-patterns"]
+  },
+  {
+    "slug": "orchestration-parallel",
+    "title": "并行执行",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["并发", "依赖", "并发度"],
+    "lede": "并行执行把互不依赖的子任务同时跑起来，用并发换时间；前提是依赖已理清、并发有上限、每个分支都能被单独追踪与停止。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "长任务的时间多半耗在串行等待上。但并行不是把任务同时丢出去：依赖、额度与结果合并成本都会随之放大。",
+      "points": [
+        {
+          "title": "并行收益有前提",
+          "body": "Anthropic 披露其多 Agent 研究系统在内部评测上明显优于单 Agent，但 token 消耗约为普通对话的 15 倍；只有可并行、子任务边界清晰、信息量超出单窗口的任务才值得这种结构，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "依赖不明会让并行失效",
+          "body": "看似独立的子任务可能在数据或结论上互相依赖，先跑完的分支会基于过期输入得出错误结论。Anthropic 让子 Agent 把长产物写入文件、只回传引用，正是为了减少并发分支之间的信息分叉与传话损耗，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "并发必须有上限",
+          "body": "并发度不受限时，成本、工具配额与下游系统压力会同时失控。Temporal 用持久工作流管理长任务的重试与超时，并把人审做成原语；并行分支同样需要预算与时限，超限时停止或降级，而不是无限扩张，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "并行执行是对已确认独立的子任务同时调度，并管理并发度、超时、取消与中间结果收集的能力。",
+      "points": [
+        {
+          "title": "独立性检查与依赖图",
+          "body": "进入并行前先做独立性检查：两个子任务是否读写同一份数据、是否需要同一把锁、是否共享外部配额。把依赖画成有向图，只有入度为零的节点才进入执行队列；存在环或无法判定时退回拆解，而不是带着隐患并发，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "扇出、扇入与结果收集",
+          "body": "并行结构通常是扇出与扇入：调度器为每个子任务创建分支、传递只读输入与预算，各分支完成后把结构化结果写回约定位置，再由汇合步骤收集。分支之间不直接通信，所有交互通过共享状态或产物引用完成，便于追溯与重放，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "取消、超时与部分成功",
+          "body": "并非所有分支都能成功。调度器要定义整体语义：全部分支成功才算完成，还是允许部分成功并标记缺口；同时支持超时取消与联动取消，避免一个分支失败后其余分支继续消耗预算。Temporal 的持久执行让人工介入与重试成为流程原语，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "先把并行限制在能验证独立性的子任务上，再为并发度、超时和部分失败定规则。",
+      "steps": [
+        {
+          "title": "先画依赖图，再开并发",
+          "body": "把拆解出的子任务连成依赖图，标注输入来源与输出消费方；只有输入已就绪且无共享写冲突的节点才能并发。对无法确定的边，宁可串行；并行收益应能覆盖协调成本，否则并行只是把排队搬到了模型调用上，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "给每个分支设预算与时限",
+          "body": "每个并行分支继承独立预算：最大步数、token、时长与工具调用次数，并设统一截止时间。超时分支被取消并标记为未完成，其占用的额度记入回执；总额度由编排层统一分配，避免多个分支同时耗尽配额，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "用共享状态而非消息传话",
+          "body": "分支的输入以只读引用传入，输出写入版本化的共享状态或文件，并附摘要；汇合步骤只读这些产物，不依赖分支之间的聊天记录。LangGraph 以状态图与检查点管理分支和汇总，使并行结果可以被逐项核对与重放，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "定义部分失败的合并语义",
+          "body": "事先写明：分支失败时是重试、用降级结果补齐，还是把缺口交由主管 Agent 与人工裁决。部分成功的结果必须显式标注覆盖范围与未完成项，禁止把三个分支的结论当成完整答案交付；Microsoft Agent Framework 的并行与群聊原语可作为实现参考，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 以状态图表达分支，用检查点保存每个并行节点的进度，支持中断后恢复；LangChain 1.0 的中间件在 Agent 循环中处理人工介入与摘要，适合需要显式控制并发分支与汇总状态的团队。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 把并行作为编排原语之一，并与顺序、交接、群聊并列；结合 Foundry 的托管运行时与追踪，可对多个 Agent 的并发执行统一做身份、预算与可观测管理。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 支持在 Crew 中把任务分配给多个角色并行协作，Flows 用于事件驱动的流程控制；AMP 平台提供实时追踪、评估与部署能力，适合业务团队用较少代码组织多 Agent 并发，但需要自行约定汇总格式。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 把并发分支实现为可持久化的 Activity，超时、重试、补偿与人工介入是内建原语；2026 年提供 OpenAI Agents SDK 集成，适合需要跨系统并发且失败后能精确恢复的长流程。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流支持并行分支节点，可在同一流程中运行多条支路再汇合；人工审核与条件分支可接在并行之后。New Agent 让并行节点中的 Agent 配置可复用，2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "并行先在只读子任务上试点，设清全局上限与部分失败语义，再逐步扩大范围。",
+      "items": [
+        {
+          "title": "只对读操作先开并行",
+          "body": "在研发流程里先挑确认为只读的子任务，例如检索历史决策、收集相关文档、做代码影响面分析，并发执行；写操作仍保持串行或经人工审批。用回执对比串行与并行的耗时与成本，确认收益后再扩大范围。"
+        },
+        {
+          "title": "设全局并发上限与排队",
+          "body": "为每个任务设最大并发分支数、总 token 与时长上限，超出后排队而不是放大调用；下游工具配额不足时自动降并发。上限值写进编排配置并随模板版本发布，避免临时调参绕过治理。"
+        },
+        {
+          "title": "让部分成功可被识别",
+          "body": "规定每个并行分支必须输出完成度与未覆盖范围，汇合结果标注缺失项；主管 Agent 不得把缺失项当作已满足。对反复失败的分支保留失败样本，供后续改拆解或换执行者时参考。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-merge", "orchestration-checkpoint"]
+  },
+  {
+    "slug": "orchestration-merge",
+    "title": "汇合与冲突裁决",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["合并", "去重", "冲突裁决"],
+    "lede": "汇合把并行分支的结果合成一份可交付答案，并处理重复、矛盾与缺口。汇合规则若不在并行前写好，汇总就会变成各说各话。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "多个分支给出不同结论时，汇总比执行更难。没有明确的合并与裁决规则，结果会被最晚返回或最自信的分支主导。",
+      "points": [
+        {
+          "title": "重复与矛盾必然出现",
+          "body": "并行分支常带回重复信息与相互冲突的结论。Anthropic 在多 Agent 研究系统中要求主管明确分工、避免重复搜索，并让子 Agent 只回传引用；即便如此，汇总仍要由主管统一核对，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "汇合决定质量而非速度",
+          "body": "并行缩短的是执行时间，交付质量却由汇合决定。若汇总只是把各分支文字拼接，读者无法判断哪条结论可靠。汇合步骤必须做去重、对照来源、标注证据与未决项，并把冲突显式记录下来，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "冲突需要可追责的裁决",
+          "body": "冲突时，不让模型自己投票了事。裁决需要规则（来源可信度、时效、权限范围）与责任人，高风险结论应由人工确认。Microsoft Agent Framework 的群聊与交接原语为多 Agent 汇总提供结构，但裁决规则仍要团队自己定义，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "汇合是对并行产物做收集、去重、对齐、冲突裁决并形成单一交付物的步骤，附带缺口清单与证据索引。",
+      "points": [
+        {
+          "title": "合并的三种结果",
+          "body": "汇合后可能出现三类结果：可合并的一致结论、需要取舍的矛盾、以及没有分支覆盖的缺口。对一致结论保留来源；对矛盾列出各方主张与证据，按规则裁决或升级；对缺口显式标注并决定补做还是接受，不允许静默省略，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "裁决依据：来源、时效、权限",
+          "body": "裁决规则应事先约定：哪类来源优先、信息多久失效、哪个系统是权威、谁有权做最终决定。规则越具体，冲突越少落到个人偏好；过程与依据要写进回执，Microsoft Agent Framework 的群聊、交接模式让多方结果汇入同一上下文，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "输出格式与证据索引",
+          "body": "汇合结果要有固定结构：结论、依据、冲突点、未决项、负责人。每条结论附来源链接或文件引用，冲突点写明各方立场与处理方式。固定格式让下游与人工能快速复核，也让同一流程可以接入自动评估，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "汇合规则要在并行开始前写定：谁收集、按什么对齐、冲突交给谁、缺口如何标注。",
+      "steps": [
+        {
+          "title": "先定统一的结果模式",
+          "body": "在并行前定义每个分支必须返回的字段：结论摘要、证据引用、置信度或完成度、未覆盖范围、需要的后续动作。字段一致才能自动对齐与去重；否则汇合只能靠模型自由总结，既慢又难验证，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "对齐与去重按实体而非文字",
+          "body": "去重按实体与来源对齐，而不是按文本相似度：同一需求、同一缺陷、同一数据项只保留一条，并合并其证据。重复信息保留最完整来源，冲突信息并列展示；LangGraph 的状态图让各分支结果写入结构化状态字段，便于逐项合并，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "冲突按规则升级而非投票",
+          "body": "预先定义冲突等级：低风险结论按来源与时效规则裁决，中等冲突由主管 Agent 复核证据，高风险冲突（涉及范围、预算、对外承诺）直接升级给人。裁决人与依据写入回执；Temporal 的持久执行保证升级期间流程可暂停、恢复并保留状态，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "把缺口显式交付",
+          "body": "汇合时逐项核对验收清单，标记哪些要求没有分支覆盖；缺口要么触发补做子任务，要么在交付物中写明未完成原因与影响。禁止用推测填补缺口。Microsoft Agent Framework 的顺序与并行原语适合把汇合集成为流程中的固定步骤，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 用共享状态图让并行分支把结果写入同一状态对象，再由汇合节点读取与整理；检查点保存中间状态，便于比较不同分支并重放汇合逻辑，适合需要显式定义合并结构的团队。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 的群聊与交接模式让多个 Agent 的结果进入同一会话或由 Agent 依次处理；Foundry 的追踪与身份能力帮助记录谁在何时做出裁决，适合需要把汇总与追责一起设计的企业。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 的 Crew 以角色分工产出内容，再由流程或管理者角色整合；Flows 支持按事件顺序汇总结果。AMP 提供实时追踪与评估，适合业务侧快速搭建汇总流程，但冲突裁决规则需团队自行补充。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 让汇合成为工作流中的确定性步骤：等所有或部分 Activity 完成后，按定义好的规则处理结果；重试、超时与人工介入都是原语，适合汇合期间需要等待审批或补做数据的场景。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流支持将多个分支的输出汇入同一节点做变量聚合，再经人工审核或后续节点处理；New Agent 让汇总节点可以调用带工具与 Skill 的 Agent，2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "汇合从一份验收清单与一张冲突裁决表开始，先把 Q3 PRD 的合并做对。",
+      "items": [
+        {
+          "title": "为 PRD 汇合定一份清单",
+          "body": "Q3 PRD 的各分支结果汇合时，逐项核对目标用户与场景、范围与优先级、里程碑、依赖与风险、验收标准、未决问题。每项标注来源分支与证据；缺失项列成缺口清单，不合并成笼统的「已完成」。"
+        },
+        {
+          "title": "冲突回到规则和责任人",
+          "body": "预先列出常见冲突及裁决人：范围分歧由产品负责人、排期分歧由研发负责人、安全与合规分歧由对应责任人。主管 Agent 只整理冲突与证据，不做最终决定；裁决结果写回任务状态，供后续引用。"
+        },
+        {
+          "title": "把汇合结果做成可评估样本",
+          "body": "保留每次汇合的输入摘要、裁决依据与最终结论，定期抽查是否存在漏项与错误合并；把典型冲突整理成评测样本，用于回归测试汇合规则与提示。评测通过后再调整规则，避免凭感觉改动。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-parallel", "orchestration-supervisor"]
+  },
+  {
+    "slug": "orchestration-supervisor",
+    "title": "主管 Agent",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["任务分配", "进度汇总", "验收"],
+    "lede": "主管 Agent 负责把任务分给执行者、跟踪进度、汇总结果并验收。它不替执行者干活，而是对分工、质量与升级负责。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "当步骤无法预先写死，就需要一个角色在运行时决定谁做什么、做到哪、是否达标，这就是主管 Agent。",
+      "points": [
+        {
+          "title": "动态任务需要动态分工",
+          "body": "研究型任务往往无法预先知道要查什么、分几步。Anthropic 的 LeadResearcher 会先分析需求、决定研究策略，再按复杂度决定子 Agent 数量与工具预算，并在执行中记录计划，说明分工需要运行时决策，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "主管要为结果负责",
+          "body": "主管 Agent 若不承担验收，就只是转发器。它需要对照子任务的验收清单检查产物、退回不合格项、决定何时汇总；Anthropic 的系统让主管综合子 Agent 的结果与引用，再交给引用审核环节，避免错误结论直接进入报告，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "主管自身也要有边界",
+          "body": "调度权不等于无限权限：能派多少子 Agent、调用哪些工具、花多少 token、何时必须转人工，都应受预算与规则约束。Microsoft Agent Framework 把编排与托管、身份追踪放在一起，提醒主管的自主性需要治理包围，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "主管 Agent 是掌握任务树与验收标准的调度角色，负责分配、跟踪、验收与升级，本身不承担具体子任务。",
+      "points": [
+        {
+          "title": "分配：把目标转成子任务契约",
+          "body": "主管把任务树中的节点转成子任务描述：目标、输入材料、输出格式、可用工具、期限与验收标准。每次分派还要避免重叠，明确谁负责哪一块；Anthropic 的研究系统通过明确定义任务边界并要求子 Agent 只做分内工作，减少重复劳动，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "验收：对照标准而非印象",
+          "body": "主管对子 Agent 产物逐条对照验收清单，判断通过、退回或升级。验收记录含检查项、原因与下一步；无法判定的条目应补充信息或转人工，不自行放宽。Microsoft Agent Framework 的交接与群聊模式便于主管与执行者交互，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "升级：判断何时停止自主调度",
+          "body": "主管要识别自己解决不了的情况：验收反复不通过、预算将尽、子任务冲突、权限不足、风险过高。此时应保留已有产物与证据，明确交接对象并转人工，而不是继续委派或自行宣布完成。Temporal 的持久执行让升级期间的状态得以保存，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "让主管 Agent 从只写提示词，变成有任务契约、验收清单与升级规则的角色。",
+      "steps": [
+        {
+          "title": "给主管一份任务树和预算",
+          "body": "主管的输入应包括完整任务树、各节点验收清单、预算上限与可派发的 Agent 名单；输出是分派记录与阶段汇总。不要让主管自由决定要不要拆分，拆分规则与边界由流程给定，主管只在允许的范围内调整分派，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "子任务描述按契约书写",
+          "body": "每次分派生成一份子任务契约，包含目标、输入、输出格式、来源要求、验收标准、期限与回报方式。契约随任务进入回执，便于事后判断是执行失败还是分派失误；LangGraph 的检查点让主管在阶段间保存状态并恢复上下文，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "验收用清单并留证据",
+          "body": "主管对产物逐项核验，记录通过项、缺失项与可疑项；对代码、数据类产物要求附执行结果或可复现步骤，而非仅凭文字说明。验收结果驱动三种动作：通过并汇总、退回并附缺口、升级给人；Temporal 的持久执行让等待与人工介入都可恢复，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "给主管设停止条件",
+          "body": "为自主调度设硬边界：最大子 Agent 数、最大重试次数、最长时长与成本上限；达到任一条件即停止扩张，转入汇总或升级。停止时的状态与未完成项必须保留，供人工接手；Microsoft Agent Framework 把托管、身份与追踪与编排一同考虑，是把边界落到平台的参考，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 支持把主管建模为图中的协调节点，通过状态与条件边决定下一步调用哪个子 Agent；检查点让长任务可以暂停检查，LangChain 1.0 的中间件可对子任务调用做摘要、护栏与人工介入。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 提供交接、群聊、顺序与并行等模式，可把主管实现为协调者，把任务交给专门 Agent；Foundry 的托管运行时、身份与追踪帮助管理多个 Agent 的权限和上下文。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 以角色化 Crew 支持管理者角色协调成员与任务，Flows 用于事件驱动式编排；AMP 平台提供实时追踪、评估、HITL 与 RBAC，适合需要人工监督与权限隔离的主管-执行者结构。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 把主管的长流程做成持久工作流：子任务作为 Activity，重试、超时、补偿与人审是原语，进程重启后状态仍可恢复；2026 年提供 OpenAI Agents SDK 集成，适合跨天运行的监督流程。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 的 New Agent 把模型、提示、Skill 与工具配置封装为可复用 Agent，可在工作流中以 Agent Task 调用并接入人工审核；企业版支持私有化、SSO 与审计，适合用低代码方式搭建主管与执行者的分工。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先限定主管只做分派、验收与升级三件事，再在一个真实流程里验证它的价值。",
+      "items": [
+        {
+          "title": "主管只做三件事：分、验、升",
+          "body": "先定义主管的职责边界：按任务树分派子任务、对照验收清单验收入口、异常时升级给人。明确主管不得自行改写验收标准或宣布完成；它的产出是分派记录、验收结论与升级说明，而非最终交付物本身。"
+        },
+        {
+          "title": "让每次验收都留下回执",
+          "body": "验收结果写入结构化回执：核验了哪些项、依据是什么、谁在什么时候通过或退回。回执既用于追责，也用于改进拆分与提示；对反复退回的子任务，应回到任务拆解或执行者配置，而不是只加重主管的提示词。"
+        },
+        {
+          "title": "先在一个流程里验证主管",
+          "body": "从 Q3 PRD 的需求澄清与评审准备切入，让主管协调少量子 Agent，人保留最终签核；对比有主管与无主管时的返工次数与耗时，再决定是否扩大委派范围。不要让主管一开始就拥有发布与写数据的权限。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-task-decomposition", "orchestration-handoff"]
+  },
+  {
+    "slug": "orchestration-handoff",
+    "title": "交接",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["上下文", "产物", "责任移交"],
+    "lede": "交接是在 Agent 之间、Agent 与人之间转移任务的过程，交付的是目标、上下文、产物与责任，而不只是一句转交说明。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "任务换手处最容易丢信息。交接若只靠聊天记录或一句「你来处理」，接手者要么重复劳动，要么在缺失前提上继续推进。",
+      "points": [
+        {
+          "title": "交接丢失的是上下文",
+          "body": "多 Agent 系统的失败常出在交接：子 Agent 的工作成果若只以长对话传递，会被压缩、遗漏或误读。Anthropic 让子 Agent 把长产物写入文件、只回传引用与摘要，主管再据此整合，减少跨 Agent 的信息损耗，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "交接同时是责任转移",
+          "body": "谁在什么条件下把任务交给谁、接手者承诺什么，必须明确，否则任务会停在两个角色之间无人负责。CrewAI 以角色定义职责、以 Flows 定义事件顺序，说明交接需要结构化的角色与触发条件，而不是口头约定，见 [CrewAI AMP](https://docs-platform.crewai.com/platform/en/introduction)。"
+        },
+        {
+          "title": "人机交接要有恢复路径",
+          "body": "Agent 把任务交给人工时，应同时交出当前状态、已完成项、待决问题与恢复入口；人工处理完还要能交回 Agent 继续。Temporal 的持久执行把人审做成流程原语，人工介入后可以从原状态继续，而不是重跑整条流程，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "交接是任务所有权的转移，包含目标、约束、上下文、产物、未决项、下一责任人与回交条件。",
+      "points": [
+        {
+          "title": "交接包：六类要素",
+          "body": "一份完整交接包包括当前目标与约束、必要上下文（含来源与结论）、已产出产物及其位置、未决问题与假设、下一责任人与期限、以及什么条件下交回。缺项由接手方拒收或列为待补，不应默认对方知道，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "产物传递用引用",
+          "body": "长文档、代码变更与数据结果应以文件、链接或版本标识传递，交接包只带摘要与定位信息，避免在对话中复制导致版本不一致。Anthropic 的研究系统让子 Agent 把长产物写入文件、只回传引用，是降低传话损耗的直接做法，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "交接触发与回交",
+          "body": "交接由事件触发：子任务完成、能力不匹配、权限不足、异常升级、需要人审。回交时说明结果与变更；人机交接还要记录谁接受、何时接受。Microsoft Agent Framework 把交接作为一等编排原语，便于把触发与回交写进流程，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "先把交接包格式定下来，再把它绑定到流程中的具体触发点与责任人。",
+      "steps": [
+        {
+          "title": "定义统一的交接包格式",
+          "body": "交接包用固定字段描述：任务目标与约束、输入与来源、已完成产物及版本、未决问题、风险、下一责任人、验收标准与期限。字段简单明了，可以由 Agent 生成、由接手方校验，也便于写入回执留档，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "产物落盘，对话只传引用",
+          "body": "要求长产物写入指定目录或文档系统并生成版本号，交接包携带引用与摘要；代码类任务附分支与提交，数据类附查询与快照。这样接手方能验证来源，也避免同一结论在多次转述中失真，参考 Anthropic 的子 Agent 文件回传做法，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "把交接写进流程触发点",
+          "body": "在编排图中标注哪些节点会产生交接：子任务结束、打回重做、升级人工、审批通过后继续。每个触发点指定发送方、接收方、超时与拒收规则；接收方未在时限内确认时，任务回到发送方或升级，而不是悬空，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "记录接受与回交",
+          "body": "交接完成以接收方确认开始，以回交说明结束；记录内容包括时间、接手人、承诺的处理范围与回交结果。CrewAI 的 Flows 以事件驱动步骤流转，补上人工 HITL 与追踪，可作为实现交接确认与审计的参考，见 [CrewAI AMP](https://docs-platform.crewai.com/platform/en/introduction)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 的状态与检查点让任务在节点间转移时保留完整上下文，交接不会因进程中断丢失；LangChain 1.0 在 Agent 循环中内置人工介入与摘要中间件，便于在交接时压缩必要信息。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 将交接（handoff）作为编排原语，支持把会话与任务转给另一个 Agent；配合 Foundry 的托管、身份与追踪，可记录交接对象与上下文，适合需要明确责任边界的企业流程。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 以角色化 Crew 定义各 Agent 的职责委派，任务在角色间按顺序或事件传递；AMP 平台提供实时追踪、A2A 互操作与 HITL 管理，适合把交接与人工介入放进同一套可观测平台。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 的持久工作流在等待人工输入或外部事件时保存状态，交接后可从原步骤继续；重试、超时与补偿是原语，2026 年提供 OpenAI Agents SDK 集成，适合跨系统、跨天的人机交接。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流以节点连接传递变量与文件，条件分支与人工审核节点可作为交接点；New Agent 让交接中的 Agent 配置可复用，企业版支持私有化与审计，适合把交接规则做成可视化流程并逐步交给 Agent。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "用固定模板和可版本化的产物位置替代口头转交，让每次交接都可确认、可回交。",
+      "items": [
+        {
+          "title": "用固定模板取代口头转交",
+          "body": "为内部的 Agent 交接与人审交接各定一份模板：目标、输入、产物引用、未决项、下一责任人与期限。模板在协作工具里可直接填写，拒绝以聊天记录代替；先强制使用两周，再根据缺项统计精简字段。"
+        },
+        {
+          "title": "长产物一律写入可版本的位置",
+          "body": "PRD、方案、代码与数据结果统一落到团队文档或仓库，交接只带链接与摘要；版本变化时通知接手方。这样既减少重复劳动，也让「谁基于哪个版本做的判断」有据可查。"
+        },
+        {
+          "title": "记录接受与回交，避免任务悬空",
+          "body": "每次交接都要求接手方确认，超过时限未确认则退回发送方或升级；回交时写明处理结果与剩余问题。把交接记录纳入任务回执，后续排查「任务停在谁那里」时不必翻聊天记录。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-supervisor", "orchestration-checkpoint"]
+  },
+  {
+    "slug": "orchestration-human-approval",
+    "title": "人工审批",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["签核", "可逆性", "人工介入"],
+    "lede": "人工审批是在合并、改数据、对外发布等低可逆动作前等待人工签核的机制，交付的是知情同意与责任归属。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "自动化越快，错误也传播得越快。低可逆动作如果只由 Agent 自行决定，一次误操作就可能把风险放大到无法收拾。",
+      "points": [
+        {
+          "title": "低可逆动作必须留闸门",
+          "body": "合并代码、改数据、对外发布一旦做错，回滚成本远高于事前确认。人工审批放在这些节点前，让 Agent 在边界内加速、边界外停下。LangChain 1.0 在 Agent 循环内置 human-in-the-loop 中间件，审批成为可编程节点，见 [发布说明](https://www.langchain.com/blog/langchain-langgraph-1dot0)。"
+        },
+        {
+          "title": "审批要嵌入而非事后追认",
+          "body": "审批的价值在于动作发生前暂停，而不是事后补签名。审批点若放在 Agent 执行之后，人工只能选择接受或整段重来。编排层需要能挂起任务、保留现场，等待决定后再恢复，Temporal 的持久执行与人工介入原语正是为此设计，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "治理要求可审计的签核",
+          "body": "Gartner 2026 年首届 AI Agent 管理平台魔力象限把身份、可观测与治理列入评估，Dify 以开源平台入选。审批记录，即谁基于什么材料批准了什么，是治理与追责的基础，不能只留在聊天窗口里，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "人工审批是在指定节点暂停自动执行、向有权限的人展示上下文与风险、收集通过或拒绝决定并可附带条件的机制。",
+      "points": [
+        {
+          "title": "审批对象：动作、范围与风险",
+          "body": "一次审批要写清三件事：要执行什么动作（合并、写入、发布、对外发送）、影响范围（哪些系统、数据与用户）、以及最坏后果与回滚方式。Agent 提供变更摘要与证据，审批人据此判断，而不是只看模型的一句说明，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "审批人与授权边界",
+          "body": "审批人必须与风险匹配：代码合并由代码所有者，数据变更由数据负责人，对外发布由对应业务负责人；紧急情况下可设第二审批人或提前授权。授权范围与有效期应记录，避免出现一个长期有效的万能批准，参考 CrewAI AMP 的 RBAC 与 HITL 设计，见 [CrewAI AMP](https://docs-platform.crewai.com/platform/en/introduction)。"
+        },
+        {
+          "title": "审批结果的形式",
+          "body": "结果不只是通过与拒绝，还包括有条件通过：限定范围、要求补充检查、指定执行时间窗口。拒绝时要说明原因并允许修改后重新提交。每次审批产生记录：审批人、时间、材料版本、决定与条件，作为后续执行的依据，见 [LangChain 1.0 的发布说明](https://www.langchain.com/blog/langchain-langgraph-1dot0)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "把审批点设计成编排流程中的可挂起节点，绑定权限、材料与超时规则，并保留现场。",
+      "steps": [
+        {
+          "title": "列出低可逆动作清单",
+          "body": "先盘点团队流程中回滚成本高的动作：合并到主干、删除或批量修改数据、对外发布内容、发送面向客户的通知、变更权限。逐项标注风险等级、审批人与可接受的最长等待时间；清单之外的高风险动作也应默认转人工，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "审批前生成可核对的材料",
+          "body": "在挂起时生成审批包：变更摘要、差异、测试或校验结果、影响范围、回滚方案与相关来源链接。材料要能被非执行者看懂，审批人不应为了做决定再去翻 Agent 的完整过程，见 [LangChain 1.0 的发布说明](https://www.langchain.com/blog/langchain-langgraph-1dot0)。"
+        },
+        {
+          "title": "审批节点可暂停、可恢复",
+          "body": "审批作为流程节点挂起执行、保留状态与产物，等待期间不消耗重试预算；通过后从原步骤继续，拒绝则终止或退回修改。Temporal 把人工介入作为持久执行的组成部分，适合跨天等待；审批人休假或超时须有代班与升级规则，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "把审批记录纳入回执与审计",
+          "body": "每次审批写入结构化记录并关联任务回执：谁审批、何时、核对了哪些材料、附加了什么条件、后续由谁执行。Dify 工作流的人工审核与 LangChain 的 HITL 中间件都可作为节点实现参考，但记录格式与权限模型仍需团队自己定义，见 [Dify 的说明](https://dify.ai/blog/introducing-new-dify-agent)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangChain 1.0 在 Agent 循环中内置 human-in-the-loop 中间件，可在工具调用前中断等待人工确认；LangGraph 的检查点让审批期间状态不丢，恢复后继续执行，适合把审批嵌进代码级 Agent 流程。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 支持顺序、交接与群聊等编排模式，可把审批作为显式步骤接入；结合 Foundry 的托管、身份与追踪，企业能将审批权限与审计接入统一的 Agent 治理面。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI AMP 提供 HITL 管理与 RBAC、密钥管理、部署与实时追踪，适合需要人工签核与权限隔离的多 Agent 流程；开源侧的 Crew 与 Flows 可先定义审批节点，再迁入平台管理。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 把人审作为持久工作流原语：等待信号期间状态保留，超时可升级，恢复后从中断处继续；2026 年提供 OpenAI Agents SDK 集成，适合需要跨天等待审批的长流程。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流把人工审核接入聊天与工作流节点，New Agent 可在 Agent Task 中调用并等待审核；企业版支持私有化、SSO 与审计，2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先管住合并、改数据、对外发布三类动作，把审批包做成一页能看完的材料。",
+      "items": [
+        {
+          "title": "先管住三个动作",
+          "body": "第一期只把合并到主干、修改生产数据、对外发布三类动作设为强制审批；其余动作先记录不拦截，观察误放行概率。审批清单随风险复盘调整，避免一上来就锁住所有流程，让团队失去使用意愿。"
+        },
+        {
+          "title": "审批包要一页看完",
+          "body": "要求每次送审生成一页摘要：改了什么、影响谁、测过什么、怎么回滚、还有什么没验证。审批人只在这一页上做决定，需要细节时再点开引用；摘要由 Agent 起草，责任人确认后提交。"
+        },
+        {
+          "title": "让审批人有时限与代班",
+          "body": "为每类审批设定最长等待时间与升级路径：超时通知代班人，仍无人处理则暂停任务并提醒发起人。记录等待时长与超时率，用于调整审批人配置；审批不应成为流程里没有期限的黑洞。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player",
+        "url": "https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026",
+        "publisher": "Dify",
+        "date": "2026-10"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-escalation", "orchestration-handoff"]
+  },
+  {
+    "slug": "orchestration-escalation",
+    "title": "异常升级",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["重试", "超时", "降级"],
+    "lede": "异常升级规定失败、超时、预算耗尽或结果不可信时，谁在什么时限内接手、如何重试与降级，最终如何转给人。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "异常不会因为流程画得好就消失。没有明确的重试、超时、降级与转人工规则，失败只会变成沉默的卡死或漫无边际的重试。",
+      "points": [
+        {
+          "title": "重试必须有边界",
+          "body": "模型超时、工具失败、输出不合规都会触发重试，但无限重试会放大成本并掩盖根因。Temporal 把重试策略、超时与补偿作为持久执行的原语，团队应为每类错误定义重试次数、退避与终止条件，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "降级要事先约定",
+          "body": "重试耗尽后，任务是换模型、换执行者、缩小范围，还是直接交付失败？这些选择要在流程里预先写定，而不是留给运行时临场决定。降级结果必须标注为降级，下游与人工才能知道结论的可靠程度，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "升级对象与时限要明确",
+          "body": "升级不是丢一条消息到群里。要指定接手人或角色、触发条件、截止时间与必须携带的证据；超过时限无人响应则再升级或暂停。Gartner 把可观测与治理列为 AI Agent 管理平台的评估维度，升级链路本就属于治理的一部分，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "异常升级是对运行中错误的分类、重试、降级、转人工与留证机制，最终由明确的责任人在时限内接手。",
+      "points": [
+        {
+          "title": "错误分类：可重试、可降级、必须停",
+          "body": "先给错误分类：瞬时故障（网络、限流）可退避重试；结果质量问题可换执行者或补充上下文后重试；权限、数据破坏风险、反复失败则必须停止并转人工。分类规则写在编排协议里，避免所有错误走同一条路径，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "升级链：一级到终点",
+          "body": "升级链要写清每一级的接手人、响应时限与升级条件：先由主管 Agent 处理，超出其权限或重试预算后转给人工负责人，仍无法解决则转给流程所有者。每一级都能查看完整回执，避免从头复述，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "升级意味着暂停而不是继续烧",
+          "body": "升级期间任务应挂起或冻结部分分支，保留现场与预算记录，等待决定后再继续。继续执行不仅浪费成本，还可能让未决问题被后续步骤掩盖；Microsoft Agent Framework 把人工介入纳入编排与托管，可作为把暂停作为原语的设计参考，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "异常升级先从错误分类与时限入手，再为每类错误写明重试、降级与接手人。",
+      "steps": [
+        {
+          "title": "定义错误分类与对应动作",
+          "body": "列出常见错误：模型调用超时、工具报错、限流、输出结构不合规、校验不通过、预算耗尽、证据不足、权限拒绝。为每类指定动作：重试、换执行者、降级输出、暂停升级或直接失败，并写清重试次数与退避策略，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "设定时钟与升级阈值",
+          "body": "每类错误配时钟：重试间隔、总重试时长、等待审批时限、人工响应时限。达到阈值即升级，不因「再试一次就好」而无限延长。Temporal 用持久执行保存这些任务的超时与信号状态，跨天流程也能按时触发升级，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "升级时带上证据包",
+          "body": "升级消息必须包含：任务与子任务标识、已尝试的重试与降级、失败证据（日志、trace、关键产物）、已完成部分、影响范围与建议选项。接手人据此判断，不需要重新运行；LangGraph 的检查点与追踪可提供中断时的状态快照，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "人工处理后要能回到自动流程",
+          "body": "人工接手后，应记录处理结果与后续动作，必要时回到原流程继续，或改写任务后重新分派。每次升级都应回写规则：如果同类问题反复升级，说明分类、拆解或权限设计需要调整，而不是靠人工兜底，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 以显式状态与检查点支持失败定位与恢复，LangChain 1.0 在 Agent 循环中内置重试、摘要、人工介入与 PII 脱敏中间件；需要自定义升级策略时可在图中写条件分支与中断，适合研发团队掌控异常路径。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊纳入统一编排，支持 A2A 与 MCP 互操作；配合 Foundry 的托管运行时与追踪，可在平台层统一设置超时、身份与升级审批。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 的 Crew 与 Flows 可定义失败后的流转与重试路径，AMP 平台提供实时追踪、评估、HITL 与 Webhook，便于在异常时通知责任人并等待人工处理，适合业务团队搭建带人工兜底的流程。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 把重试、超时、补偿与人工介入作为持久执行原语，工作流状态跨天保存，失败后可从断点继续；2026 年提供 OpenAI Agents SDK 集成，是设计异常升级链路时最直接的实现参考。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流可为节点设置错误处理与备用分支，人工审核节点可在异常时接管；New Agent 的复用配置降低多步骤流程的维护成本，企业版提供私有化与审计，适合把升级规则做成可视化流程。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "为每类常见失败写一张处置卡，让重试、降级与接手人都有明确的条件和时限。",
+      "items": [
+        {
+          "title": "给每类错误写一张处置卡",
+          "body": "从 Q3 PRD 流程的实际失败出发，列出五类最常见错误，每类写清重试次数、退避方式、降级选项、升级对象与时限。卡片放进编排协议并随模板版本发布，新流程直接引用而不是重新拍脑袋。"
+        },
+        {
+          "title": "升级必须带现场证据",
+          "body": "要求升级消息包含失败发生的步骤、已尝试的动作、trace 或日志入口、受影响产物与建议的两种选项。接手人先看证据再决定；没有证据的升级视为未完成，退回补充，避免把排查成本整体转嫁给人工。"
+        },
+        {
+          "title": "把反复升级当作设计缺陷",
+          "body": "按月统计各流程的升级次数与原因，对反复出现同类升级的节点，改拆解、补权限或调整执行者，而不是加长重试。升级率是流程健康度的信号，持续下降才算治理有效。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player",
+        "url": "https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026",
+        "publisher": "Dify",
+        "date": "2026-10"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-human-approval", "orchestration-checkpoint"]
+  },
+  {
+    "slug": "orchestration-checkpoint",
+    "title": "状态与检查点",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["持久化", "恢复", "人工介入"],
+    "lede": "状态与检查点把任务的进度、中间产物与待决事项持久化，使长流程可以暂停、检查、重试与从中断处恢复。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "研发任务跨天、跨系统，进程会重启、模型会超时、审批会等待。状态如果只在内存里，一次失败就得从头再来。",
+      "points": [
+        {
+          "title": "长流程经不起重跑",
+          "body": "一条编排流程可能包含多次模型调用、工具执行与人工等待，重跑意味着重复成本与副作用风险。Temporal 把工作流状态持久化，失败后可从中断处恢复，并能处理超时、重试与人工介入；没有这层保障，编排只是一次性脚本，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "中断点要能被检查",
+          "body": "长任务不能只在结束时给出结果。LangGraph 用状态图、检查点与持久运行时管理分支、人工介入与恢复，使跨小时的任务可以停在中途，被检查后再继续；这让主管与人都能在关键节点核对状态，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "状态是审计与评估的原料",
+          "body": "任务做到哪、为什么停、谁批准了下一步，这些信息构成了回执与审计的基础。Dify 在 2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限，评选把可观测与治理列为维度；没有持久化的状态，观测与追责都无从谈起，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "状态是任务在某一时刻的完整快照，检查点是可恢复的落盘位置，包含输入、产物、决策、待办与责任归属。",
+      "points": [
+        {
+          "title": "状态包含什么",
+          "body": "一份可恢复的状态至少记录：任务与子任务标识、已完成步骤及产物引用、当前等待对象（模型、工具或人）、已用预算、待办与未决问题、最近一次决策及依据。字段应结构化存储，而不是塞进一段对话历史，便于查询与迁移，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "检查点：何时落盘",
+          "body": "检查点在关键边界落盘：步骤开始前、步骤完成后、等待人工之前、升级之前与重试之前。每个检查点带版本与校验信息，确保恢复时加载的是配套的输入与产物版本；无关中间状态可以省略，但不可丢失影响后续决策的内容，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "恢复与幂等",
+          "body": "恢复时要判断从哪个检查点继续、哪些动作已产生副作用、重复执行是否安全。工具调用需要幂等键或先查询后执行，人工审批不能因恢复而失效或重复触发；检查点保留审批状态与结果，避免恢复后重复请人签核，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "把状态当成一等对象来设计：明确字段、落盘时机、恢复策略与保留期限，而不是等出问题再补。",
+      "steps": [
+        {
+          "title": "先定义任务状态模型",
+          "body": "为核心流程写一份状态字段表：身份、阶段、步骤记录、产物引用、预算消耗、等待项、审批状态、失败信息。字段命名与含义统一，才能被看板、回执与恢复逻辑共同使用；不确定的字段先留扩展位，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        },
+        {
+          "title": "在关键边界写入检查点",
+          "body": "在每次模型调用前后、工具执行后、交接与审批前写入检查点，并记录对应版本；写入失败要阻止继续执行，否则恢复点会与真实进度错位。Temporal 的持久工作流在等待外部事件时保存状态，恢复后从原步骤继续，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "设计幂等与恢复流程",
+          "body": "为可能产生副作用的动作加幂等键：写文件、发消息、调外部 API 先检查是否已执行；恢复时根据检查点判断已完成步骤并跳过。人工审批与交接需记录确认状态，避免恢复后重复请求；状态与观测层的重试策略要共用同一份记录，避免两套数据互相矛盾，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "设保留期与清理规则",
+          "body": "检查点会持续累积，需规定保留期限、归档方式与删除权限：对话与中间产物按敏感级别保留，审计所需的签核与回执长期留存但脱敏。保留规则随模板一起发布，避免项目结束后数据无人清理，见 [Dify 的入选公告](https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 以状态图、检查点与持久运行时为核心，支持在中途暂停、检查与恢复，并可接入人工介入；LangChain 1.0 的中间件进一步补齐摘要、PII 脱敏与 HITL，适合需要细粒度控制状态与恢复的团队。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 与 Foundry 的托管运行时结合，为多 Agent 流程提供追踪与身份，便于定位中断点与恢复执行；其顺序、并行、交接等原语让状态流转更明确，但持久化策略需按应用设计。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 的事件驱动 Flows 可在步骤间保存与传递状态，AMP 平台提供实时追踪、部署与 HITL 管理，适合把长流程的进度与人工等待纳入统一视图；细粒度的断点恢复仍依赖部署与存储方案。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 的核心就是持久执行：工作流状态由引擎保存，进程重启或故障后可从事件历史恢复，重试、超时、补偿与人审都是原语，2026 年提供 OpenAI Agents SDK 集成，适合作为长流程的恢复底座。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流按节点保存运行记录，可在需要时回看与重跑；人工审核与条件分支支持跨步骤等待。New Agent 让配置可复用，企业版的审计与私有化适合关注数据控制的团队，但检查点的粒度需按流程设计。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先为 PRD 流程画一张状态表，在人工节点前后落检查点，并把保留期写进模板。",
+      "items": [
+        {
+          "title": "先给 Q3 PRD 流程画状态表",
+          "body": "列出 PRD 任务的阶段与字段：需求澄清、范围确认、评审、签核各自的输入、产物、等待项与负责人。明确哪些字段必须落盘、哪些可以临时存放，再决定用现成引擎还是先以数据库表实现。"
+        },
+        {
+          "title": "在人工节点前后都落检查点",
+          "body": "等待签核前保存送审材料版本与审批状态，签核后记录决定与时间；恢复时优先读取已完成的审批，避免重复打扰审批人。失败重试前也先落盘，确保重试不会丢掉已经验证过的结果。"
+        },
+        {
+          "title": "把保留期写进模板",
+          "body": "模板中写明中间产物、对话记录与审计回执的保留期限和脱敏要求；项目结束或超期后自动清理，涉及敏感数据的状态不随流程模板扩散。定期抽查恢复记录，验证能否真的从断点继续。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      },
+      {
+        "title": "Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player",
+        "url": "https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026",
+        "publisher": "Dify",
+        "date": "2026-10"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-escalation", "orchestration-parallel"]
+  },
+  {
+    "slug": "orchestration-patterns",
+    "title": "协作模式选择",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["提示链", "路由", "主管结构"],
+    "lede": "协作模式选择按任务结构选用提示链、路由、并行、主管-执行者或评估-优化循环，最小可行优先，不为复杂度而复杂度。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "同一套模型能力，换一种协作结构，成本与质量就截然不同。选错模式，多 Agent 只会放大问题。",
+      "points": [
+        {
+          "title": "简单方案常被跳过",
+          "body": "Anthropic 在总结 agent 设计时强调，很多场景用单次模型调用加检索就够，只有在更简单的方案不足时才增加复杂度，例如引入工作流或多 Agent；提示链、路由、并行、主管结构与评估-优化循环是按任务可选的模式，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "复杂结构成本更高",
+          "body": "Anthropic 披露其多 Agent 研究系统的 token 消耗约为普通对话的 15 倍，收益集中在可并行、信息量超出单窗口的任务上。若任务边界不清或需要强一致，主管-执行者结构反而增加协调成本，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "框架不能替你选模式",
+          "body": "Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊等模式做成统一原语，并支持 A2A 与 MCP 互操作；这降低了实现门槛，但也意味着选择责任在团队：先判断任务结构，再选原语，而不是先用框架再找任务，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "协作模式是 Agent 之间组织工作的结构范式，包含提示链、路由、并行、主管-执行者与评估-优化循环。",
+      "points": [
+        {
+          "title": "提示链与路由",
+          "body": "提示链把任务拆成固定的顺序步骤，前一步输出是后一步输入，适合边界清晰、可写成 SOP 的流程；路由先分类再分发，适合请求类型差异大、每类有专门处理方式的场景。两者都由确定性控制流支撑，模型只负责步骤内部，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "并行与主管-执行者",
+          "body": "并行把独立子任务同时执行再汇合，适合可切分、延迟敏感的工作；主管-执行者由中央角色动态决定分派、跟踪与验收，适合无法预先确定步骤的开放式任务。并行的前提是独立性与合并规则，主管模式的前提是清晰的委派契约，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "评估-优化与混合结构",
+          "body": "评估-优化循环让一个角色生成、另一个角色按标准评判并反馈，适合有明确质量标准且可迭代的产出。真实流程常是混合结构：固定部分用提示链，边界清晰处用路由，开放部分用主管，评审环节用评估循环；选择依据是任务的可预见性与验收方式，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "用一套简单判断流程选模式：任务能否写死、结果能否并行、步骤是否需要运行时决定。",
+      "steps": [
+        {
+          "title": "先问能否用单 Agent 与固定步骤",
+          "body": "如果任务能写清步骤、单窗口能完成、验收简单，优先用单 Agent 或提示链，不引入多 Agent。Anthropic 建议只在简单方案不足时才增加复杂度，因为每多一层角色就多一份协调与调试成本，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "按输入差异选择路由",
+          "body": "当请求类型差异明显且每类有专门的提示、工具或权限，就引入路由；分类规则先尽量确定，再考虑分类模型。路由的收益体现在减少无关上下文与错误工具调用，而不是追求更多分支；分支越多，维护与测试成本越高，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "按可并行性选择并行或主管",
+          "body": "子任务独立、合并规则明确时用并行；步骤无法预先枚举、需要边做边判断时用主管-执行者。主管模式要配验收契约与停止条件，否则容易退化为转发器；并行模式要配依赖检查与部分失败语义，见 [多 Agent 研究系统](https://www.anthropic.com/engineering/multi-agent-research-system)。"
+        },
+        {
+          "title": "有标准答案时引入评估循环",
+          "body": "产出质量可判定且需要多轮打磨时，加入评估-优化循环：明确评审标准、限制轮次、保存每次修改依据。把评估结果回写为评测样本，能避免同类问题重复出现；LangGraph 的状态图便于表达循环与中断条件，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 用状态图表达顺序、条件分支与循环，可在同一编排里实现提示链、路由、并行与评估循环；LangChain 1.0 提供 create_agent 与中间件，适合需要精细控制流程结构并逐步升级为多 Agent 的团队。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊做成统一编排原语，并支持 A2A 与 MCP 互操作；团队可按任务结构挑选原语组合，配合 Foundry 的托管、身份与追踪落地，适合 Azure 生态。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 以角色化 Crew 支持协作式多 Agent 流程，以事件驱动 Flows 支持确定性流程；可先用 Crew 处理开放任务，再用 Flows 固化步骤。AMP 平台提供部署、追踪、评估与 HITL，适合业务团队按场景切换模式。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 不限定协作模式，而是提供持久执行与重试、超时、补偿、人审等原语；无论提示链还是主管模式，其状态都能跨故障保存。2026 年提供 OpenAI Agents SDK 集成，适合把选定模式做成可恢复的长流程。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 以节点与分支表达提示链、路由与并行，New Agent 把模型、提示、Skill 与工具封装为可复用组件；同一流程中可混用确定性节点与 Agent Task，2026 年入选 Gartner AI Agent 管理平台魔力象限。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "新任务默认从最简单的结构开始，每次增加复杂度都要说明它解决了什么问题。",
+      "items": [
+        {
+          "title": "默认从最简单的结构开始",
+          "body": "新任务先尝试单 Agent 加固定步骤，记录失败原因后再升级到路由、并行或主管结构；每次升级都写清解决的是什么问题。避免开局就搭多 Agent 图，调试与成本都会失控。"
+        },
+        {
+          "title": "为每种模式准备验收方式",
+          "body": "提示链看每步输出格式与衔接，路由看分类准确率与误分流率，并行看依赖与合并完整度，主管模式看分派与验收记录，评估循环看标准是否稳定。模式与验收方式配套，选择才有依据。"
+        },
+        {
+          "title": "把选择依据写成小册子",
+          "body": "把团队常见任务与选用模式、成本、返工情况整理成一页对照表，随流程模板一起维护。新成员按表选择，例外需要说明理由；定期用实际回执校正，避免方法论与真实数据脱节。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "publisher": "Anthropic",
+        "date": "2025-06"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-routing", "orchestration-supervisor"]
+  },
+  {
+    "slug": "orchestration-templates",
+    "title": "编排模板",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["流程模板", "版本化", "复用"],
+    "lede": "编排模板把常见研发流程固化为可版本化、可复用、可审计的流程定义，让每次任务从同一套经过验证的结构起步。",
+    "kind": "sub",
+    "parent": "agent-orchestration",
+    "why": {
+      "intro": "如果每个任务都从零设计编排，质量取决于设计者当天的状态。模板把经验变成可复用、可回滚的资产。",
+      "points": [
+        {
+          "title": "重复设计代价高",
+          "body": "需求评审、缺陷修复、发布检查等流程反复出现，每次重新决定拆解、审批与升级规则，既耗时间又难比较效果。Microsoft Agent Framework 把顺序、并行、交接等做成统一原语，正是为了让常见编排放进可复用的定义，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "模板让治理随流程发布",
+          "body": "审批点、权限、预算与保留规则如果只写在文档里，很容易被绕过。把治理约束写进模板并随版本发布，执行时才能强制生效；Dify 的工作流把人工审核与节点连接，说明流程定义本身就是治理载体，见 [New Agent 的说明](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "版本化才有回滚与对比",
+          "body": "模板改动会影响所有使用它的任务。没有版本号就说不清一次质量变化来自模型还是流程；LangChain 1.0 把 Agent 配置与中间件作为可发布组件，LangGraph 的状态图也能随代码一起版本化，见 [LangChain 1.0 的发布说明](https://www.langchain.com/blog/langchain-langgraph-1dot0)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "编排模板是一份可运行的流程定义：任务结构、角色、提示与工具、审批点、异常规则、状态字段与版本号。",
+      "points": [
+        {
+          "title": "模板的组成",
+          "body": "一份可用模板至少包含：适用场景与输入、任务树或流程节点、每个节点的执行者与验收标准、人工审批点与权限、异常处理规则、状态与检查点字段、以及模板版本与负责人。拼装方式可参考 Microsoft Agent Framework 的原语，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "模板与实例分离",
+          "body": "模板描述做什么，实例记录某次任务实际怎么做：谁执行、何时等待、改了什么、结果如何。二者分离才能既保证一致性又允许个案调整；Temporal 的工作流定义与运行实例分离、状态持久保存，是这种分工的典型实现，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        },
+        {
+          "title": "模板的验收与演进",
+          "body": "模板上线前要跑通代表性任务，验证拆解、路由、审批与恢复；上线后按完成率、返工率、人工介入率与成本评估。流程变了就升版本并保留旧版，LangGraph 的检查点也让旧实例在升级后仍可恢复，见 [LangGraph 的说明](https://www.langchain.com/langgraph)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "从一条真实流程提炼模板：定场景、写节点、绑治理、做版本与灰度，再用回执持续校正。",
+      "steps": [
+        {
+          "title": "选高频、可复用的流程试点",
+          "body": "从 Q3 迭代 PRD 这类高频、步骤相对稳定的流程开始，记录当前实际做法与常见返工点，再抽象成节点与角色。不要从最复杂的流程起步；先用一两个流程验证模板结构是否够用，见 [Building effective agents](https://www.anthropic.com/research/building-effective-agents)。"
+        },
+        {
+          "title": "把节点、角色与验收写进定义",
+          "body": "每个节点写清执行者（Agent 或人）、输入、输出格式、验收标准与超时；分支、并行与审批用显式结构表达，不用自然语言描述。角色与工具的配置可复用 Dify New Agent 或 LangChain 1.0 的组件化方式，见 [New Agent 的说明](https://dify.ai/blog/introducing-new-dify-agent)。"
+        },
+        {
+          "title": "治理随模板一起发布",
+          "body": "审批点、权限范围、预算上限、检查点与保留规则必须写在模板里并随版本生效；模板引用的 Agent 配置也要锁定版本，避免上游改动悄悄改变流程行为。LangChain 1.0 的中间件与 Microsoft Agent Framework 的托管能力可作为实现手段，见 [Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)。"
+        },
+        {
+          "title": "灰度、回滚与评估",
+          "body": "新模板先在小范围任务上运行，与旧版对比返工、耗时与人工介入；达到阈值再全量。保留旧版本用于回滚，并按版本记录质量数据；Temporal 的持久执行确保已在途的任务不受模板升级影响，见 [Temporal 的 AI 方案](https://temporal.io/solutions/ai)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangChain",
+          "layout": "LangGraph 允许把编排结构写成代码并随仓库版本化，状态图与检查点配套发布；LangChain 1.0 提供 create_agent 组件与 human-in-the-loop 中间件，适合把常用流程封装为可测试、可回滚的模板。",
+          "source": {
+            "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+            "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0"
+          }
+        },
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft Agent Framework 1.0 提供顺序、并行、交接、群聊等统一原语，适合抽取为可复用的工作流模板；与 Foundry 的托管、身份、追踪结合后，模板可按环境部署，是 Azure 团队沉淀流程资产的路径。",
+          "source": {
+            "title": "Microsoft Agent Framework Version 1.0",
+            "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+          }
+        },
+        {
+          "name": "CrewAI",
+          "layout": "CrewAI 的角色化 Crew 与事件驱动 Flows 支持将一次协作过程保存为可复用流程，AMP 平台提供部署、实时追踪、评估与 HITL 管理，适合业务团队把固定协作模式封装成模板并持续监控。",
+          "source": {
+            "title": "CrewAI AMP",
+            "url": "https://docs-platform.crewai.com/platform/en/introduction"
+          }
+        },
+        {
+          "name": "Temporal",
+          "layout": "Temporal 把流程定义与运行实例分离，工作流代码版本化，运行状态由引擎持久保存；重试、超时、补偿与人审是原语，适合把跨天长流程做成可升级、可回滚的模板。",
+          "source": {
+            "title": "Durable agent with tools using the OpenAI Agents SDK",
+            "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python"
+          }
+        },
+        {
+          "name": "Dify",
+          "layout": "Dify 工作流天然以可复用的流程模板形式组织，New Agent 把模型、提示、Skill、文件与工具配置封装为可复用组件，可在工作流中以 Agent Task 接入并等待人工审核；企业版支持私有化、SSO 与审计。",
+          "source": {
+            "title": "Introducing New Agent",
+            "url": "https://dify.ai/blog/introducing-new-dify-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先做出一份 Q3 PRD 编排模板，跑两次真实任务，再谈通用模板库。",
+      "items": [
+        {
+          "title": "先做一份 PRD 编排模板",
+          "body": "把 Q3 PRD 的流程写成一份模板：节点、负责人、输入输出、验收清单、审批点与异常规则齐全，附一页使用说明。先用它跑两次真实任务，再根据返工改进，而不是先写通用框架。"
+        },
+        {
+          "title": "模板要有版本与变更记录",
+          "body": "每次改动升版本号，写明改了什么、为什么改、影响哪些任务；旧版本保留可回滚。模板引用 Agent 配置时锁定版本，避免上游调整造成不可见的行为变化。"
+        },
+        {
+          "title": "用回执评估模板效果",
+          "body": "按模板统计完成率、平均耗时、返工与人工介入次数，和上一版对比；连续两版没有改善的改动应回滚。把效果写进模板说明，让选模板的人知道它的适用边界与已知问题。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "publisher": "Anthropic",
+        "date": "2024-12"
+      },
+      {
+        "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+        "url": "https://www.langchain.com/langgraph",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones",
+        "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+        "publisher": "LangChain",
+        "date": "2025-10"
+      },
+      {
+        "title": "Microsoft Agent Framework Version 1.0",
+        "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+        "publisher": "Microsoft",
+        "date": "2026-04"
+      },
+      {
+        "title": "CrewAI AMP",
+        "url": "https://docs-platform.crewai.com/platform/en/introduction",
+        "publisher": "CrewAI",
+        "date": "2026"
+      },
+      {
+        "title": "Build and Run Capable AI Applications & Agents With Temporal",
+        "url": "https://temporal.io/solutions/ai",
+        "publisher": "Temporal",
+        "date": "2026"
+      },
+      {
+        "title": "Durable agent with tools using the OpenAI Agents SDK",
+        "url": "https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python",
+        "publisher": "Temporal",
+        "date": "2026-11"
+      },
+      {
+        "title": "Introducing New Agent",
+        "url": "https://dify.ai/blog/introducing-new-dify-agent",
+        "publisher": "Dify",
+        "date": "2026-08"
+      }
+    ],
+    "related": ["layer-agents", "agent-orchestration", "orchestration-patterns", "orchestration-task-decomposition"]
+  }
+]

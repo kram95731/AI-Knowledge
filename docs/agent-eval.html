@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 实验与测评 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="Agent 实验与测评用评测集、离线回放与在线实验回答三件事：版本能不能上线、哪里变差了、失败样本如何回流，把演示时的体感变成可复现、可比较、可门禁的证据。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">Agent 实验与测评</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · CAPABILITY</div>
+    <h1>Agent 实验与测评</h1>
+    <p class="lede">Agent 实验与测评用评测集、离线回放与在线实验回答三件事：版本能不能上线、哪里变差了、失败样本如何回流，把演示时的体感变成可复现、可比较、可门禁的证据。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">评测集</span><span class="tag">回放</span><span class="tag">A/B 实验</span><span class="tag">发布门禁</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 能不能上线，不能靠演示和体感。没有可复现的实验与评测，版本比较、回归和线上质量就缺少共同标尺，自治越强风险越大。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>演示撑不起上线决策</h3>
+          <p>演示只能证明一条路径跑通，却回答不了在成百上千个需求、代码库与权限组合下成功率如何。LangSmith 把评测拆成数据集、实验与评估器：离线评测用于上线前的版本比较与回归测试，在线评测则监控真实流量，并让线上问题回流为测试用例，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>版本比较缺少共同标尺</h3>
+          <p>换模型、改提示词、加工具之后，团队常靠几个案例争论好坏，结论难以复现。Braintrust 把数据集、评分器和实验串成一条流程：同一数据集可跑多个配置，代码评分、LLM 评审与人工复核放在一起，并按质量、延迟与成本对照，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>线上长尾无法离线覆盖</h3>
+          <p>评测集只覆盖已知场景，生产失败往往来自未预料的输入、工具组合与权限边界。Arize 在 2026 年用 Signal 持续审查生产 trace、把相关失败聚成调查报告并给出根因，还以 Agent-as-Judge 从真实行为生成新的评估信号；评测必须连到线上流量，否则团队会反复处理同类问题，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>Agent 实验与测评的对象不只是最终回答，而是任务完成度、执行轨迹、工具调用与成本；交付物是可比对的实验记录、失败样本库和发布结论。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>评测对象的四个层次</h3>
+          <p>测评至少覆盖四层：任务是否完成、轨迹是否合理、工具调用是否正确、成本与延迟是否可接受。LangSmith 建议把系统拆成模型调用、检索、工具调用与输出格式等关键组件，并为 Agent 准备正确的工具选择、参数与轨迹示例；只有把「好」拆到这些层次，评分才可解释，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>评测集、实验与评估器</h3>
+          <p>一套可用的评测由三件东西组成：带输入与期望输出的评测集、在固定数据集上运行的实验，以及人工、代码或 LLM-as-a-judge 评估器。Langfuse 把评估分为在线评估生产流量与离线评估实验，并用 score 统一人工与自动评分，让每次改动都有可比较的分数，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>边界：不是模型榜单</h3>
+          <p>Agent 测评不能退化为模型排行榜。Gartner 在 2026 年首届 AI Agent 管理平台魔力象限中，把评估与可观测、身份、成本治理并列考察，Dify 以开源平台入选；这说明评测是管理平台的组成部分，必须绑定具体任务、工具与权限环境，结果才可迁移，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的入选公告</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地顺序是先建评测集、再跑离线回放、再接在线实验，最后用门禁与样本回流把它变成日常。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>从真实任务构建评测集</h3>
+          <p>从 Q3 迭代 PRD 这类真实任务入手，先为每个关键动作留 5–10 个样例，标注输入、期望产物、可接受轨迹与元数据；再按角色、工具与难度分层扩充，并为数据集建立版本和变更记录。LangSmith 建议从人工整理的少量样本开始，用它们定义「好」的标准，再扩展成数据集与回归集，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>离线回放固定数据集与环境</h3>
+          <p>回放要让每次实验在相同的数据集、工具与权限下运行，并保留完整 trace，否则分数差异无法归因。Langfuse 用数据集与实验比较提示词、模型与代码改动，并支持在 CI 中运行实验、在回归时阻断部署；LangSmith 也把 experiment 定义为特定版本在数据集上的结果，记录输出、评估器分数与执行轨迹，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a> 与 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>在线实验要有分流与护栏</h3>
+          <p>上线后用流量分流做 A/B 或小流量灰度，把新旧版本放在同一指标下比较任务完成率、人工转交率、成本与延迟，同时保留回滚开关。LangSmith 把在线评测用于生产监控、异常检测，并把线上发现的问题转成离线测试用例；在线实验不是看热闹的看板，而是持续改进回路的一环，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>用发布门禁固化上线标准</h3>
+          <p>把关键评测写成发布门槛：任务完成率低于基线、关键回归未修复、红队高危项未关闭时不得发布。Braintrust 把 gate deployments 作为评测流程的一步，Langfuse 支持在 CI/CD 中阻断回归，Promptfoo 可把红队与安全发现带进 CI 和 PR，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>、<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a> 与 <a href="https://www.promptfoo.dev/" target="_blank" rel="noopener noreferrer">Promptfoo 首页</a>。</p>
+        </li>
+        <li>
+          <h3>让失败样本自动回到评测集</h3>
+          <p>生产中的失败要能自动进入评测集：保留输入、trace、人工修正与根因，去重后按严重度排期。Arize 用 Signal 聚类生产失败并生成新的评估信号，Braintrust 的 Discover 从 trace 与日志中发现需要关注的模式；回流机制决定评测集是否随业务增长，也决定同类错误会不会重复发生，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize 的说明</a> 与 <a href="https://www.braintrust.dev/product/discover" target="_blank" rel="noopener noreferrer">Braintrust 的 Discover</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 把 trace、数据集、评测实验与在线评估放在同一平台：数据集保存输入与期望输出，实验对比提示词、模型与代码版本；2026 年的 Engine 进一步自动发现问题、生成修复并监控回归。它适合已使用 LangChain 生态、需要持续迭代 Agent 的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 以评测为主线：用生产日志与人工整理构建数据集，定义代码、LLM-as-judge 与人工评分器，在同一数据集上比较提示词、模型与策略，并在 CI/CD 中用质量门禁阻断退化；它也提供观测与 Discover。适合把发布质量当作工程指标的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 面向生产 Agent 的观测与评估：2026 年推出 Signal（持续审查生产 trace、聚类失败并给出根因）、Agent 实验与 Agent-as-Judge，另维护开源 Phoenix；它强调完整 Agent harness 的行为对比，偏向「发现失败—验证修复」的闭环。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 是开源 LLM 工程平台，评估覆盖生产流量与离线实验：在线用 LLM-as-a-judge 等评估生产 trace，离线用数据集与实验比较提示词、模型与代码改动，并支持在 CI/CD 中阻断回归；也可自托管部署，适合希望保留数据控制权的团队。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 是开源评测与红队框架，用 YAML 配置提示、目标与判分，支持同时比较多个模型或自定义 Agent；红队能力覆盖提示注入、越狱、PII 泄露与过度代理等风险，并可接进 CI/CD 与 PR，适合要把安全与质量检查前移到开发流程的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们不追求通用评测平台，先把 Q3 迭代 PRD 这类研发任务的评测、门禁与回流跑顺。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>为 Q3 PRD 建第一个评测集</h3>
+          <p>从 Q3 迭代 PRD 任务链抽 30–50 个真实案例，覆盖需求澄清、实现、测试与文档四类节点；每个案例标注输入、期望产物、可接受轨迹与风险标签。先从研发核心场景开始，避免一开始就追求通用评测集，数据集本身也要版本化。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把离线回放接进合并流程</h3>
+          <p>每次修改提示词、工具或模型，自动在固定数据集上跑离线实验，产出任务完成率、工具正确率、成本与延迟四类指标；关键指标回退即阻断合并，并保留 trace 供复核。可以先用 Promptfoo 或 Langfuse 跑通，再按需要接入内部流水线。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>建立线上实验与样本回流</h3>
+          <p>上线后按流量比例做新旧版本对比，观察任务完成率、人工转交率与用户反馈；每周把失败 trace 去重后回填评测集，并标注根因。发布门禁只看评测结果与人工签核，不再以演示录屏作为上线依据。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/discover" target="_blank" rel="noopener noreferrer">Discover: Find behavior that needs attention</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/" target="_blank" rel="noopener noreferrer">Build Secure AI Applications</a><span class="src-meta">Promptfoo · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+        <li><a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player</a><span class="src-meta">Dify · 2026-10</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-orchestration.html">Agent 编排</a><a href="agent-observability.html">运行观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

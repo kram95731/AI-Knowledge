@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路由 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="路由决定一件事该交给谁：按任务类型、复杂度、成本或权限，把请求分发给合适的 Agent、流程或人。分错对象，后面的并行与验收都无从谈起。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">路由</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>路由</h1>
+    <p class="lede">路由决定一件事该交给谁：按任务类型、复杂度、成本或权限，把请求分发给合适的 Agent、流程或人。分错对象，后面的并行与验收都无从谈起。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">分发规则</span><span class="tag">复杂度</span><span class="tag">权限</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>多个 Agent 并存时，第一道岔路口就是路由。分发规则不清，强模型做小事、弱模型接难题、越权操作都会发生。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>按类别处理是成本控制</h3>
+          <p>Anthropic 把路由归为一种基础工作流模式：先用模型或规则对输入分类，再交给对应的专门处理链路；简单查询走轻量路径，复杂任务才进入长流程。这样既缩短延迟，也避免为每个请求都调用最贵的模型，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>权限决定能路由到谁</h3>
+          <p>路由不只是能力匹配，也是权限边界。涉及生产数据、对外发布与密钥的操作，只能交给被授予相应权限的 Agent，或直接转人工。CrewAI 的企业平台以 RBAC 与 Agent Control Plane 管理谁能调用什么，说明路由需与身份、权限一起定义，见 <a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a>。</p>
+        </li>
+        <li>
+          <h3>分类边界会随需求漂移</h3>
+          <p>路由规则上线后会遇到新任务类型与语义漂移，固定关键词很快失效。Gartner 在 2026 年的 AI Agent 管理平台评估中把发现、可观测与治理列为选型维度，Dify 以开源平台入选；路由因此需要可观测的命中率与转人工比例，才能持续校准，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的入选公告</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>路由是按规则把任务分发给执行者的组件，规则来源包括意图分类、显式标签、复杂度判断、预算与权限校验。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>三层判断：类型、难度、权限</h3>
+          <p>一次路由至少做三层判断：任务属于哪一类、难度与风险有多高、调用者与执行者是否具备所需权限。类型决定候选 Agent，难度决定用哪一档模型与是否拆分，权限决定候选是否合法。三层都通过才分发，否则转人工或返回补充信息，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+        <li>
+          <h3>规则与模型分类并用</h3>
+          <p>路由可由规则、分类器或模型判断实现。固定类型适合规则，语义边界模糊的请求适合分类模型，两者都要能解释理由并记录命中路径。Microsoft Agent Framework 1.0 的顺序与交接原语可把路由写成显式分支，或交给模型判断，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+        <li>
+          <h3>默认路径与兜底</h3>
+          <p>任何路由都要有兜底：无法分类、置信度不足、候选都不可用或权限不足时，请求不应被静默丢弃，而应进入人工队列并附上已尝试的规则。兜底路径同样要有响应时限与责任人，否则路由的失败会变成无人接手的悬案，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>路由落地要从一张规则表开始，先能解释每一次分发，再逐步引入自动分类。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先列任务类型与执行者清单</h3>
+          <p>把团队高频任务列成类型表：需求澄清、方案设计、代码实现、测试、文档、发布审批等；同时列出可用执行者，即各 Agent、流程模板与人，以及它们的能力、权限与成本。类型与执行者的交叉表就是路由规则的起点，可以避免先写复杂分类器、却没有可路由对象的情况，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>把权限校验放在分发之前</h3>
+          <p>路由命中后、任务发出前，先校验调用者身份与目标执行者的权限，包括数据范围、工具与写操作权限；校验失败时直接转人工审批或返回拒绝原因。CrewAI 在平台层提供 RBAC 与密钥管理，说明权限应独立于提示词实现，不能只靠指令约束，见 <a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a>。</p>
+        </li>
+        <li>
+          <h3>记录命中路径并设转人工阈值</h3>
+          <p>每次路由都记录规则或分类器版本、命中分支、置信度、耗时与最终执行者。按类型统计转人工率、误分发与重复分发，把高误判类型改回规则或补充样例；置信度低于阈值一律转人工，而不是让模型猜测，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的入选公告</a>。</p>
+        </li>
+        <li>
+          <h3>为灰度与回退留出开关</h3>
+          <p>新规则先在小流量试运行，对比旧规则的完成率、成本与人工介入率；出现异常时一键切回旧规则。Microsoft Agent Framework 把顺序、并行、交接等模式纳入统一框架，便于在同一流程里替换路由分支而不用重写整体编排，减少切换成本，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 用条件边与状态图表达路由，节点按当前状态决定下一跳；LangChain 1.0 的中间件可在模型调用与工具调用之间插入护栏与人工介入，适合把复杂分发逻辑写成显式分支，而不是藏在提示词里。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Agent Framework 1.0 提供顺序、并行、交接与群聊原语，交接即一种路由：把会话与任务转给具备相应能力的 Agent；配合 Foundry 的身份与追踪，可把路由与权限校验放在同一托管层完成。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>CrewAI 以角色化 Crew 定义各 Agent 的职责，由流程决定任务交给哪位角色；事件驱动 Flows 支持按条件跳转，AMP 平台再叠加 RBAC、密钥管理与 Agent Control Plane，适合按角色与权限分发任务。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>Temporal 的工作流可根据 Activity 结果决定后续分支，重试、超时与补偿都是原语；2026 年提供 OpenAI Agents SDK 集成，适合把跨系统的路由与等待人审做成持久、可恢复的流程，而不依赖进程内状态。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>Dify 工作流用条件分支与分类节点做任务分发，可在同一流程里接入不同模型、工具与人工审核；New Agent 把模型、提示、Skill 与工具配置复用为 Agent Task，适合用低代码维护路由规则并逐步开放给业务团队。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先把研发任务的分发规则写成一张可查的表，再谈自动分类与动态路由。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先建一张研发任务路由表</h3>
+          <p>把 Q3 迭代 PRD 相关请求分成澄清、设计、实现、测试、发布五类，逐类指定默认执行者、备用执行者与权限要求；表里写清无法分类时的去向。先用人工维护并逐条记录命中结果，两周后再决定哪些类别交给分类器。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>路由理由必须可查</h3>
+          <p>在任务回执里固定记录路由理由：命中的规则、分类器版本与置信度、权限校验结果、最终执行者。出问题时先看回执再改规则，不靠回忆；这也让人工接手时能快速理解请求为何走到这里，减少重复确认。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把转人工做成正常出口</h3>
+          <p>权限不足、置信度低、候选不可用的请求统一进入人工队列，标明缺少什么信息与谁负责。不要为了自动化率强行分发；统计各类型的转人工比例，按期收缩或扩大自动范围，让路由的自动化程度与风险匹配。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+        <li><a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player</a><span class="src-meta">Dify · 2026-10</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="orchestration-task-decomposition.html">任务拆解</a><a href="orchestration-patterns.html">协作模式选择</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

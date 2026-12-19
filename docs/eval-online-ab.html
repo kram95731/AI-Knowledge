@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线 A/B 实验 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="在线 A/B 实验按流量分流比较新旧 Agent，用主指标与护栏观察真实收益，并保留回滚开关控制风险。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">在线 A/B 实验</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>在线 A/B 实验</h1>
+    <p class="lede">在线 A/B 实验按流量分流比较新旧 Agent，用主指标与护栏观察真实收益，并保留回滚开关控制风险。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">A/B 实验</span><span class="tag">灰度</span><span class="tag">回滚</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>真实流量里的收益与风险，只有在线实验能回答；离线分数只是入场券。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>离线测不出真实收益</h3>
+          <p>离线集再全也只是抽样，真实流量里的表达、工具组合与权限场景变化更快。只有把新旧版本放进真实流量比较，才能知道任务完成率、人工转交率与成本是否真的改善，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>上线要能小步试错</h3>
+          <p>Agent 的自治会放大一次错误的影响：改错工具权限可能造成越权，改错提示可能让转交率飙升。按流量比例灰度、保留回滚开关，才能把风险限制在小范围，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>线上问题是评测资产</h3>
+          <p>在线实验不只比较分数，还会暴露离线没有预料到的失败模式。把异常 trace 收集起来、聚类归因，再回流为离线案例，评测集才会随业务演进，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>在线 A/B 实验按流量分流比较版本，用指标与护栏判断是否放量。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>分流单元与对照组</h3>
+          <p>在线 A/B 需要先定义分流单元：按任务、会话还是用户分流，以及对照组与实验组的比例。分流要稳定，避免同一任务在两次请求中落到不同版本，导致体验与归因混乱，参见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>指标与护栏要前置</h3>
+          <p>实验前就要写清主指标（如任务完成率）与护栏（人工转交率、成本、延迟、错误率），并约定样本量与结束条件。事后挑指标会美化结论，也难通过评审，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>边界是流量不是全部</h3>
+          <p>在线实验不能替代离线评测与红队：高风险权限变更仍需离线验证与人工签核，在线只负责验证真实收益；全量发布前还要保留回滚与值班安排，见 <a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">Promptfoo 的红队指南</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>从低风险任务试点，先写清指标与回滚条件，再逐步放量。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先选低风险任务做试点</h3>
+          <p>从只读、可逆的任务开始，例如 Q3 PRD 的需求澄清与文档整理，避开合并代码、改数据等低可逆动作；确认指标口径、埋点与回滚流程都可用，再扩大范围，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>定义分流规则与回滚开关</h3>
+          <p>按任务 ID 或会话做稳定分流，新旧版本按比例并行；设置一键回滚开关与自动熔断条件，比如错误率或人工转交率超过阈值就停止实验并回到旧版本，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>按任务与人群切片看结果</h3>
+          <p>整体指标可能掩盖局部退化：新版本在简单任务上更快，却在高风险任务上转交更多。要按任务类型、工具、权限与用户群切片比较，必要时延长实验或分人群推广，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>把异常样本送回评测集</h3>
+          <p>实验期间发现的失败 trace 要去重、归因、补期望，再进入评测集与回归集；同时把线上结果写进评测报告，说明是否达到上线标准，见 <a href="https://www.braintrust.dev/product/discover" target="_blank" rel="noopener noreferrer">Braintrust Discover</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 把在线评估用于生产监控与异常检测，并把线上发现的问题转成离线测试用例；Engine 则持续发现问题、生成修复并监控回归，适合把在线实验接进迭代回路。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 以评测与观测支撑发布决策：生产日志可回到数据集，评分器与实验用于上线前比较，质量门禁接在 CI/CD；在线比较通常与其他观测工具配合完成。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 站在生产侧：Signal 持续审查真实 trace、聚类失败并给出根因，Agent 实验对比不同配置，Agent-as-Judge 从真实行为生成评估信号，适合线上流量驱动的实验。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 支持在线评估生产流量，用 LLM-as-a-judge 等评估器给线上 trace 打分，并与离线实验共用 score 体系；可自托管，便于在真实流量中做受控对比。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 更偏上线前：用配置化测试比较多个模型或 Agent，红队覆盖提示注入、越狱与 PII 泄露等风险，可接入 CI 与 PR；在线流量实验需与观测平台配合。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先在一个低风险任务上跑通灰度与回滚，再谈 A/B 的规模化。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>选低风险任务做灰度</h3>
+          <p>选 Q3 PRD 的文档整理或需求澄清做首个灰度任务，新旧版本按 10% 流量分流，提前写好主指标、护栏与回滚触发条件，并指定值班人。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>记录每次实验的结论</h3>
+          <p>在运行平台记录每次实验的版本、分流比例、时间窗与指标结果；实验结束无论成败都写结论，失败实验也要保留并注明原因，避免重复踩坑，为后续实验提供参考。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>让失败样本回到评测集</h3>
+          <p>把实验期间的高价值失败 trace 交给样本回流流程去重、脱敏、补期望，再纳入下一版评测集与回归测试，作为下一次发布的检查项。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/discover" target="_blank" rel="noopener noreferrer">Discover: Find behavior that needs attention</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-offline-replay.html">离线回放</a><a href="eval-sample-feedback.html">样本回流</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

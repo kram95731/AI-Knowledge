@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排模板 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="编排模板把常见研发流程固化为可版本化、可复用、可审计的流程定义，让每次任务从同一套经过验证的结构起步。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">编排模板</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>编排模板</h1>
+    <p class="lede">编排模板把常见研发流程固化为可版本化、可复用、可审计的流程定义，让每次任务从同一套经过验证的结构起步。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">流程模板</span><span class="tag">版本化</span><span class="tag">复用</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>如果每个任务都从零设计编排，质量取决于设计者当天的状态。模板把经验变成可复用、可回滚的资产。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>重复设计代价高</h3>
+          <p>需求评审、缺陷修复、发布检查等流程反复出现，每次重新决定拆解、审批与升级规则，既耗时间又难比较效果。Microsoft Agent Framework 把顺序、并行、交接等做成统一原语，正是为了让常见编排放进可复用的定义，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+        <li>
+          <h3>模板让治理随流程发布</h3>
+          <p>审批点、权限、预算与保留规则如果只写在文档里，很容易被绕过。把治理约束写进模板并随版本发布，执行时才能强制生效；Dify 的工作流把人工审核与节点连接，说明流程定义本身就是治理载体，见 <a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">New Agent 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>版本化才有回滚与对比</h3>
+          <p>模板改动会影响所有使用它的任务。没有版本号就说不清一次质量变化来自模型还是流程；LangChain 1.0 把 Agent 配置与中间件作为可发布组件，LangGraph 的状态图也能随代码一起版本化，见 <a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain 1.0 的发布说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>编排模板是一份可运行的流程定义：任务结构、角色、提示与工具、审批点、异常规则、状态字段与版本号。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>模板的组成</h3>
+          <p>一份可用模板至少包含：适用场景与输入、任务树或流程节点、每个节点的执行者与验收标准、人工审批点与权限、异常处理规则、状态与检查点字段、以及模板版本与负责人。拼装方式可参考 Microsoft Agent Framework 的原语，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+        <li>
+          <h3>模板与实例分离</h3>
+          <p>模板描述做什么，实例记录某次任务实际怎么做：谁执行、何时等待、改了什么、结果如何。二者分离才能既保证一致性又允许个案调整；Temporal 的工作流定义与运行实例分离、状态持久保存，是这种分工的典型实现，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>模板的验收与演进</h3>
+          <p>模板上线前要跑通代表性任务，验证拆解、路由、审批与恢复；上线后按完成率、返工率、人工介入率与成本评估。流程变了就升版本并保留旧版，LangGraph 的检查点也让旧实例在升级后仍可恢复，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>从一条真实流程提炼模板：定场景、写节点、绑治理、做版本与灰度，再用回执持续校正。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>选高频、可复用的流程试点</h3>
+          <p>从 Q3 迭代 PRD 这类高频、步骤相对稳定的流程开始，记录当前实际做法与常见返工点，再抽象成节点与角色。不要从最复杂的流程起步；先用一两个流程验证模板结构是否够用，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>把节点、角色与验收写进定义</h3>
+          <p>每个节点写清执行者（Agent 或人）、输入、输出格式、验收标准与超时；分支、并行与审批用显式结构表达，不用自然语言描述。角色与工具的配置可复用 Dify New Agent 或 LangChain 1.0 的组件化方式，见 <a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">New Agent 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>治理随模板一起发布</h3>
+          <p>审批点、权限范围、预算上限、检查点与保留规则必须写在模板里并随版本生效；模板引用的 Agent 配置也要锁定版本，避免上游改动悄悄改变流程行为。LangChain 1.0 的中间件与 Microsoft Agent Framework 的托管能力可作为实现手段，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+        <li>
+          <h3>灰度、回滚与评估</h3>
+          <p>新模板先在小范围任务上运行，与旧版对比返工、耗时与人工介入；达到阈值再全量。保留旧版本用于回滚，并按版本记录质量数据；Temporal 的持久执行确保已在途的任务不受模板升级影响，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 允许把编排结构写成代码并随仓库版本化，状态图与检查点配套发布；LangChain 1.0 提供 create_agent 组件与 human-in-the-loop 中间件，适合把常用流程封装为可测试、可回滚的模板。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Agent Framework 1.0 提供顺序、并行、交接、群聊等统一原语，适合抽取为可复用的工作流模板；与 Foundry 的托管、身份、追踪结合后，模板可按环境部署，是 Azure 团队沉淀流程资产的路径。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>CrewAI 的角色化 Crew 与事件驱动 Flows 支持将一次协作过程保存为可复用流程，AMP 平台提供部署、实时追踪、评估与 HITL 管理，适合业务团队把固定协作模式封装成模板并持续监控。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>Temporal 把流程定义与运行实例分离，工作流代码版本化，运行状态由引擎持久保存；重试、超时、补偿与人审是原语，适合把跨天长流程做成可升级、可回滚的模板。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>Dify 工作流天然以可复用的流程模板形式组织，New Agent 把模型、提示、Skill、文件与工具配置封装为可复用组件，可在工作流中以 Agent Task 接入并等待人工审核；企业版支持私有化、SSO 与审计。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先做出一份 Q3 PRD 编排模板，跑两次真实任务，再谈通用模板库。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先做一份 PRD 编排模板</h3>
+          <p>把 Q3 PRD 的流程写成一份模板：节点、负责人、输入输出、验收清单、审批点与异常规则齐全，附一页使用说明。先用它跑两次真实任务，再根据返工改进，而不是先写通用框架。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>模板要有版本与变更记录</h3>
+          <p>每次改动升版本号，写明改了什么、为什么改、影响哪些任务；旧版本保留可回滚。模板引用 Agent 配置时锁定版本，避免上游调整造成不可见的行为变化。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用回执评估模板效果</h3>
+          <p>按模板统计完成率、平均耗时、返工与人工介入次数，和上一版对比；连续两版没有改善的改动应回滚。把效果写进模板说明，让选模板的人知道它的适用边界与已知问题。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph: Agent Orchestration Framework for Reliable AI Agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="orchestration-patterns.html">协作模式选择</a><a href="orchestration-task-decomposition.html">任务拆解</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

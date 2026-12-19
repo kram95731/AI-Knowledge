@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成本与延迟 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="成本与延迟把 Agent 运行拆到任务、模型与工具维度，统计 token、费用、等待与耗时，找出贵而慢的环节。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">成本与延迟</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>成本与延迟</h1>
+    <p class="lede">成本与延迟把 Agent 运行拆到任务、模型与工具维度，统计 token、费用、等待与耗时，找出贵而慢的环节。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">成本</span><span class="tag">延迟</span><span class="tag">Token</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 的一次任务可能调用数十次模型与工具，账单和耗时都分散在各处；不按任务归集，就无法判断钱花得值不值。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>账单不等于成本归因</h3>
+          <p>模型账单只按账号给出总额，团队需要知道哪个任务、哪个 Agent 用了多少。按任务、模型与工具打标签并汇总 token，才能找到最贵的步骤；Langfuse 的 AI Gateway 把每次模型调用落成可检索 trace，可作归集依据，见 <a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse AI Gateway</a>。</p>
+        </li>
+        <li>
+          <h3>延迟不只发生在模型</h3>
+          <p>端到端耗时由模型推理、工具等待、检索、排队与人工审批共同组成。只看模型延迟会误判，需把等待与执行分开统计。Datadog 的交互图能定位调用耗时与错误工具调用，便于判断慢在生成还是在等待，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+        <li>
+          <h3>预算要前置而非事后</h3>
+          <p>只做事后报表无法阻止超支。应在任务发起时给出预算与告警阈值，运行中累计消耗，超限即暂停或升级。Datadog 把成本与延迟、质量、安全放在同一观测视图，说明成本要与其他结果一起判断，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>成本与延迟以任务为归集单位，向下拆到模型、工具、检索与人工等待；它既是账单视图，也是容量与体验指标。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>需要计量的四类对象</h3>
+          <p>至少统计四类消耗：模型 token 与费用、工具调用次数与费用、检索与存储、人工审批等待。每类记录数量、单价与时间窗；没有单价的数据只能看趋势，不能做预算。Langfuse 的调用级 trace 可作为 token 归集的起点，见 <a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse AI Gateway</a>。</p>
+        </li>
+        <li>
+          <h3>延迟耗时的拆分口径</h3>
+          <p>把耗时拆成排队、模型、工具、检索、人工五段，并给出 P50 与 P95；对长尾任务单独看。只报平均值会掩盖少数慢任务，尤其是有多次重试或审批等待的任务。Datadog 的交互图与延迟指标可用于这个拆分，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+        <li>
+          <h3>预算分配与配额约束</h3>
+          <p>预算按团队、项目与任务类型分配，配额限制单任务上限和并发；超限时暂停并通知。成本数据要与权限系统打通，避免个人 Agent 绕过配额。Temporal 的持久任务状态可用于在超限时安全暂停并恢复，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地从统一标签开始，再到运行中累计，最后把成本与延迟接进告警、预算和复盘。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>统一标签与计价口径</h3>
+          <p>所有模型与工具调用带任务 id、项目、Agent 与模型版本标签；费用按供应商单价折算并保留原始用量。对缓存、重试、失败调用分别计量，避免把重试成本摊进正常任务。参考 <a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse AI Gateway</a> 的调用级记录思路。</p>
+        </li>
+        <li>
+          <h3>运行中累计、超限即停</h3>
+          <p>编排在每个步骤后累加 token、费用与耗时，达到预算阈值发出预警，达到硬上限则暂停并升级；暂停点写入检查点。Temporal 的持久执行保证暂停与恢复不会丢状态，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>用任务与模型维度复盘</h3>
+          <p>按任务类型比较平均成本、P95 延迟与完成率，找出高成本低产出的组合；再决定换模型、缩减上下文或调整工具。Datadog 的观测把成本与质量、安全放在一起，适合作为复盘视图的参照，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog Agent 观测</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 的 trace 保留每次模型调用，Evaluation 管理数据集与评分；Engine 在 2026 年自动发现问题并监控回归，可把成本异常与质量变化放在同一排查中。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 的 AI Gateway 把每次模型调用落成可检索 trace，并可自托管或云用；调用级记录让团队按任务、模型与提示版本统计 token 与耗时。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 面向生产 Agent 的观测与评估，Signal 审查 trace、Agent-as-Judge 生成评估信号；适合把高成本或高延迟任务与质量结论一起分析。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>Datadog 的 AI Agent Monitoring 在交互图中关联延迟、错误工具调用、死循环与质量、安全、成本，底层基于 OpenTelemetry；可直接复用其延迟与成本视图。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 以观测—评估—发现定位生产 AI 基础设施，2026 年 2 月完成 8000 万美元 B 轮；产品覆盖 trace、在线评估与 Discover，便于并排比较成本与质量。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先让每个任务有一张成本单，再把预算写进任务发起页，而不是月底才对账。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先看每任务账单</h3>
+          <p>为 Q3 迭代 PRD 的每个 Agent 任务生成成本单：模型、工具、重试各占多少，P95 延迟在哪一段；金额与用时同时展示，避免只看总账单。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>预算写进任务发起页</h3>
+          <p>发起任务时填写预算、时限与超限动作，如暂停或降级；系统在运行时累计并在超限时通知负责人，并按团队汇总；不做运行时拦截的预算只是建议。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把高成本任务列入复盘</h3>
+          <p>每周挑出成本或延迟异常的任务，核对产出与人工替代成本，决定是否换模型、缩上下文或改用确定性流程；结论写回模板与团队记忆。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Agent Observability | LLM Observability | Datadog</a><span class="src-meta">Datadog · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway</a><span class="src-meta">Langfuse · 2026-11</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI</a><span class="src-meta">Braintrust · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-observability.html">运行观测</a><a href="agent-budget.html">运行预算</a><a href="observability-trace.html">Trace</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

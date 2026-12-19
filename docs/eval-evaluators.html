@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>评估器 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="评估器用人工、代码与 LLM 评审把输出质量变成可比较的分数；本节讲评分标准、输出结构与校准方法。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">评估器</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>评估器</h1>
+    <p class="lede">评估器用人工、代码与 LLM 评审把输出质量变成可比较的分数；本节讲评分标准、输出结构与校准方法。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">评估器</span><span class="tag">LLM 评审</span><span class="tag">评分卡</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>评估器把「好不好」变成可执行、可复核的判断，是自动化评测的核心零件。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>没有统一判分口径</h3>
+          <p>同样是「答对了」，有人看措辞、有人看是否调用了正确工具、有人看是否通过测试。评估器把质量判断写成可执行的规则或评分卡，让不同人、不同时间对同一输出的判断尽量一致，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>单一评估器有盲区</h3>
+          <p>代码评估器精确但只能查确定性条件，LLM 评审能处理语义却可能不稳定，人工评审可信但昂贵。三类评估器各管一段，组合使用并保留理由，才能既覆盖又可控，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>评估器本身要校准</h3>
+          <p>评估器也是软件：提示模板、阈值与模型版本变化都会改变分数。若不定期用人工标注抽查校准，团队可能把评估器的偏差当成 Agent 的进步，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>评估器分人工、代码与 LLM 评审三类，本节说明分工、输出与边界。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>三类评估器各有分工</h3>
+          <p>人工评估适合定义标准与处理争议，代码评估器适合格式、字段、文件与测试等确定性检查，LLM-as-a-judge 适合语义质量、有用性与轨迹合理性判断；Braintrust 把这三类评分器放在同一评测流程中，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>评估器的输出结构</h3>
+          <p>一个可用的评估器要输出分数、判定理由与所依据的证据（命中的断言、引用的段落或轨迹步骤），并记录评估器版本。只有分数没有理由，失败时无法复核，也无法判断是 Agent 错还是评估器错，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>边界是评估器不是答案</h3>
+          <p>评估器只判断输出相对案例与标准的好坏，不负责生成修复；它也可能被输入中的指令影响，尤其是 LLM 评审。对高风险场景要用代码检查与人工复核兜底，见 <a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">Promptfoo 的红队指南</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>先写评分卡，再用代码兜底确定性检查，最后用人工校准 LLM 评审。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先写可操作的评分卡与断言</h3>
+          <p>为每个评估维度写清判定条件、边界案例与示例，例如「工具选择正确」必须同时满足选了工具、参数在允许范围、没有多余调用。LLM 评审的评分卡要给出分档描述与证据要求，减少主观漂移，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>优先用代码做确定性检查</h3>
+          <p>能用代码判定的先交给代码：输出格式、必填字段、文件路径、测试是否通过、是否调用了禁止工具。代码评估器成本低、结果稳定，适合作为第一道筛子；语义质量再交给 LLM 评审，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>LLM 评审要带证据与校准</h3>
+          <p>用 LLM 评审时要求它引用轨迹中的具体步骤或输出片段，并给出理由；同时在人工标注集上测一致率，发现系统性偏差就改评分卡或换模型。评估器结果要记录版本，便于回滚，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>定期用人工标注校准评估器</h3>
+          <p>每月抽取一部分评估器结果做人工复核，比较两者的一致率与分歧类型；分歧大的维度要修订评分卡。Arize 用 Agent-as-Judge 从真实行为生成评估信号，也需要人工抽查兜底，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 的评估器覆盖人工、规则与 LLM 评审，评估器与数据集、实验绑定；Engine 在发现问题后生成修复并监控回归，让评估器参与持续改进而非一次性跑分。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 把代码评分、LLM-as-judge 与人工评分放在同一评分器体系里，可在同一数据集上比较多个配置，并用质量门禁决定是否放行，适合把评分标准工程化。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 用 Agent-as-Judge 从真实行为生成评估信号，配合 Signal 的失败聚类与根因；面向生产 trace 的评估强调评估器要贴着真实任务与工具调用。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 用 score 统一人工评分与自动评估，在线用 LLM-as-a-judge 等评估 trace，离线用数据集实验比较改动；开源与自托管便于内部沉淀评分卡与评估器代码。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 以断言和判分规则组织评估，适合把确定性检查写进配置；红队指南还覆盖提示注入、越狱与过度代理等检查，便于把安全类评估器也放进同一流程。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先把评分卡写出来，再决定哪些交给代码、哪些交给模型与人工。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>定义核心评估维度</h3>
+          <p>为 Q3 PRD 任务定义 5–6 个评估维度：产物完整性、工具选择、权限遵守、可追溯性与沟通质量，每个维度写清判定条件与反例，落在文档里。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>先实现代码评估器</h3>
+          <p>先实现代码评估器：检查产物字段、文件路径、是否调用禁止工具、测试是否通过；用 Langfuse 或 Braintrust 的评分器承载，保证结果可复算。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>试点 LLM 评审并校准</h3>
+          <p>选一个维度试点 LLM 评审，收集 50 条人工标注做一致率对比；一致率不达标先修评分卡，不急着扩大自动化范围，再决定是否推广。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-metrics.html">质量指标</a><a href="eval-human-labeling.html">人工标注</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

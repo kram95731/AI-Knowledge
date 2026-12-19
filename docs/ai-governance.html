@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>治理 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="当 Agent 开始改代码、关工单、发公告，治理就从制度问题变成产品问题：谁有权限、谁签字、依据什么评测、拿到什么审计证据。治理层要让“可签字”成为默认状态。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-governance.html">连接与治理</a><span class="sep">/</span>
+      <span class="current">治理</span>
+    </div>
+    <div class="eyebrow">06 / CONNECT &amp; GOVERN · CAPABILITY</div>
+    <h1>治理</h1>
+    <p class="lede">当 Agent 开始改代码、关工单、发公告，治理就从制度问题变成产品问题：谁有权限、谁签字、依据什么评测、拿到什么审计证据。治理层要让“可签字”成为默认状态。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-governance.html">连接与治理</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">身份权限</span><span class="tag">人审</span><span class="tag">评测</span><span class="tag">审计</span><span class="tag">合规</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 一旦执行写操作，责任就不能停在“系统自动做的”。监管节点已经临近，团队必须说得清谁授权、依据什么、如何回放，否则能力进不了生产。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>责任必须能落到具体的人</h3>
+          <p>EU AI Act 要求高风险 AI 系统具备有效的人类监督，NIST 生成式 AI 概要也把明确人机分工、监督安排和记录列为治理活动（<a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">EU AI Act</a>、<a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST AI 600-1</a>）。当 Agent 关闭工单、合并代码时，责任不会因为自动而消失。平台要么能给出签字人、审批依据与时间点，要么只能把这些动作永远留在演示环境。</p>
+        </li>
+        <li>
+          <h3>合规要求已经进入执行期</h3>
+          <p>《人工智能生成合成内容标识办法》自 2025 年 9 月 1 日施行，要求生成内容同时具备显式与隐式标识，并在传播环节核验；《生成式人工智能服务管理暂行办法》则明确服务提供者的内容安全与评估责任（<a href="https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm" target="_blank" rel="noopener noreferrer">标识办法</a>、<a href="https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm" target="_blank" rel="noopener noreferrer">暂行办法</a>）。这些要求最终要落到字段、水印和日志，靠项目结束后的制度补录满足不了。</p>
+        </li>
+        <li>
+          <h3>一次越权足以让项目停摆</h3>
+          <p>OWASP 把提示注入、敏感信息泄露与过度代理列在 LLM 应用风险前列，意味着风险常来自 Agent 的工具权限而不是模型本身（<a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a>）。研发平台同时连接需求、代码和测试环境，一次越权读取或误删会跨项目扩散。提前把身份、授权与审批做成默认能力，比事故后追加审批便宜得多（<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">Microsoft AI 安全更新</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>治理是一组可执行的控制：对象清单、风险分级、身份与权限、评测门禁、人审节点和审计证据，而不是一份发布后才补的合规文档。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>治理对象与风险分级</h3>
+          <p>治理对象包括 Agent、模型、提示与工具、数据流以及参与的人。每个对象先登记，再按影响面分级：只读检索、内部写入、对外发布、涉及个人信息处理，对应不同的审批与留痕强度。NIST 的治理、映射、测量、管理活动与 EU AI Act 的风险分级，可以合并成同一张标签表（<a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST AI 600-1</a>、<a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">EU AI Act</a>）。</p>
+        </li>
+        <li>
+          <h3>四类控制与对应证据</h3>
+          <p>身份控制给 Agent 独立账号与最小权限，Microsoft 以 Entra Agent ID、条件访问与 Agent 注册表管理自主系统（<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">Microsoft</a>）。质量门禁要求在发布前跑固定评测集；人审控制在高风险节点设签字人与超时升级；审计控制把调用、审批和评测结果整理成证据包。OneTrust 把运行时策略执行并入治理平台，说明四类控制正在合流（<a href="https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/" target="_blank" rel="noopener noreferrer">OneTrust</a>）。</p>
+        </li>
+        <li>
+          <h3>治理的边界与交付物</h3>
+          <p>治理不生产业务内容，也不替负责人做价值判断；它规定哪些动作必须先问人、问谁、时限多长，并保存回答。交付物包括风险标签表、Agent 与工具权限矩阵、评测门禁配置、人审卡片与一份可签字的审计包。Credo AI 与 Holistic AI 分别代表嵌入开发流程和独立平台两种形态，我们选择前者（<a href="https://www.credo.ai/blog/credo-ai-2025-year-in-review" target="_blank" rel="noopener noreferrer">Credo AI</a>、<a href="https://www.holisticai.com/idc-productscape-generative-ai-governance" target="_blank" rel="noopener noreferrer">Holistic AI</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节给出可落地的治理顺序：按风险定强度、先管身份、再管评测与人审，最后形成审计证据。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先按风险分级再定强度</h3>
+          <p>不必对所有 AI 用例用同一套流程。NIST AI RMF 及其生成式 AI 概要从治理、映射、测量、管理四类活动组织风险，EU AI Act 则按禁止、高风险、透明、最小风险分级，中国也在 2025 年 9 月更新了《人工智能安全治理框架》2.0（<a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST AI 600-1</a>、<a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">EU AI Act</a>、<a href="https://www.cac.gov.cn/2025-09/28/c_1760779758683488.htm" target="_blank" rel="noopener noreferrer">框架 2.0 解读</a>）。落到平台，先给 Q3 PRD 链路上的每个 Agent 打风险标签，再决定审批层级。</p>
+        </li>
+        <li>
+          <h3>身份和权限要细到 Agent</h3>
+          <p>治理的第一道门是身份。Microsoft 在 2025 年推出 Entra Agent ID，为 Agent 分配独立身份，并支持条件访问、Agent 注册表与风险检测；Purview 则把 DLP、内部风险、审计与 AI 合规模板扩展到 Agent（<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">Microsoft AI 安全更新</a>）。我们应当把 Agent 当成“有工号的服务账号”：默认无权限，按任务申请，任务结束收回。</p>
+        </li>
+        <li>
+          <h3>评测必须进入发布门禁</h3>
+          <p>生成式 AI 的质量无法靠一次验收保证。NIST 概要把测量与持续监控列为关键活动；IBM 在 2025 年 10 月宣布引入 Agent Monitoring and Insights，覆盖工具级评测、会话级指标和实时实验对比，让 Agent 的行为可比较（<a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST</a>、<a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">IBM</a>）。我们的做法是：Q3 PRD 的黄金用例随版本演进，每次改提示、换模型、加工具都跑回归，未通过不进生产。</p>
+        </li>
+        <li>
+          <h3>人审要有位置也有时限</h3>
+          <p>人审不是把所有动作都交给人，而是在高风险节点设置明确负责人。EU AI Act 对高风险系统要求适当的人类监督，NIST 也强调明确人机分工与可追溯记录；Credo AI 把风险控制映射、审批流和审计证据放进同一平台（<a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">EU AI Act</a>、<a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST</a>、<a href="https://www.credo.ai/blog/credo-ai-2025-year-in-review" target="_blank" rel="noopener noreferrer">Credo AI</a>）。我们会在 PRD 定稿、生产变更、对外发布三类节点设签字人与超时升级规则。</p>
+        </li>
+        <li>
+          <h3>审计证据要能一键还原</h3>
+          <p>监管和内部审查最终要看到证据链。微软 Purview 已把 Agent 活动纳入审计日志，OneTrust 在 2026 年 3 月把运行时可观测与策略执行加到 AI 治理平台（<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">Microsoft</a>、<a href="https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/" target="_blank" rel="noopener noreferrer">OneTrust</a>）；国内还须按 2025 年 9 月施行的《人工智能生成合成内容标识办法》处理生成内容标识（<a href="https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm" target="_blank" rel="noopener noreferrer">标识办法</a>）。平台应能一键导出一次交付的完整证据包。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、企业客户覆盖与 2025–2026 市场声量选取五家代表性 AI 治理厂商；两家平台厂商代表“治理嵌入云与数据平面”，三家专业厂商代表“治理作为独立产品”，顺序为综合观察。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft Purview</h3>
+            <p>Purview 把数据安全与合规能力延伸到 AI：DSPM for AI 发现影子 AI 与未授权交互，DLP、内部风险与审计覆盖 Agent，并提供 AI 合规模板；配合 Entra Agent ID 的身份与条件访问，形成“云厂商内建治理”的样板，面向已使用 Microsoft 365 的企业。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">What&#39;s new in Microsoft AI security ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>IBM watsonx.governance</h3>
+            <p>watsonx.governance 面向模型、用例与 Agent 的全生命周期治理。2025 年 10 月宣布引入 Agent Monitoring and Insights，按会话、交互、工具层聚合质量指标并做实时实验对比；Guardium AI Security 的漏洞与提示注入检测进入治理控制台，适合受监管行业。</p>
+            <div class="vendor-source">来源：<a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">Agent monitoring and insights plus security metrics in watsonx.governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>OneTrust</h3>
+            <p>OneTrust 以隐私与 GRC 起家，AI Governance 模块提供 AI 资产清单、政策库与风险合规管理；2026 年 3 月新增运行时可观测与策略执行，把治理从文档推进到 Agent 运行期，优势在跨隐私、第三方风险与 AI 的统一台账。</p>
+            <div class="vendor-source">来源：<a href="https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/" target="_blank" rel="noopener noreferrer">OneTrust Expands AI Governance to Meet the Demands of Scalable, Real-time AI ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Credo AI</h3>
+            <p>Credo AI 是独立的 AI 治理平台，覆盖 AI 用例与模型注册、风险与合规工作流；2025 年推出 Shadow AI Discovery 与 Agent Registry，并把治理嵌入 Azure AI Foundry 等开发生态，主张治理成为研发流程的一部分而非事后审查。</p>
+            <div class="vendor-source">来源：<a href="https://www.credo.ai/blog/credo-ai-2025-year-in-review" target="_blank" rel="noopener noreferrer">Credo AI 2025 Year In Review ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Holistic AI</h3>
+            <p>Holistic AI 提供覆盖 AI 全生命周期的治理平台，关注技术、伦理与监管风险，功能包括风险评估、合规映射与生成式 AI 治理；2025 年被纳入 IDC《全球生成式 AI 治理平台》评估，面向需要把治理落到模型与用例层的企业。</p>
+            <div class="vendor-source">来源：<a href="https://www.holisticai.com/idc-productscape-generative-ai-governance" target="_blank" rel="noopener noreferrer">Holistic AI Included in IDC ProductScape for Worldwide Generative AI Governance Platforms, 2025 ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对研发团队，治理不是附加审批，而是让 Agent 的产出可以被签字、被复用的前提；我们只做与 Q3 PRD 强相关的最小治理集。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>把“人审”做成交付流程的一部分</h3>
+          <p>不要另起一个合规后台。让评审人直接在飞书卡片或 PRD 页面上签字，审批记录自动挂到需求、MR 和测试报告上；被拒时能退回给 Agent 补充材料，而不是笼统拒绝。这样治理动作发生在交付路径上，团队才不会绕过它。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>用评测结果替代主观信任</h3>
+          <p>建立小而硬的回归集：Q3 PRD 的历史版本、典型边界条件、必须拒答的越权请求。每次模型或提示变更都在 CI 中跑，记录通过率、成本和延迟；负责人看到的是趋势和差异，而不是一次演示。评测集本身就是团队资产，会随着项目积累越来越值钱。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把中国合规要求做成自检清单</h3>
+          <p>生成内容标识、个人信息处理、语料与模型来源等要求，最终都要落到具体字段和日志。平台可以把《人工智能生成合成内容标识办法》和《生成式人工智能服务管理暂行办法》拆成发布前自检项，自动检查哪些文档缺少标识、哪些数据流未授权（<a href="https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm" target="_blank" rel="noopener noreferrer">标识办法</a>、<a href="https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm" target="_blank" rel="noopener noreferrer">暂行办法</a>）。对出海团队，再叠加 EU AI Act 的风险分级与文档模板。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (NIST AI 600-1)</a><span class="src-meta">NIST · 2024-07</span></li>
+        <li><a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">AI Act</a><span class="src-meta">European Commission · 2026-11</span></li>
+        <li><a href="https://www.cac.gov.cn/2025-09/28/c_1760779758683488.htm" target="_blank" rel="noopener noreferrer">专家解读｜从风险清单到治理体系：人工智能安全治理框架的演进逻辑分析</a><span class="src-meta">国家互联网信息办公室 · 2025-09</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/security/security-for-ai/whats-new" target="_blank" rel="noopener noreferrer">What&#39;s new in Microsoft AI security</a><span class="src-meta">Microsoft Learn · 2026-05</span></li>
+        <li><a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">Agent monitoring and insights plus security metrics in watsonx.governance</a><span class="src-meta">IBM · 2025-10</span></li>
+        <li><a href="https://www.credo.ai/blog/credo-ai-2025-year-in-review" target="_blank" rel="noopener noreferrer">Credo AI 2025 Year In Review</a><span class="src-meta">Credo AI · 2025-12</span></li>
+        <li><a href="https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/" target="_blank" rel="noopener noreferrer">OneTrust Expands AI Governance to Meet the Demands of Scalable, Real-time AI</a><span class="src-meta">OneTrust · 2026-03</span></li>
+        <li><a href="https://www.holisticai.com/idc-productscape-generative-ai-governance" target="_blank" rel="noopener noreferrer">Holistic AI Included in IDC ProductScape for Worldwide Generative AI Governance Platforms, 2025</a><span class="src-meta">Holistic AI · 2025-05</span></li>
+        <li><a href="https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm" target="_blank" rel="noopener noreferrer">关于印发《人工智能生成合成内容标识办法》的通知</a><span class="src-meta">国家互联网信息办公室 · 2025-03</span></li>
+        <li><a href="https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm" target="_blank" rel="noopener noreferrer">生成式人工智能服务管理暂行办法</a><span class="src-meta">国家互联网信息办公室 · 2023-07</span></li>
+        <li><a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a><span class="src-meta">OWASP Gen AI Security Project · 2025</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-governance.html">连接与治理</a><a href="connectors-tools.html">连接与工具</a><a href="observability.html">可观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

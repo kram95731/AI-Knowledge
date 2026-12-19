@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>评测报告 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="评测报告把实验结论、指标摘要、风险清单与签核整理成发布评审可用的证据，并回写团队记忆。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">评测报告</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>评测报告</h1>
+    <p class="lede">评测报告把实验结论、指标摘要、风险清单与签核整理成发布评审可用的证据，并回写团队记忆。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">评测报告</span><span class="tag">发布评审</span><span class="tag">风险清单</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>发布评审需要一页能下结论的评测报告，而不是一堆实验表格。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>发布评审需要可读的结论</h3>
+          <p>评审会上没人能从几十张实验表里得出「能不能发」。评测报告把指标、关键差异、风险与建议压缩成一页结论，让决策者有依据，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>风险必须显式列出</h3>
+          <p>只报完成率不报失败模式，会掩盖越权、泄露或转交激增的风险。报告应包含未解决问题、已知限制与缓解措施，并标注责任人与期限，见 <a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">Promptfoo 的红队指南</a>。</p>
+        </li>
+        <li>
+          <h3>发布决策要能追溯</h3>
+          <p>报告要链接到实验记录、数据集版本与失败 trace，方便后续复盘「当时为什么敢发」。没有证据链接的报告只是观点，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>评测报告汇总结论、指标、风险与签核，面向不同受众分层呈现。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>评测报告的标准结构</h3>
+          <p>一份评测报告通常包含：结论与建议、版本与范围、指标摘要与基线对比、关键失败与风险清单、红队与安全结论、人工签核与待办。结构固定后，评审才容易比较不同版本，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>不同受众看不同详略</h3>
+          <p>负责人看结论与风险，工程团队看失败案例与 trace，合规看安全与数据范围。报告应分层呈现：一页摘要给决策者，附录保留明细与证据链接，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>边界是报告不是数据导出</h3>
+          <p>评测报告不是实验数据的机械导出，而要给出判断：哪些指标达标、哪些风险可接受、还需要什么验证。它也不替代发布门禁，是门禁结果与人工判断的记录，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>固定模板、自动汇总证据、跟踪风险，再把结论回写团队记忆。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>固定发布评审报告模板</h3>
+          <p>为每类发布准备模板：实验版本、变更内容、指标阈值与结果、失败案例 Top N、红队结论、例外项与签核人。模板由团队共同维护，避免每次重新组织内容，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>自动汇总实验与门禁证据</h3>
+          <p>从实验记录与 CI 结果自动拉取分数、成本、延迟与门禁状态，生成初稿；人工只需补充判断与风险说明。所有数字要能点回实验、trace 与失败案例，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>风险清单要可跟踪闭环</h3>
+          <p>把报告中的风险写成带负责人、期限与验证方式的条目，进入发布待办；高危项未关闭时报告必须明确标注，不能只写「后续优化」，并附上缓解措施与复检时间，见 <a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">Promptfoo 的红队指南</a>。</p>
+        </li>
+        <li>
+          <h3>归档报告并回写团队记忆</h3>
+          <p>发布后归档报告，把关键结论、失败模式与经验写回团队记忆，供后续任务检索；下次同类发布可直接引用历史报告，减少重复论证，并据此修订报告模板，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 的实验与 Engine 的回归监控提供报告所需的分数、轨迹与版本对比证据，适合把评测结论归档到发布记录并与团队共享。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 以质量基线、评分器与 CI 门禁产出可引用的实验结果，实验对比与失败案例可作为发布评审和风险清单的证据来源，便于评审复用。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 的生产 trace、Signal 失败聚类与 Agent 实验，为报告提供真实行为证据与根因，适合说明线上风险与发布后监控安排。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 的在线评估、实验与 score 提供可追溯的分数与 trace，开源部署便于把评测报告与原始证据留在内网，供审计与复核。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 的配置化测试与红队结果为报告提供逐例断言和风险项，可接入 CI 产出可引用的检查记录，适合安全结论部分。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>把评测报告变成发布评审的固定输入，而不是临时写的总结。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>制定一页报告模板</h3>
+          <p>为 Q3 PRD 相关发布写一页模板：结论、指标对比、失败 Top N、红队结论、未关闭风险与签核人，所有数字附证据链接，覆盖版本范围。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>自动汇总并按时发出</h3>
+          <p>从实验记录与门禁自动汇总初稿，评审前 24 小时发出，负责人只补充判断与风险说明；评审后记录结论与待办，并归档留痕，供后续发布引用。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>风险回写团队记忆</h3>
+          <p>把报告中的风险与经验回写团队记忆，下一次同类发布引用历史报告；每月检查报告模板与风险清单是否仍适用，并更新责任人与证据链接。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-release-gate.html">发布门禁</a><a href="eval-experiments.html">实验记录与对比</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

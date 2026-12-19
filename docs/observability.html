@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可观测 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="Agent 的失败往往没有报错：答非所问、工具调错、成本飙升。可观测层把模型调用、工具调用、检索和人工审批串成一条调用链，让成本、延迟与质量能被定位和改进。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-governance.html">连接与治理</a><span class="sep">/</span>
+      <span class="current">可观测</span>
+    </div>
+    <div class="eyebrow">06 / CONNECT &amp; GOVERN · CAPABILITY</div>
+    <h1>可观测</h1>
+    <p class="lede">Agent 的失败往往没有报错：答非所问、工具调错、成本飙升。可观测层把模型调用、工具调用、检索和人工审批串成一条调用链，让成本、延迟与质量能被定位和改进。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-governance.html">连接与治理</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">调用链</span><span class="tag">成本</span><span class="tag">延迟</span><span class="tag">质量</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 出错通常没有异常堆栈：答案看着通顺，工具却调错，成本悄然翻倍。没有统一调用链，团队既无法定位，也无法向负责人解释一次交付的质量。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>失败往往没有报错</h3>
+          <p>模型返回不合格式、引用旧版本文档、调用了不该调用的工具，这些情况都不会抛异常，只会让结果慢慢变差。Grafana 把成本、延迟、评测与 CI 门禁放进 Agent Observability 同一套视图（<a href="https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/" target="_blank" rel="noopener noreferrer">Grafana</a>），正是为了避免接口成功但交付失败。如果只看接口成功率，Q3 PRD 的质量退化会被一直归因为模型不稳定。</p>
+        </li>
+        <li>
+          <h3>成本与延迟正在进入评审</h3>
+          <p>一次 PRD 生成要经过需求检索、多轮模型调用和工具回写，账单按 token 汇总时看不出浪费发生在哪。Datadog 新增 Agent 监控与 LLM 实验，把 Agent、会话和工具的消耗放在同一视图（<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog</a>）；Grafana 支持按团队与项目打标签（<a href="https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/" target="_blank" rel="noopener noreferrer">Grafana</a>）。负责人要问的是这次交付花了多少、慢在哪一步，而不是月度总额。</p>
+        </li>
+        <li>
+          <h3>审计要全量，采样不够</h3>
+          <p>安全与合规场景关注是否发生，而不是大概比例，采样会恰好漏掉单次越权调用。Dynatrace 强调对每次输入输出做不采样记录以形成审计轨迹；Splunk 的 Agent Monitoring 把质量、安全与成本放进同一观测面（<a href="https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/" target="_blank" rel="noopener noreferrer">Dynatrace</a>、<a href="https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html" target="_blank" rel="noopener noreferrer">Splunk</a>）。因此研发内部应默认保留调用元数据，敏感内容脱敏后按权限查看。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>可观测是一套面向 Agent 运行的对象模型：模型调用、工具调用、检索与人工审批落在同一条 trace 上，并据此派生成本、延迟与质量指标。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>trace 的对象与层级</h3>
+          <p>OpenTelemetry 的 GenAI 语义约定用 invoke_agent、chat、execute_tool 等 span 描述 Agent 的一次运行，并记录模型请求、token 用量、工具调用、检索结果与 MCP 相关属性（<a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">OTel GenAI</a>）。父子关系让哪一轮模型调用了哪个工具、读到了哪份文档可以还原；缺了这层结构，成本只能按会话平均，质量评测也找不到对应的失败步骤。</p>
+        </li>
+        <li>
+          <h3>四类指标与归因维度</h3>
+          <p>指标分成本（token 与调用次数）、延迟（模型、工具、排队各占多少）、质量（规则校验、模型评审、人工抽检）与安全（敏感信息、越权尝试）。公共维度固定为项目、需求、Agent、模型和会话；Grafana 以按团队与项目打标签的方式把成本落到组织，IBM 把会话级与工具级指标聚合到治理控制台（<a href="https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/" target="_blank" rel="noopener noreferrer">Grafana</a>、<a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">IBM</a>）。</p>
+        </li>
+        <li>
+          <h3>观测层的边界与交付</h3>
+          <p>这一层不替代 APM、日志与指标平台，而是把 Agent 语义补进去；也不替团队决定优化方案，只提供可比较的基线。交付物包括 Q3 PRD 的调用链模型、按项目与 Agent 拆分的成本视图、失败样本库，以及告警到待办或回滚单的联动规则。New Relic 把 MCP 工具调用纳入既有 APM 遥测，说明融合比另建平台更现实（<a href="https://newrelic.com/press-release/20250611" target="_blank" rel="noopener noreferrer">New Relic</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节说明：用什么数据模型记录 Agent 运行、如何定位成本与延迟、如何把质量评测纳入日常。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>一条 trace 串起模型与工具</h3>
+          <p>Agent 的一次回答可能经过检索、多次模型调用和多个工具。OpenTelemetry 的生成式 AI 语义约定把模型请求、响应、token 用量、工具调用与检索结果记录为可关联的 span，并扩展了 MCP 相关属性（<a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">OTel GenAI 语义约定</a>）。我们应统一使用这套约定，避免每个团队自建日志格式，后续才能跨 Agent、跨模型比较。</p>
+        </li>
+        <li>
+          <h3>成本与延迟要能归因到人</h3>
+          <p>总账单无法指导优化，必须拆到 Agent、模型、会话、项目和团队。Grafana Agent Observability 按 Agent、模型与会话统计 token 与成本，并支持按团队、项目、环境打标签；Datadog 的 LLM Observability 则把 AI Agent Monitoring、LLM Experiments 放进同一平台（<a href="https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/" target="_blank" rel="noopener noreferrer">Grafana</a>、<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog</a>）。Q3 PRD 场景里，至少要能回答“这次 PRD 生成花了多少、慢在哪一步”。</p>
+        </li>
+        <li>
+          <h3>质量用评测而不是感觉</h3>
+          <p>上线后的质量监控要同时包含确定性检查与模型评审：格式、引用是否齐全、是否泄漏敏感信息可以规则化，语义正确性再用 LLM-as-a-judge，并保留人工抽检。Grafana 支持把离线实验作为 CI 门禁，IBM 则把在环评测放进 Agent 监控（<a href="https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/" target="_blank" rel="noopener noreferrer">Grafana</a>、<a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">IBM</a>）。关键是让每次模型或提示变更都有对照数据。</p>
+        </li>
+        <li>
+          <h3>留全量审计，而不是采样</h3>
+          <p>安全与合规场景不能只靠采样。Dynatrace 强调对每次输入输出做不采样记录以形成审计轨迹，Splunk 的 AI Agent Monitoring 则覆盖质量、安全、成本，并接入 Cisco AI Defense 的提示注入与数据泄露视图（<a href="https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/" target="_blank" rel="noopener noreferrer">Dynatrace</a>、<a href="https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html" target="_blank" rel="noopener noreferrer">Splunk</a>）。我们应在研发内部默认全量保留调用元数据，敏感内容脱敏后按权限查看。</p>
+        </li>
+        <li>
+          <h3>让观测信号回到治理动作</h3>
+          <p>观测的价值在于触发行动：成本异常时降级模型，工具错误率升高时收紧权限，质量下降时阻断发布。New Relic 在 2025 年 6 月增加 MCP 支持，把 Agent 的工具调用与服务链路纳入既有 APM 与遥测（<a href="https://newrelic.com/press-release/20250611" target="_blank" rel="noopener noreferrer">New Relic</a>）。我们的平台应让告警直接生成待办或回滚单，而不是只发一条通知。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按 2025–2026 年公开产品动作、APM 存量客户与 AI 可观测能力选五家；既包含把 AI 观测并入统一平台的厂商，也包含从可观测数据栈切入的厂商，顺序为综合观察。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>Datadog 把 LLM Observability 并入统一可观测平台，2025 年 6 月新增 AI Agent Monitoring、LLM Experiments 与 AI Agents Console，覆盖自研与第三方 Agent 的监控、实验和集中治理；优势是与既有 APM、日志、安全数据在同一处关联。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Dynatrace</h3>
+            <p>Dynatrace 在 2025 年 1 月扩展 GenAI 可观测：LLM 模型分析可预测 token 成本变化，提供输入输出护栏、多模型与 RAG 链路追踪，并强调对每次输入输出不采样记录以形成审计轨迹；面向需要把 AI 观测纳入统一平台的企业。</p>
+            <div class="vendor-source">来源：<a href="https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/" target="_blank" rel="noopener noreferrer">Dynatrace Advances AI Observability to Support Generative AI Initiatives ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Grafana Labs</h3>
+            <p>Grafana 在 Grafana Cloud 推出 Agent Observability（2026 年已 GA），支持 OpenTelemetry GenAI 语义约定，覆盖成本、延迟、评测、CI 门禁与编码 Agent 监控；优势是复用既有指标、日志、trace 栈，并用 Prometheus 承载 Agent 指标。</p>
+            <div class="vendor-source">来源：<a href="https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/" target="_blank" rel="noopener noreferrer">Agent Observability FAQ: Understand the value of monitoring, evaluating, and improving your AI agents ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>New Relic</h3>
+            <p>New Relic 以 AI Monitoring 把模型调用、token、成本与质量信号接入 APM；2025 年 6 月增加 MCP 支持，让 AI 应用的工具调用与服务链路在同一遥测视图中关联，面向已有 New Relic APM 存量的团队。</p>
+            <div class="vendor-source">来源：<a href="https://newrelic.com/press-release/20250611" target="_blank" rel="noopener noreferrer">New Relic Unveils Support for Model Context Protocol to Enable True End-to-End Observability of AI Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Splunk</h3>
+            <p>Splunk 在 2025 年 9 月发布 AI Agent Monitoring（Observability Cloud 与 AppDynamics）与 AI Infrastructure Monitoring，覆盖 LLM/Agent 的质量、安全与成本，并接入 Cisco AI Defense 的提示注入、数据泄露视图。</p>
+            <div class="vendor-source">来源：<a href="https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html" target="_blank" rel="noopener noreferrer">A Recap of .conf25 Splunk Observability Announcements ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>不做另一个 Datadog。机会在于补上研发交付链路的语义：让 PRD、工单、MR、测试与审批进入同一条 Agent 调用链。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先定义 Q3 PRD 的调用链模型</h3>
+          <p>把一次 PRD 交付拆成固定阶段：需求检索、文档起草、评审意见回收、工单拆分、代码生成、测试执行、签核。每个阶段记录模型、工具、token、耗时、人工介入与结果，形成可比较的基线。没有统一模型，后面的成本归因和质量评测都无从谈起。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>做研发团队看得懂的成本视图</h3>
+          <p>不要只报总 token。按项目、需求、Agent、模型四个维度拆分，标出重复检索、过长上下文、无效工具调用造成的浪费；再把节省建议直接映射到可修改的配置，比如缩小检索范围、换更便宜的模型、缓存常用查询。成本优化要能落到一个具体的 PR，而不是一张报表。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用失败样本驱动改进</h3>
+          <p>把线上失败按类型归档：检索不到、引用了旧版本、工具参数错、越权被拒、人工退回。每类失败都关联一条 trace 和一条评测用例，修复后用同一用例回归。这样观测数据会沉淀成团队记忆，Q3 之后的新项目不必从零踩坑。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">Generative AI semantic conventions</a><span class="src-meta">OpenTelemetry · 2026</span></li>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/" target="_blank" rel="noopener noreferrer">Dynatrace Advances AI Observability to Support Generative AI Initiatives</a><span class="src-meta">Dynatrace · 2025-01</span></li>
+        <li><a href="https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/" target="_blank" rel="noopener noreferrer">Agent Observability FAQ: Understand the value of monitoring, evaluating, and improving your AI agents</a><span class="src-meta">Grafana Labs · 2026-10</span></li>
+        <li><a href="https://newrelic.com/press-release/20250611" target="_blank" rel="noopener noreferrer">New Relic Unveils Support for Model Context Protocol to Enable True End-to-End Observability of AI Applications</a><span class="src-meta">New Relic · 2025-06</span></li>
+        <li><a href="https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html" target="_blank" rel="noopener noreferrer">A Recap of .conf25 Splunk Observability Announcements</a><span class="src-meta">Splunk · 2025-09</span></li>
+        <li><a href="https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance" target="_blank" rel="noopener noreferrer">Agent monitoring and insights plus security metrics in watsonx.governance</a><span class="src-meta">IBM · 2025-10</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-governance.html">连接与治理</a><a href="ai-governance.html">治理</a><a href="agent-observability.html">运行观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

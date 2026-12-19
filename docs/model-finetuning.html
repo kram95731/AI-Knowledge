@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型微调 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="模型微调用团队自己的任务数据继续训练通用模型，把输出格式、团队口径与工具调用习惯固化到权重或适配器。它不是提示词和检索的替代品，而是在评测证明通用模型不够稳定时，用可复现的训练换取质量、延迟与成本收益。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-model.html">LLM</a><span class="sep">/</span>
+      <span class="current">模型微调</span>
+    </div>
+    <div class="eyebrow">03 / MODEL · CAPABILITY</div>
+    <h1>模型微调</h1>
+    <p class="lede">模型微调用团队自己的任务数据继续训练通用模型，把输出格式、团队口径与工具调用习惯固化到权重或适配器。它不是提示词和检索的替代品，而是在评测证明通用模型不够稳定时，用可复现的训练换取质量、延迟与成本收益。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-model.html">LLM</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">SFT</span><span class="tag">LoRA</span><span class="tag">DPO</span><span class="tag">私有化</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>通用模型在公开任务上分数很高，但团队内部的格式、术语、审批口径与工具约定很难只靠提示词稳定复现；微调把这些行为写进模型，是最直接的定制手段。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>提示词堆不出稳定的团队口径</h3>
+          <p>当输出格式、字段命名、术语解释与工具调用约定需要长期稳定时，系统提示会越写越长，token 成本与漂移风险随之上升。监督微调用真实任务样本把输入输出对齐关系固化到权重或适配器里，让模型在同类任务上少靠指令解释、多靠见过的样例（<a href="https://platform.openai.com/docs/guides/fine-tuning" target="_blank" rel="noopener noreferrer">OpenAI Fine-tuning</a>、<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">LoRA 论文</a>）。</p>
+        </li>
+        <li>
+          <h3>检索解决知识，微调解决行为</h3>
+          <p>RAG 擅长把最新、可追溯的事实放进上下文，微调擅长改变模型的回答方式、分类边界、格式与工具调用模式；知识频繁变化时应优先用检索与知识库，只有行为层面的差距反复出现才值得训练。两者叠加时要分别评测：检索看召回与引用，微调看格式符合率、任务正确率与泛化能力（<a href="https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning" target="_blank" rel="noopener noreferrer">Google Cloud Gemini 监督微调</a>、<a href="https://huggingface.co/docs/peft/index" target="_blank" rel="noopener noreferrer">PEFT 文档</a>）。</p>
+        </li>
+        <li>
+          <h3>没有评测数据就没有微调</h3>
+          <p>微调很容易在小数据集上过拟合，也可能把标注错误、隐私片段与旧口径学进权重。没有独立的验证集与回归集，就无法判断提升来自模型还是数据泄露，也无法在基座升级后安全回退。团队应把样本来源、脱敏、切分、训练配置与评测结果一起版本化（<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">LoRA 论文</a>、<a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener noreferrer">QLoRA 论文</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>模型微调是在预训练或后训练模型上继续训练，得到更适配特定任务的新权重或适配器；它改变模型行为，不负责存储实时知识与权限控制。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>监督微调、偏好优化与蒸馏</h3>
+          <p>监督微调（SFT）用“输入→期望输出”的示例教模型模仿任务；偏好优化（如 DPO、RLHF）用成对偏好或奖励信号调整回答取舍；蒸馏用强模型生成的高质量样本训练较小模型。继续预训练（CPT）补充领域语料，适合术语与语料分布差异很大的垂直场景；选择方法前要先明确目标是格式、能力还是成本（<a href="https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide" target="_blank" rel="noopener noreferrer">Alibaba Cloud Model Studio 微调</a>、<a href="https://docs.together.ai/docs/post-training/quickstart-sft" target="_blank" rel="noopener noreferrer">Together AI SFT</a>）。</p>
+        </li>
+        <li>
+          <h3>全参微调与参数高效微调</h3>
+          <p>全参微调更新全部权重，适配上限高但算力、存储与回滚成本也高；LoRA 冻结基座、只训练低秩适配器，适配器体积小、可按任务插拔，QLoRA 再用低比特量化把显存门槛降下来。闭源模型的托管微调省去集群运维，但数据要出域；开源权重自建则保留数据与权重的控制权（<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">LoRA 论文</a>、<a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener noreferrer">QLoRA 论文</a>、<a href="https://huggingface.co/docs/peft/index" target="_blank" rel="noopener noreferrer">PEFT 文档</a>）。</p>
+        </li>
+        <li>
+          <h3>交付物是数据、适配器和评测报告</h3>
+          <p>一次可用的微调交付至少包含：版本化的训练与验证数据、脱敏与来源记录、基座模型版本、训练配置与随机种子、适配器或新权重、微调前后的评测对比，以及回滚到基座模型的路径。只交付一个权重文件，没有数据与评测说明，下一次基座升级时就无法判断是否还能复用（<a href="https://huggingface.co/docs/trl/index" target="_blank" rel="noopener noreferrer">TRL 文档</a>、<a href="https://docs.fireworks.ai/fine-tuning/models" target="_blank" rel="noopener noreferrer">Fireworks 微调文档</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>微调应作为一条有门槛的工程流程：先证明提示词与检索不够，再用干净数据训练，最后靠回归集和灰度决定是否上线。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先建立基线并做错误分析</h3>
+          <p>用固定评测集比较“通用模型 + 系统提示 + 检索 + 工具”的基线，把失败样本按原因归类：事实缺失、格式不符、工具参数错误、口径不一致还是推理能力不足。只有格式、口径与行为类失败占主导，且提示词与检索已经难以解决时，微调才是合理投入（<a href="https://platform.openai.com/docs/guides/fine-tuning" target="_blank" rel="noopener noreferrer">OpenAI Fine-tuning</a>、<a href="https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning" target="_blank" rel="noopener noreferrer">Google Cloud Gemini 监督微调</a>）。</p>
+        </li>
+        <li>
+          <h3>构造小而干净的数据集</h3>
+          <p>从真实工单、评审意见、PRD 与工具调用轨迹中采样，统一字段与格式，去重、脱敏并过滤错误答案；训练集、验证集、测试集按任务或时间切分，避免同一来源跨集合泄漏。样本要覆盖边界情况与拒答场景，不要只放“漂亮例子”；数据质量通常比数量更能决定微调收益（<a href="https://huggingface.co/docs/peft/index" target="_blank" rel="noopener noreferrer">PEFT 文档</a>、<a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener noreferrer">QLoRA 论文</a>）。</p>
+        </li>
+        <li>
+          <h3>从 LoRA 起步，按需升级全参</h3>
+          <p>先用 LoRA 在开源权重上快速迭代，调整秩、学习率、epoch 与数据混合，观察验证集质量与过拟合；显存受限时用 QLoRA。闭源模型可直接使用厂商托管微调；只有数据规模、任务差异或延迟要求足以证明 LoRA 不够时，再评估全参微调与自建训练集群（<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">LoRA 论文</a>、<a href="https://docs.together.ai/docs/post-training/quickstart-sft" target="_blank" rel="noopener noreferrer">Together AI SFT</a>）。</p>
+        </li>
+        <li>
+          <h3>用回归集验收并灰度回滚</h3>
+          <p>上线前比较微调前后的任务正确率、格式符合率、工具调用成功率、拒答率、延迟与成本，并检查安全与数据泄露；线上小流量灰度，按任务或团队逐步放量。保留基座模型与旧适配器，记录每次切换原因，把线上失败样本回流到下一版数据集（<a href="https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide" target="_blank" rel="noopener noreferrer">Alibaba Cloud Model Studio 微调</a>、<a href="https://docs.fireworks.ai/fine-tuning/models" target="_blank" rel="noopener noreferrer">Fireworks 微调文档</a>）。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按 2026 年公开的微调 API、开源训练生态与企业采用度选五家，覆盖闭源托管、云平台、开源权重云服务与训练平台；顺序为综合观察，不是市场份额或性能排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>以托管微调 API 覆盖监督微调与蒸馏等路径，训练数据、评测与部署留在同一平台，适合希望快速验证任务适配、且数据可以出域的团队；优势是接入成本低，代价是基座与训练细节不可控。</p>
+            <div class="vendor-source">来源：<a href="https://platform.openai.com/docs/guides/fine-tuning" target="_blank" rel="noopener noreferrer">Fine-tuning ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Google Cloud</h3>
+            <p>Vertex AI 为 Gemini 提供监督微调与参数高效调优，把数据准备、训练任务、评测与托管部署放进同一云平台；适合已经在 Google Cloud 上运行 Agent 与数据管线的企业，需关注区域与数据驻留。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning" target="_blank" rel="noopener noreferrer">Supervised fine-tuning for Gemini models ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Alibaba Cloud</h3>
+            <p>Model Studio 支持通过 API 或 CLI 微调 Qwen 模型，覆盖监督微调（SFT）、继续预训练（CPT）与 DPO，并支持多模态训练数据；对使用 Qwen 开源权重、需要中文数据与国内合规部署的团队有吸引力。</p>
+            <div class="vendor-source">来源：<a href="https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide" target="_blank" rel="noopener noreferrer">Fine-tune with the API or CLI ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Together AI</h3>
+            <p>提供面向开源模型的托管后训练：SFT 配方、LoRA 与全权重训练、自定义训练循环与验证集早停，训练后可直接部署推理；适合想用开源权重做领域微调、又不想自建 GPU 集群的团队。</p>
+            <div class="vendor-source">来源：<a href="https://docs.together.ai/docs/post-training/quickstart-sft" target="_blank" rel="noopener noreferrer">Supervised fine-tuning quickstart ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Fireworks AI</h3>
+            <p>把微调与推理放在同一平台：支持 serverless 与 dedicated 训练，LoRA 与全参数模式，SFT、DPO 与 RL 等方法，并按基座模型提供兼容列表；适合需要把定制权重很快变成线上推理服务的团队。</p>
+            <div class="vendor-source">来源：<a href="https://docs.fireworks.ai/fine-tuning/models" target="_blank" rel="noopener noreferrer">Fine-tuning models ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对研发团队而言，模型微调的机会是把 PRD、代码评审与缺陷定位中的经验沉淀为可复用的数据与适配器，而不是追逐全参训练。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>从一个窄任务和一个黄金集开始</h3>
+          <p>先选输出格式清晰、失败率高、样本可得的小任务，例如 PRD 字段抽取、代码评审意见格式或工单分类；为它建立 50–200 条人工确认的黄金集，跑通基线、微调、评测与回滚的完整闭环，再扩展到更多任务。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把线上失败样本做成数据飞轮</h3>
+          <p>在生产日志中标记格式错误、工具调用失败与人工改写，定期去重、脱敏并请负责人确认，形成版本化数据集。每次基座升级或提示词调整后，都在同一黄金集上比较微调前后的收益，避免沿用旧结论。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>让微调与检索各司其职</h3>
+          <p>需要最新事实、引用可追溯的内容走检索与知识库；需要稳定格式、口径与工具调用习惯的走微调；两者叠加时分别评测并保留可回退的通用模型。对客户数据与代码等高敏感素材，优先使用自托管权重或明确的数据处理条款。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://platform.openai.com/docs/guides/fine-tuning" target="_blank" rel="noopener noreferrer">Fine-tuning</a><span class="src-meta">OpenAI · 2026</span></li>
+        <li><a href="https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning" target="_blank" rel="noopener noreferrer">Supervised fine-tuning for Gemini models</a><span class="src-meta">Google Cloud · 2026</span></li>
+        <li><a href="https://www.alibabacloud.com/help/en/model-studio/fine-tuning-api-guide" target="_blank" rel="noopener noreferrer">Fine-tune with the API or CLI</a><span class="src-meta">Alibaba Cloud · 2026-11</span></li>
+        <li><a href="https://docs.together.ai/docs/post-training/quickstart-sft" target="_blank" rel="noopener noreferrer">Supervised fine-tuning quickstart</a><span class="src-meta">Together AI · 2026</span></li>
+        <li><a href="https://docs.fireworks.ai/fine-tuning/models" target="_blank" rel="noopener noreferrer">Fine-tuning models</a><span class="src-meta">Fireworks AI · 2026</span></li>
+        <li><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">LoRA: Low-Rank Adaptation of Large Language Models</a><span class="src-meta">arXiv · 2021-06</span></li>
+        <li><a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener noreferrer">QLoRA: Efficient Finetuning of Quantized LLMs</a><span class="src-meta">arXiv · 2023-05</span></li>
+        <li><a href="https://huggingface.co/docs/peft/index" target="_blank" rel="noopener noreferrer">PEFT</a><span class="src-meta">Hugging Face · 2026</span></li>
+        <li><a href="https://huggingface.co/docs/trl/index" target="_blank" rel="noopener noreferrer">TRL</a><span class="src-meta">Hugging Face · 2026</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-model.html">LLM</a><a href="llm.html">LLM</a><a href="eval-datasets.html">评测集</a><a href="model-serving.html">模型服务</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

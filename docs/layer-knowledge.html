@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识与上下文 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="知识与上下文层决定 Agent 在什么事实上工作：把文档、代码、需求与会议沉淀为可授权的事实源，再按任务检索、召回经验并约束上下文预算。它上接模型层，下接数据底座。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <span class="current">知识与上下文</span><span class="sep">/</span>
+      <span class="current">知识与上下文</span>
+    </div>
+    <div class="eyebrow">04 / KNOWLEDGE · LAYER</div>
+    <h1>知识与上下文</h1>
+    <p class="lede">知识与上下文层决定 Agent 在什么事实上工作：把文档、代码、需求与会议沉淀为可授权的事实源，再按任务检索、召回经验并约束上下文预算。它上接模型层，下接数据底座。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-knowledge.html">知识与上下文</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">上下文</span><span class="tag">知识</span><span class="tag">记忆</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>模型能力趋同后，Agent 在研发任务上的差距更多来自上下文：事实是否新鲜、有权限、够用，以及经验能否跨会话复用。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>上下文预算比窗口更稀缺</h3>
+          <p>上下文窗口变长，不等于回答更可靠。把整份 PRD、群聊与代码同时塞进提示，关键约束会被淹没（<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>）。Q3 迭代中需求与评审不断累积，没有预算与淘汰规则，小艾的回答会越来越不可控。</p>
+        </li>
+        <li>
+          <h3>跨系统事实缺少可信入口</h3>
+          <p>研发事实散在需求单、代码库、群聊与会议纪要中，同一口径常有多个版本。微软在 2026 年 Ignite 发布 Microsoft IQ，把 Work IQ、Fabric IQ、Foundry IQ、Web IQ 与 350+ 连接器组合为企业上下文层（<a href="https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/" target="_blank" rel="noopener noreferrer">Microsoft IQ</a>），单点搜索已不够；没有统一授权与版本层，Agent 会把过期结论当现状。</p>
+        </li>
+        <li>
+          <h3>经验沉淀缺少可审查路径</h3>
+          <p>把群聊自动写成记忆，容易固化个人口径与越权信息；Skill 不经审阅就被复用，错误流程会被反复执行（<a href="https://www.getzep.com/blog/introducing-zep-agent-skills/" target="_blank" rel="noopener noreferrer">Zep Agent Skills</a>）。Q3 迭代结束后若不做复盘与晋升，经验只留在人脑里，Agent 永远从零开始。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>这一层把分散的研发信息装配成 Agent 每轮可用的事实、引用与流程；它决定上下文如何被组织、授权、检索与回收，但不替代底层存储与模型推理。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>四类对象构成上下文供给</h3>
+          <p>对象有四类：作为权威事实的知识库、按任务取用的 RAG 片段、跨会话的团队记忆，以及封装流程的 Skill。Anthropic 用含 SKILL.md 的文件夹定义 Skill，支持按需加载（<a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>）；四类对象共享权限与版本，但不共用写入方式。</p>
+        </li>
+        <li>
+          <h3>交付物是可追溯的上下文包</h3>
+          <p>每次回答前应交付一个上下文包：按任务裁剪的片段、文档版本、引用位置、权限校验与 token 预算。Azure 的 RAG 文档把查询理解、多源接入、token 约束与安全治理列为核心挑战（<a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">Azure 文档</a>）。缺少版本与出处的包既不能签核，也无法留存。</p>
+        </li>
+        <li>
+          <h3>边界在装配，不在存储推理</h3>
+          <p>它上接模型的上下文窗口，下接数据底座的索引与存储，不负责抓取原始数据，也不决定模型选型。SharePoint 把自己定位为 Copilot 与 Agent 的知识平台（<a href="https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration" target="_blank" rel="noopener noreferrer">官方定位</a>），但承载它的仍是站点、文件与列表。我们的边界是把装配、授权与治理做对，而不是再造一个向量库。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一层怎么设计：事实源、检索与记忆如何分工，怎样判断上下文是否可信。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先把上下文预算算清楚</h3>
+          <p>上下文窗口不是越大越好。Chroma 的测试显示，输入变长后模型在简单任务上的可靠性也会下降（<a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener noreferrer">报告</a>）。Anthropic 因此主张每轮只保留最小的高信号 token；团队应把系统提示、工具、历史与外部资料分开计量，为 Q3 PRD 这类任务定预算与淘汰规则。</p>
+        </li>
+        <li>
+          <h3>事实源、检索、记忆分治</h3>
+          <p>三者写入方式不同：知识库承担权威事实，要求责任人与评审；RAG 面向任务按需取片段，要求引用与新鲜度；记忆存放跨会话的经验与口径，要求归属与冲突处理。SharePoint 把自己定位为 Copilot 与 Agent 的知识平台（<a href="https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration" target="_blank" rel="noopener noreferrer">官方定位</a>），说明事实源仍是 Agent 的地基。</p>
+        </li>
+        <li>
+          <h3>权限与出处要先于答案</h3>
+          <p>企业 RAG 的难点不是索引更多文档，而是同一问题对不同人给出不同范围的可信答案。Azure 的 RAG 指南把查询理解、多源接入、token 约束、时延与安全治理列为核心挑战，并强调权限裁剪与引用（<a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">文档</a>）。先做权限裁剪，再生成回答。</p>
+        </li>
+        <li>
+          <h3>让经验回流为可审查 Skill</h3>
+          <p>任务结束后，哪些结论值得写回团队记忆、哪些能固化为 Skill，应由人审而不是自动沉淀。Anthropic 的 Agent Skills 用含 SKILL.md 的文件夹封装流程，按需加载；2025 年 12 月其规范开放为跨平台标准（<a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">说明</a>）。我们可以先要求每条记忆带来源，再按 Q3 复盘评审晋升为 Skill。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>以 SharePoint 作为 Copilot 与 Agent 的知识底座；2026 年 Ignite 发布 Microsoft IQ，把 Work IQ、Fabric IQ、Foundry IQ、Web IQ 与 350+ 连接器组合为企业上下文层，强调权限继承与跨源检索。</p>
+            <div class="vendor-source">来源：<a href="https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/" target="_blank" rel="noopener noreferrer">Introducing the new Microsoft IQ: Putting your organization&#39;s intelligence to work in every agent ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Glean</h3>
+            <p>从企业搜索起家，2025 年 9 月推出第三代 Assistant 与 Enterprise Graph，2026 年发布 Enterprise Context，把连接器、索引、记忆、知识图谱与动作统一为 Agent 的上下文层，强调权限感知。</p>
+            <div class="vendor-source">来源：<a href="https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise" target="_blank" rel="noopener noreferrer">Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Atlassian</h3>
+            <p>把 Confluence、Jira 等系统内的知识与工作流作为上下文来源，Rovo 提供企业搜索、聊天与 Agent；2025 年 Team &#39;25 后 Rovo 面向所有客户，并与 Jira、Confluence、Loom 组成 Teamwork Collection。</p>
+            <div class="vendor-source">来源：<a href="https://www.atlassian.com/software/rovo" target="_blank" rel="noopener noreferrer">Rovo: Unlock organizational knowledge with GenAI ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Anthropic 从模型侧推动上下文工程：2025 年 9 月推出 Team/Enterprise 记忆，10 月推出 Agent Skills，用 SKILL.md 封装流程并按需加载，12 月将规范开放为跨平台标准。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Introducing Agent Skills ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Zep</h3>
+            <p>以时序知识图谱 Graphiti 为核心构建 Agent 记忆层，2026 年扩展为 Context Lake 与 Agent Skills：从经过验证的运行轨迹编译可版本化的 SKILL.md，并提供权限治理与审计。</p>
+            <div class="vendor-source">来源：<a href="https://www.getzep.com/blog/introducing-zep-agent-skills/" target="_blank" rel="noopener noreferrer">Announcing Zep Agent Skills ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>这一层是整个 AI 原生团队的上下文供给，切口应落在可授权、可追溯、可回流。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>为 Q3 PRD 建上下文账本</h3>
+          <p>把需求群结论、PRD 版本、评审意见、相关代码与历史复盘按任务装配，标明来源、版本与权限；模型每轮只拿到当前决策需要的片段。这样林岚在群里问进度时，小艾给出的是有出处的现状，而不是把整个知识库倒进上下文。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>知识、记忆、Skill 分层写入</h3>
+          <p>知识库只收经过评审的事实；RAG 负责按任务取用；记忆与 Skill 承接跨会话经验，并保留写入人和审阅链。对研发团队，需求口径、发布清单、故障复盘天然适合这种分层，关键是别让聊天记录直接变成团队记忆。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把上下文纳入治理</h3>
+          <p>为每次回答记录检索了哪些文档、引用了哪个版本、用了谁的权限；对超期文档与冲突口径给出提示，并让 Skill 的升迁经过人审。上下文层如果不可审计，越强的模型只会把过期信息说得更自信。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener noreferrer">Context Rot: How Increasing Input Tokens Impacts LLM Performance</a><span class="src-meta">Chroma · 2025-07</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/" target="_blank" rel="noopener noreferrer">Introducing the new Microsoft IQ: Putting your organization&#39;s intelligence to work in every agent</a><span class="src-meta">Microsoft Azure Blog · 2026-11</span></li>
+        <li><a href="https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration" target="_blank" rel="noopener noreferrer">Microsoft SharePoint: The knowledge platform for Copilot and agents</a><span class="src-meta">Microsoft · 2026</span></li>
+        <li><a href="https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise" target="_blank" rel="noopener noreferrer">Glean Introduces Third-Generation AI Assistant, New Enterprise Graph to Enable the Superintelligent Enterprise</a><span class="src-meta">Glean · 2025-09</span></li>
+        <li><a href="https://www.atlassian.com/software/rovo" target="_blank" rel="noopener noreferrer">Rovo: Unlock organizational knowledge with GenAI</a><span class="src-meta">Atlassian · n.d.</span></li>
+        <li><a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Introducing Agent Skills</a><span class="src-meta">Anthropic · 2025-10</span></li>
+        <li><a href="https://www.getzep.com/blog/introducing-zep-agent-skills/" target="_blank" rel="noopener noreferrer">Announcing Zep Agent Skills</a><span class="src-meta">Zep · 2026-11</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="knowledge-base.html">知识库</a><a href="rag.html">RAG 检索</a><a href="team-memory-skill.html">团队记忆 / Skill</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG 检索 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="RAG 检索在生成前把与问题相关的片段找出来，并附上出处，让模型基于团队自己的文档、代码与会议记录回答。它连接知识库与模型，核心是切分、召回、重排与引用的工程化。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-knowledge.html">知识与上下文</a><span class="sep">/</span>
+      <span class="current">RAG 检索</span>
+    </div>
+    <div class="eyebrow">04 / KNOWLEDGE · CAPABILITY</div>
+    <h1>RAG 检索</h1>
+    <p class="lede">RAG 检索在生成前把与问题相关的片段找出来，并附上出处，让模型基于团队自己的文档、代码与会议记录回答。它连接知识库与模型，核心是切分、召回、重排与引用的工程化。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-knowledge.html">知识与上下文</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">切分</span><span class="tag">向量</span><span class="tag">混合检索</span><span class="tag">引用</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>研发问答的瓶颈已从模型能不能答，转向它凭什么答：片段是否召回、引用是否可核对、版本是否最新，任何一项失守，输出都无法进入评审。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>参数记忆装不下最新事实</h3>
+          <p>模型的参数记忆覆盖不了上周刚改的接口和今天的评审结论；没有检索接地，它会把相似但过期的做法讲得很自信。RAG 论文把检索器与生成器联合建模，用外部文档支撑知识密集型任务（<a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">RAG 论文</a>）。Q3 迭代中字段与流程持续变化，回答若不能回到 PRD 或代码，只能算草稿。</p>
+        </li>
+        <li>
+          <h3>召回漏一次，返工一轮</h3>
+          <p>研发语料里错误码、接口名与版本号混排，通用向量检索常漏掉精确标识符；漏掉的片段不会以空白呈现，而会变成看似合理的错答。Anthropic 的 Contextual Retrieval 为每个块补充文档级上下文，并结合 BM25 与重排降低检索失败率（<a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Contextual Retrieval</a>）。对以字段准确性为交付标准的团队，召回质量直接影响返工率。</p>
+        </li>
+        <li>
+          <h3>检索走向多语言与多模态</h3>
+          <p>检索的竞争已扩展到多语言与多模态：Elastic 在 2025 年 10 月完成对 Jina AI 的收购，把多语言、多模态的 embedding 与 reranker 并入搜索栈（<a href="https://ir.elastic.co/news/news-details/2025/Elastic-Completes-Acquisition-of-Jina-AI-a-Leader-in-Frontier-Models-for-Multimodal-and-Multilingual-Search/default.aspx" target="_blank" rel="noopener noreferrer">收购公告</a>）。研发语料中英混排，接口文档、截图与代码并存；只做单语言文本向量召回会漏掉大量线索，Q3 PRD 的附件与历史工单应由同一次检索覆盖。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>RAG 检索在生成前从团队语料中找出相关片段并附上出处；它由切分、混合召回、重排与引用四段工程组成，交付的是可核对证据，而非最终判断。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>一次检索的四个环节</h3>
+          <p>一次检索包含查询理解、召回、重排与引用组装：改写与过滤确定范围，混合召回取候选，重排收窄到 top-K，引用把片段映射回版本与位置。RAG 论文把这类方法抽象为检索器与生成器联合建模（<a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">RAG 论文</a>）。四段都应能单独替换与评测，否则调参只能靠猜。</p>
+        </li>
+        <li>
+          <h3>混合召回加语义重排</h3>
+          <p>只靠向量会漏掉错误码、接口名与版本号，只靠关键词又理解不了改写。常见做法是 BM25 与向量混合召回，再用语义排序或重排模型收敛到 top-K；Anthropic 的测试显示，为块补充上下文并加入 BM25 与重排能降低检索失败率（<a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Contextual Retrieval</a>）。中文研发语料还要处理中英混排与标识符切分。</p>
+        </li>
+        <li>
+          <h3>交付引用，不交付结论</h3>
+          <p>检索层交付的是片段、引用、版本与权限状态，不替业务拍板；口径冲突时并列来源，由人或上层 Agent 裁决。Azure 的 RAG 文档强调权限裁剪与引用追踪（<a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">Azure</a>），没有引用的回答只能算建议。Q3 PRD 的结论应能回到具体段落或代码行。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节回答：一套可用的 RAG 该怎样切、怎样搜、怎样证明答案有依据。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>切分要保留文档级语境</h3>
+          <p>按标题层级、段落与代码结构切，比固定字数更可靠；对跨段指代，可在块前补一段文档级上下文。Anthropic 的 Contextual Retrieval 报告称，为每个块补上说明后，配合 BM25 与重排可把 top-20 检索失败率从 5.7% 降到 1.9%（<a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">方法</a>）。复杂 PDF 与表格则要先做解析。</p>
+        </li>
+        <li>
+          <h3>混合检索，再交给重排</h3>
+          <p>只用向量会漏掉错误码、接口名与版本号，只用关键词又理解不了改写。常见做法是 BM25 加向量混合召回，再用语义排序或重排模型收到 top-K。Azure RAG 文档把混合查询与语义排序列为提升召回的手段（<a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">文档</a>）；中文研发语料还要显式处理中英混排。</p>
+        </li>
+        <li>
+          <h3>让答案能回到原文与版本</h3>
+          <p>RAG 的原始动机之一就是给生成结果提供 provenance，让知识可更新、可核查（<a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">RAG 论文</a>）。企业实现应把引用做到块、段落或代码行，并带文档版本与权限；没有引用的回答只能当建议。Azure 的 Agentic Retrieval 也把结构化响应与引用追踪作为默认能力。</p>
+        </li>
+        <li>
+          <h3>用评测集驱动检索迭代</h3>
+          <p>切分、embedding、混合权重与 top-K 应由评测决定。用真实问题建黄金集，记录 recall@k、引用命中率与成本，每次改动跑回归；Azure 给出方案设计与评估指南（<a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide" target="_blank" rel="noopener noreferrer">指南</a>），可直接借用指标与流程。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Azure AI Search 以索引、混合检索和语义排序为核心；2026 年以 Foundry IQ 形态提供知识源、知识库与 Agentic Retrieval，能规划子查询、并行检索、返回引用，并继承 Entra 与 SharePoint 权限。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search) ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Google Cloud</h3>
+            <p>Vertex AI RAG Engine 是托管 RAG 编排：覆盖数据接入、切分、向量化与检索，可自选模型、向量库与数据源；2025 年 1 月发布，面向希望快速搭建并保留架构选择的开发团队。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine" target="_blank" rel="noopener noreferrer">Introducing Vertex AI RAG Engine: Scale your Vertex AI RAG pipeline with confidence ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Amazon</h3>
+            <p>Bedrock Knowledge Bases 提供托管 RAG，把数据源、切分、embedding 与向量存储串起来；2025 年 3 月 GraphRAG 正式可用，将图数据纳入检索以改善关系型与多跳问题，适合已在 AWS 上的团队。</p>
+            <div class="vendor-source">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-bedrock-knowledge-bases-graphrag-generally-available/" target="_blank" rel="noopener noreferrer">Amazon Bedrock Knowledge Bases supports GraphRAG now generally available ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>LlamaIndex</h3>
+            <p>LlamaIndex 从开源 RAG 与 Agent 框架转向文档解析与上下文准备，LlamaParse 把 PDF、表格、扫描件转成 Agent-ready 上下文，同时保留切分、索引与检索组件，适合文档形态复杂的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.llamaindex.ai/" target="_blank" rel="noopener noreferrer">LlamaIndex: Turn documents into AI-ready context ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Elastic</h3>
+            <p>Elasticsearch 把 BM25、向量与混合检索放在同一引擎，用 Jina AI 的 embedding、reranker 补强相关性（2025 年 10 月完成收购），并以 Agent Builder 连接 Agent，适合已有日志与文档资产的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.elastic.co/what-is/retrieval-augmented-generation" target="_blank" rel="noopener noreferrer">What is RAG? Retrieval augmented generation explained ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对研发团队，RAG 的差异不在接了多少模型，而在中文研发语料上的召回与可验证。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>为中文研发语料调检索</h3>
+          <p>需求文档、接口说明、错误码与代码标识符混排，通用 embedding 往往召不回那个字段。应把结构化切分、BM25、向量与重排组合起来，并用 Q3 PRD 与历史工单建评测集持续回归。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>引用到行，证据到版本</h3>
+          <p>回答必须能点回 PRD 段落、评审记录或代码行，并显示版本与更新时间；发生口径冲突时并列呈现，而不是替用户裁决。这比答得像更能让研发团队把 RAG 当交付物的一部分。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>检索与 Agent 搜索混合</h3>
+          <p>代码库更适合按需的文件与符号检索（grep、glob、代码搜索），文档与规范走 RAG；让 Agent 在运行时按任务选择，而不是把所有内容预先索引。Anthropic 的上下文工程强调这种预取加即时探索的混合策略。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a><span class="src-meta">arXiv / NeurIPS 2020 · 2020</span></li>
+        <li><a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Introducing Contextual Retrieval</a><span class="src-meta">Anthropic · 2024-09</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide" target="_blank" rel="noopener noreferrer">Design and develop a RAG solution</a><span class="src-meta">Microsoft Learn · n.d.</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine" target="_blank" rel="noopener noreferrer">Introducing Vertex AI RAG Engine: Scale your Vertex AI RAG pipeline with confidence</a><span class="src-meta">Google Cloud Blog · 2025-01</span></li>
+        <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-bedrock-knowledge-bases-graphrag-generally-available/" target="_blank" rel="noopener noreferrer">Amazon Bedrock Knowledge Bases supports GraphRAG now generally available</a><span class="src-meta">AWS · 2025-03</span></li>
+        <li><a href="https://www.elastic.co/what-is/retrieval-augmented-generation" target="_blank" rel="noopener noreferrer">What is RAG? Retrieval augmented generation explained</a><span class="src-meta">Elastic · n.d.</span></li>
+        <li><a href="https://ir.elastic.co/news/news-details/2025/Elastic-Completes-Acquisition-of-Jina-AI-a-Leader-in-Frontier-Models-for-Multimodal-and-Multilingual-Search/default.aspx" target="_blank" rel="noopener noreferrer">Elastic Completes Acquisition of Jina AI, a Leader in Frontier Models for Multimodal and Multilingual Search</a><span class="src-meta">Elastic Investor Relations · 2025-10</span></li>
+        <li><a href="https://www.llamaindex.ai/" target="_blank" rel="noopener noreferrer">LlamaIndex: Turn documents into AI-ready context</a><span class="src-meta">LlamaIndex · 2026</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-knowledge.html">知识与上下文</a><a href="knowledge-base.html">知识库</a><a href="vector-db-datasets.html">向量库 / 数据集</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

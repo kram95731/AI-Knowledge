@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据保留与脱敏 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="数据保留与脱敏规定观测数据存多久、谁能看、如何脱敏与清理，在排障价值和合规风险之间划出边界。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">数据保留与脱敏</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>数据保留与脱敏</h1>
+    <p class="lede">数据保留与脱敏规定观测数据存多久、谁能看、如何脱敏与清理，在排障价值和合规风险之间划出边界。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">保留</span><span class="tag">脱敏</span><span class="tag">合规</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>观测数据里混着提示词、代码、客户信息与密钥。全量永久保存既增加泄露面，也让合规无法交代。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>观测数据本身是敏感数据</h3>
+          <p>提示词可能带客户数据、内部代码与凭据，工具返回可能含个人信息。OWASP 将敏感信息泄露列为 LLM 应用的主要风险，观测系统必须默认最小化采集并脱敏，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+        <li>
+          <h3>不清理就是持续积累风险</h3>
+          <p>日志与 trace 的价值随时间下降，泄露风险却持续存在。按数据类型设保留期、到期自动清理、保留必要统计，是观测系统的默认设置而非可选项。NIST 的生成式 AI 框架强调生命周期内的风险监测，见 <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST 生成式 AI 风险框架</a>。</p>
+        </li>
+        <li>
+          <h3>存放位置决定合规边界</h3>
+          <p>数据留在境内还是境外、在云上还是内网，决定了适用的合规要求。Langfuse 保持开源自托管，2026 年并入 ClickHouse 后仍提供云与自托管两种选择，可按边界选择部署形态，见 <a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse 并入 ClickHouse</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>数据保留与脱敏覆盖采集、存储、访问、导出与销毁五个环节，对象包括 trace、日志、回执、评估样本与备份。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>数据分级与分类口径</h3>
+          <p>按敏感程度分四级：公开、内部、机密、受限，其中受限级含个人信息与密钥；每级对应采集范围、加密方式、可见角色与保留期。分类要在采集时完成，不能等出事再补。OWASP 的敏感信息泄露风险提示了源头治理的必要，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+        <li>
+          <h3>脱敏在入口完成</h3>
+          <p>在 trace 写入前对密钥、身份证、手机号、客户名单做掩码或哈希，保留可关联的替代标识；对需要原文排障的场景走临时授权与到期回收。Langfuse 的 AI Gateway 把调用落成可检索 trace，脱敏必须在写入这类系统前完成，见 <a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse AI Gateway</a>。</p>
+        </li>
+        <li>
+          <h3>保留期、归档与销毁</h3>
+          <p>按类型设定保留期：trace 短期、回执中期、审计日志长期且不可改；到期转为统计后删除原文，销毁要能证明。备份与导出同样受保留期约束。NIST 强调生命周期监测与事件披露，可作为策略依据，见 <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">NIST 生成式 AI 风险框架</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地顺序是先做数据分类与采集清单，再在写入前脱敏，最后配置保留期、销毁与例行核查。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先列数据清单与来源</h3>
+          <p>逐项列出 trace、日志、回执、样本、备份里存了什么、从哪来、给谁看；标注含个人信息与密钥的字段。清单与权限系统绑定，新字段接入前必须补登记。OWASP 的 LLM 风险清单可作为起点，见 <a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>。</p>
+        </li>
+        <li>
+          <h3>写入前脱敏与最小化</h3>
+          <p>在 SDK 与网关层做字段白名单，默认不采集原文；对必要字段做掩码、哈希或令牌化，保留关联能力。脱敏规则版本化，规则变更需回归验证不影响排障。可参考 <a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse AI Gateway</a> 把每次调用落成 trace 的方式。</p>
+        </li>
+        <li>
+          <h3>设保留期、自动清理与核查</h3>
+          <p>按分类设置保留期与归档策略，到期自动删除或聚合；审计日志单独长期保存。每季度抽样核查残留敏感信息与超期数据，结果纳入合规报告并保留核查记录，参考 <a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse 并入 ClickHouse</a> 中的部署选择。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 覆盖 trace 与评估数据集，Engine 自动发现并监控回归；评估数据集往往保留真实输入，接入前需确认脱敏、访问范围与保留期。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 开源、可自托管或云用，2026 年 1 月并入 ClickHouse 后仍保持开源；可按合规要求选择数据存放位置，并通过 AI Gateway 记录可检索 trace。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 与开源 Phoenix 面向生产 Agent 观测评估，Signal 审查 trace 并生成评估信号；使用时要明确保留原始 trace 的必要性与脱敏边界。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>Datadog 把 Agent 观测纳入既有可观测平台，底层基于 OpenTelemetry；选择它意味着观测数据的保留与访问要沿用平台侧的治理策略。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 把 trace、在线评估与数据集放在同一工作流，2026 年 2 月完成 8000 万美元 B 轮；数据集是长期资产，需在采集与保留策略中单独管理。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先把脱敏放在采集入口，再把保留期写进数据字典，最后用季度核查兜底。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先做脱敏再谈全量</h3>
+          <p>上线前即启用字段白名单与掩码，密钥与个人信息不入原文；需要原文排障的走临时授权。Q3 迭代 PRD 的 trace 先按内部级管理，客户数据按受限级。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>保留期写进数据字典</h3>
+          <p>为 trace、日志、回执、样本与审计日志分别写明保留期、归档与销毁方式；到期自动清理并生成记录，按季度复核，避免无限增长。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>每季度做一次合规核查</h3>
+          <p>抽查访问日志、导出记录与残留敏感字段；发现越权或超期立即整改，并把规则变更同步给评测集与团队记忆，形成整改单，保持边界一致。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway</a><span class="src-meta">Langfuse · 2026-11</span></li>
+        <li><a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse joins ClickHouse</a><span class="src-meta">Langfuse · 2026-01</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI</a><span class="src-meta">Braintrust · 2026-02</span></li>
+        <li><a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a><span class="src-meta">OWASP · 2025</span></li>
+        <li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer">Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile</a><span class="src-meta">NIST · 2024-07</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-observability.html">运行观测</a><a href="agent-permissions.html">权限与凭据</a><a href="observability-audit-log.html">审计日志</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

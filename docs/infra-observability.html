@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运行观测 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="运行观测把 GPU、推理服务、存储与 Agent 调用的状态变成可判断的指标。它既是容量与成本的仪表盘，也是告警与审计的证据链。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-infra.html">基础设施</a><span class="sep">/</span>
+      <span class="current">运行观测</span>
+    </div>
+    <div class="eyebrow">BASE / INFRA · CAPABILITY</div>
+    <h1>运行观测</h1>
+    <p class="lede">运行观测把 GPU、推理服务、存储与 Agent 调用的状态变成可判断的指标。它既是容量与成本的仪表盘，也是告警与审计的证据链。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-infra.html">基础设施</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">监控</span><span class="tag">告警</span><span class="tag">容量</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>基础设施观测决定团队能否在延迟升高、成本失控或数据越权时及时看见并解释原因，而不是在事故后翻日志。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>GPU 与推理指标缺一不可</h3>
+          <p>只看 CPU 与内存会漏掉 AI 负载的真实瓶颈：GPU 利用率、显存、队列、首 token 延迟与 token 间延迟都要采集。DCGM 提供硬件层采集，Datadog GPU Monitoring 把利用率、显存与能耗放进与 LLM 调用相同的告警体系；只有把 request id 贯通到下游，才能定位慢在哪一段。<a href="https://developer.nvidia.com/dcgm" target="_blank" rel="noopener noreferrer">DCGM</a><a href="https://www.datadoghq.com/blog/datadog-gpu-monitoring/" target="_blank" rel="noopener noreferrer">Datadog GPU</a></p>
+        </li>
+        <li>
+          <h3>Agent 调用链跨服务</h3>
+          <p>Agent 的一次任务会跨入口、编排、模型、检索与工具，任何调用都可能成为延迟与错误的来源。OpenTelemetry 在 2026 年成为 CNCF 毕业项目，被当作事实标准，其语义约定为模型、token 与工具调用定义属性；统一埋点后，换模型或厂商不必重写监控，基础设施信号也能与业务任务对齐。<a href="https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/" target="_blank" rel="noopener noreferrer">OpenTelemetry 毕业公告</a><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">GenAI 语义约定</a></p>
+        </li>
+        <li>
+          <h3>告警降噪与人工兜底</h3>
+          <p>基础设施告警易淹没值班者，应按业务影响、错误预算与依赖聚合。Grafana 在 2026 年 ObservabilityCON 推出 Watchers、Pages 与 Agent Observability，Assistant 可发起多步调查；但涉及权限与发布仍需人工确认。自动修复若绕过审批改动生产数据，省下的分钟数会在审计时偿还。<a href="https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/" target="_blank" rel="noopener noreferrer">Grafana 2026</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>运行观测把 GPU、推理服务、存储与 Agent 调用的状态变成指标、日志、链路与 profiling，交付可解释的健康与成本视图。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>四类信号与采集口径</h3>
+          <p>核心信号是指标、日志、链路与 profiling：GPU 层用 DCGM 采集利用率与显存，推理层记录排队、首 token 与 token 间延迟，存储网络层记录吞吐，Agent 层记录工具调用与审批。OpenTelemetry 的 GenAI 语义约定统一模型、token 与工具调用的属性名，避免各团队自定义字段导致跨服务无法关联。<a href="https://developer.nvidia.com/dcgm" target="_blank" rel="noopener noreferrer">DCGM</a><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">GenAI 约定</a></p>
+        </li>
+        <li>
+          <h3>从监控看板到成本与容量</h3>
+          <p>观测产出不止看板，还包括 SLO 达成率、告警记录、容量趋势与按任务成本账单。Splunk 的 AI Infrastructure Monitoring 把资源消耗、成本与 noisy neighbor 放在同一视图，Datadog 把 GPU 与 LLM 观测合并；视图要落到项目与任务维度，否则预算讨论只能停在账单总额。<a href="https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html" target="_blank" rel="noopener noreferrer">Splunk</a><a href="https://www.datadoghq.com/blog/datadog-gpu-monitoring/" target="_blank" rel="noopener noreferrer">Datadog GPU</a></p>
+        </li>
+        <li>
+          <h3>观测不等于治理与自动修复</h3>
+          <p>观测负责发现问题、保留证据并给出影响范围，不负责授权决策与生产变更；权限、发布和审批属于治理层，Agent 运行时属于编排层。Grafana 与 New Relic 都在把 AI 助手放进排障流程，但最终确认仍应由人完成。理清这条边界，才能既享受自动调查的效率，又不让一次自动修复越过权限与审计要求。<a href="https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/" target="_blank" rel="noopener noreferrer">Grafana 2026</a><a href="https://newrelic.com/press-release/20251104-0" target="_blank" rel="noopener noreferrer">New Relic</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>运行观测要回答三个问题：系统是否健康、为何变慢、下个月的容量与预算够不够用。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>从 GPU 指标延伸到推理链路</h3>
+          <p>只看 CPU、内存会漏掉 AI 负载的真实瓶颈：GPU 利用率、显存、温度、排队、首 token 延迟与 token 间延迟缺一不可。DCGM 这类工具提供硬件层采集，再把 request id 传到下游服务，才能定位慢在哪一段，而不是只看到某个节点变红。<a href="https://developer.nvidia.com/dcgm" target="_blank" rel="noopener noreferrer">NVIDIA DCGM</a></p>
+        </li>
+        <li>
+          <h3>用开放标准统一指标与追踪</h3>
+          <p>指标、日志、链路与 profiling 若各自为政，Agent 调用链就无法跨服务还原。OpenTelemetry 在 2026 年成为 CNCF 毕业项目，把 OTel 作为默认埋点标准，并约定模型、token、工具调用等语义属性，能减少换供应商时的重写，也方便把基础设施信号与业务信号对齐。<a href="https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/" target="_blank" rel="noopener noreferrer">OpenTelemetry Graduation</a></p>
+        </li>
+        <li>
+          <h3>告警降噪与人机协同排障</h3>
+          <p>基础设施告警最容易淹没值班者，应按业务影响、错误预算与依赖关系聚合，再用 AI 助手做初步调查。Grafana Assistant 等工具在 2026 年已支持从告警自动发起多步调查，但涉及权限与发布的操作仍需人工确认，尤其在自动修复可能触碰生产数据时。<a href="https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/" target="_blank" rel="noopener noreferrer">Grafana ObservabilityCON 2026</a></p>
+        </li>
+        <li>
+          <h3>把容量与成本纳入观测</h3>
+          <p>按团队统计 GPU 小时、token、存储与网络出口，设置预算线、突增告警与降级预案，才能在 Q3 这类冲刺期避免排队挤占关键任务。Splunk 的 AI Infrastructure Monitoring 把资源消耗、成本与 noisy neighbor 放在同一视图，方向值得借鉴，但先要把口径统一到项目与任务。<a href="https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html" target="_blank" rel="noopener noreferrer">Splunk .conf25</a></p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>把基础设施、GPU、LLM 与 Agent 观测放进同一平台；2026 年推出 GPU Monitoring，覆盖利用率、显存与能耗，并与现有 LLM、Agent 观测共用告警与看板。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/blog/datadog-gpu-monitoring/" target="_blank" rel="noopener noreferrer">Understand GPU usage, performance, and cost across your AI workloads with Datadog GPU Monitoring ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Dynatrace</h3>
+            <p>以 Grail 数据湖与 Smartscape 拓扑做全栈观测，2025 年与 NVIDIA 合作覆盖 AI 工厂与 Blackwell 参考架构的 AI、LLM 可观测性，并向 Agentic AI 运维延伸。</p>
+            <div class="vendor-source">来源：<a href="https://www.dynatrace.com/news/press-release/dynatrace-nvidia-ai-llm-observability/" target="_blank" rel="noopener noreferrer">Dynatrace Collaborates with NVIDIA to Deliver AI and LLM Observability for Enterprise AI Factory Deployments ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Grafana Labs</h3>
+            <p>以指标、日志、链路和 profiling 的开源栈起家，Grafana Cloud 提供托管；2026 年 ObservabilityCON 推出 Watchers、Pages 与 Agent Observability，Assistant 支持自动调查。</p>
+            <div class="vendor-source">来源：<a href="https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/" target="_blank" rel="noopener noreferrer">Grafana Labs Charts the Path to Agentic Operations with Watchers, Pages, and Agent Observability at ObservabilityCON 2026 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>New Relic</h3>
+            <p>以 APM 与 AI Monitoring 为基础，2025 年 11 月推出 Agentic AI Monitoring 与 AI MCP Server，可查看 Agent 与工具调用顺序、延迟和错误，并接入现有告警流程。</p>
+            <div class="vendor-source">来源：<a href="https://newrelic.com/press-release/20251104-0" target="_blank" rel="noopener noreferrer">New Relic Launches Agentic AI Monitoring and MCP Server to Accelerate AI Adoption and Observability Workflows in the Enterprise ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Splunk</h3>
+            <p>Cisco 旗下 Splunk 把 Observability 与安全数据统一，2025 年 .conf25 推出 Agentic AI 观测与 AI Infrastructure Monitoring GA，强调 noisy neighbor 识别、资源消耗与成本。</p>
+            <div class="vendor-source">来源：<a href="https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2025/m09/cisco-supercharges-observability-with-agentic-ai-for-real-time-business-insights.html" target="_blank" rel="noopener noreferrer">Cisco Supercharges Observability with Agentic AI for Real-Time Business Insights ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们的机会是把基础设施观测翻译成团队看得懂的任务健康、成本与审计证据。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>以任务为中心的观测视图</h3>
+          <p>把 Q3 PRD 的每个 Agent 任务串起模型、工具、GPU 与存储调用，出现延迟或失败时能定位到具体环节；视图按项目开放，避免只给平台团队看一堆主机指标，并支持按角色授权查看。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>成本与容量的周报，而不是月底惊吓</h3>
+          <p>按团队输出 token、GPU 小时、存储与出口的趋势、预测和异常，配合预算阈值与降级预案；超支前提醒负责人，冲刺期优先保障交互任务，批处理任务可以排队或改期。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>证据链与人工复核</h3>
+          <p>调用链、模型版本、审批记录与告警处置留痕并可按任务导出；敏感操作触发人工复核，处置结果回写团队记忆，形成可验证的交付与改进闭环，复核意见由负责人确认，并在周会中复盘。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.datadoghq.com/blog/datadog-gpu-monitoring/" target="_blank" rel="noopener noreferrer">Understand GPU usage, performance, and cost across your AI workloads with Datadog GPU Monitoring</a><span class="src-meta">Datadog · 2026-04</span></li>
+        <li><a href="https://developer.nvidia.com/dcgm" target="_blank" rel="noopener noreferrer">NVIDIA DCGM</a><span class="src-meta">NVIDIA · n.d.</span></li>
+        <li><a href="https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/" target="_blank" rel="noopener noreferrer">Cloud Native Computing Foundation Announces OpenTelemetry&#39;s Graduation, Solidifying Status as the De Facto Observability Standard</a><span class="src-meta">CNCF · 2026-05</span></li>
+        <li><a href="https://grafana.com/press/2026/10/20/observabilitycon-2026-ai-updates/" target="_blank" rel="noopener noreferrer">Grafana Labs Charts the Path to Agentic Operations with Watchers, Pages, and Agent Observability at ObservabilityCON 2026</a><span class="src-meta">Grafana Labs · 2026-10</span></li>
+        <li><a href="https://www.dynatrace.com/news/press-release/dynatrace-nvidia-ai-llm-observability/" target="_blank" rel="noopener noreferrer">Dynatrace Collaborates with NVIDIA to Deliver AI and LLM Observability for Enterprise AI Factory Deployments</a><span class="src-meta">Dynatrace · 2025-05</span></li>
+        <li><a href="https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html" target="_blank" rel="noopener noreferrer">A Recap of .conf25 Splunk Observability Announcements</a><span class="src-meta">Splunk · 2025-09</span></li>
+        <li><a href="https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2025/m09/cisco-supercharges-observability-with-agentic-ai-for-real-time-business-insights.html" target="_blank" rel="noopener noreferrer">Cisco Supercharges Observability with Agentic AI for Real-Time Business Insights</a><span class="src-meta">Cisco · 2025-09</span></li>
+        <li><a href="https://newrelic.com/press-release/20251104-0" target="_blank" rel="noopener noreferrer">New Relic Launches Agentic AI Monitoring and MCP Server to Accelerate AI Adoption and Observability Workflows in the Enterprise</a><span class="src-meta">New Relic · 2025-11</span></li>
+        <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">Generative AI semantic conventions</a><span class="src-meta">OpenTelemetry · n.d.</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-infra.html">基础设施</a><a href="gpu-compute.html">GPU / 算力</a><a href="model-serving.html">模型服务</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

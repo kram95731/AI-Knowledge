@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运行观测 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="运行观测回答三个问题：Agent 现在做到哪、为什么停下、结果由谁签核。它把黑盒自治变成可回放、可评估、可改进的工程过程。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">运行观测</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · CAPABILITY</div>
+    <h1>运行观测</h1>
+    <p class="lede">运行观测回答三个问题：Agent 现在做到哪、为什么停下、结果由谁签核。它把黑盒自治变成可回放、可评估、可改进的工程过程。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">看板</span><span class="tag">进度</span><span class="tag">回执</span><span class="tag">重试</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 一旦跑在真实研发流程里，「现在做到哪、为什么停、结果由谁签核」就必须有答案。没有观测，自治只会放大不可控，而不是放大产出。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>黑盒运行无法归因</h3>
+          <p>一次 Agent 运行包含模型调用、工具调用、子 Agent 交接、重试与审批。Anthropic 在多 Agent 研究系统中指出，子 Agent 的并行与交接让失败更难复现，只能靠完整生产追踪定位原因；否则团队只能看到「慢」与「错」，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>离线评估覆盖不了长尾</h3>
+          <p>测试集只能覆盖已知场景，生产环境的长尾失败才是主要风险。Arize 在 2026 年用 Signal 持续审查生产 trace、聚类失败并给出根因，再以 Agent-as-Judge 生成新的评估信号；失败能否自动回到数据集，决定了团队是一年经验还是一个月经验，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>观测必须连到恢复动作</h3>
+          <p>看到失败不等于能恢复。若没有重试预算、超时、幂等键与升级联系人，观测只会积累告警。Temporal 用持久执行保存任务状态，把自动重试、超时与人工介入做成原语，让「发现失败」之后仍有确定的下一步，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>运行观测面向 Agent 任务，记录进度、决策轨迹、回执与失败恢复。它区别于基础设施监控，也不等同于日志平台，核心交付物是可回放的任务证据。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>观测的四个核心对象</h3>
+          <p>运行观测至少覆盖四类对象：任务进度与状态、每次模型与工具调用、评估与质量信号、审批与签核记录。Langfuse 的 AI Gateway 把每次模型调用落成可检索 trace，并支持通过 MCP 与 CLI 让 Agent 读取历史调用，见 <a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse 的 AI Gateway</a>。</p>
+        </li>
+        <li>
+          <h3>数据留在哪是边界问题</h3>
+          <p>观测数据包含提示词、代码片段与业务流程，存放位置决定了合规边界。开源方案可自托管，云服务则换取运维便利。Langfuse 在 2026 年 1 月并入 ClickHouse 后仍保持开源，并提供云服务与自托管两种选择，见 <a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse joins ClickHouse</a>。</p>
+        </li>
+        <li>
+          <h3>交付物是可回放的回执</h3>
+          <p>观测的交付物不是一张图表，而是每个任务的回执：谁发起、读了哪些记忆、调了哪些工具、产物在哪里、谁签核、失败如何恢复。LangSmith 用 trace 还原每一步，其 Engine 在 2026 年自动发现问题、生成修复并监控回归，见 <a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>观测的对象不是日志堆积，而是任务进度、决策轨迹、回执与失败恢复。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先把进度定义成可核验状态</h3>
+          <p>看板上的进度必须是可核验的状态，而不是模型自述的百分比：计划、已完成节点、待审批项、产物与阻塞原因。Anthropic 的研究系统把计划写入记忆、让子 Agent 回传引用并由 CitationAgent 归因；Dify 为每次运行记录入口、日志与追踪，便于判断问题来自共享配置还是某个入口，见 <a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Dify 的追踪设计</a>。</p>
+        </li>
+        <li>
+          <h3>用链路追踪还原每次决策</h3>
+          <p>一次运行包含模型调用、工具调用、子 Agent 交接、重试与审批，只有放进同一条可下钻的链路，才能回答「为什么慢、为什么错」。Datadog 的 AI Agent Monitoring 用交互图展示输入、工具调用、Agent 间调用与输出，并关联质量、安全与成本，见 <a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Datadog 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>把评估接进真实生产流量</h3>
+          <p>离线测试集覆盖不了生产长尾，评估要能消费真实轨迹。Arize 在 2026 年用 Signal 持续审查生产 trace、聚类失败并给出根因，再以 Agent-as-Judge 生成新的评估信号；关键是让失败样本自动流入数据集与回归测试，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>重试要有预算与升级路径</h3>
+          <p>重试不能是无限循环。需要为任务设定重试次数、退避、超时、预算与幂等键，并在超过阈值时升级给人或降级到确定性流程。Temporal 用持久执行保证失败后可恢复，把自动重试、超时与人工介入做成原语；缺少这些约束，观测只能看到失败，却无法完成恢复，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>把观测沉淀为团队记忆</h3>
+          <p>观测的终点不是看板，而是下一次运行更少犯错：把失败模式、修复方案与审核结论写回团队记忆和知识库。Langfuse 在 2026 年把历史调用通过 MCP 与 CLI 开放给 Agent 检索，Braintrust 用 Discover 发现模式；观测数据应与团队记忆共用一套权限与血缘，见 <a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse 的 AI Gateway</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 用 trace 还原 Agent 每一步，Evaluation 管理数据集与评分，Engine 在 2026 年自动发现问题、生成修复并监控回归；Agent Builder 于 2026 年 1 月可用，能从目标生成提示、工具与子 Agent。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>开源 LLM 工程平台，提供 tracing、评估、提示管理与监控，可自托管或使用云服务；2026 年 1 月并入 ClickHouse 后保持开源，11 月推出 AI Gateway，把每次调用落成可检索 trace，并支持通过 MCP 与 CLI 让 Agent 读取历史。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 面向生产 Agent 的观测与评估，2026 年 Observe 推出 Signal（持续审查生产 trace 并给出根因）、Swarm Observability、Agent 实验与 Agent-as-Judge；同时维护开源 Phoenix。它偏向「发现失败—验证修复」的闭环。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Datadog</h3>
+            <p>把 Agent 观测纳入既有可观测平台：LLM Observability 在 2025 年 6 月扩展出 AI Agent Monitoring，用交互图还原输入、工具调用、Agent 间调用与输出，并关联延迟、错误工具调用、死循环与质量、安全、成本；底层基于 OpenTelemetry。</p>
+            <div class="vendor-source">来源：<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>以「观测—评估—发现」定位生产 AI 基础设施，2026 年 2 月完成 8000 万美元 B 轮融资；产品覆盖 trace、在线评估、数据集与 Discover，客户包括 Notion、Replit、Cloudflare。强项是把评估与生产观测放在同一工作流。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们不做通用 APM，而是把观测嵌进研发任务的回执、签核与复盘。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>用任务回执替代黑盒进度</h3>
+          <p>看板按研发任务而不是按模型调用组织：Q3 迭代 PRD 的每个节点展示负责人、产物、风险、等待项与签核人。Agent 必须提交可打开的证据，如 diff、测试报告与评审记录，进度才能从「进行中」变成「可验收」。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把失败样本变成团队记忆</h3>
+          <p>把失败轨迹、人工修正与审核结论沉淀为带来源的样本，定期进入回归集与团队记忆；区分项目、团队与个人可见范围，避免敏感信息被 Agent 跨项目检索。这样观测才不只是排障工具，而是组织学习的入口。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>让重试与升级成为默认能力</h3>
+          <p>为每个 Agent 任务预置重试预算、超时、幂等键与升级联系人；超过阈值或碰到权限、数据、审批阻塞时自动升级，并保留已尝试路径。与编排、权限和治理打通，比单独买一个观测平台更能提高实际交付率，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的持久执行</a>。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://www.datadoghq.com/products/ai/agent-observability/" target="_blank" rel="noopener noreferrer">Agent Observability | LLM Observability | Datadog</a><span class="src-meta">Datadog · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://langfuse.com/blog/introducing-gateway" target="_blank" rel="noopener noreferrer">Langfuse launches AI Gateway</a><span class="src-meta">Langfuse · 2026-11</span></li>
+        <li><a href="https://langfuse.com/blog/joining-clickhouse" target="_blank" rel="noopener noreferrer">Langfuse joins ClickHouse</a><span class="src-meta">Langfuse · 2026-01</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/blog/announcing-series-b" target="_blank" rel="noopener noreferrer">Braintrust&#39;s series B: building the infrastructure for production AI</a><span class="src-meta">Braintrust · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-orchestration.html">Agent 编排</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

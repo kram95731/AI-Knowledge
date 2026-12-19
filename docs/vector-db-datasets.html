@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向量库 / 数据集 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="向量库与数据集决定知识与上下文如何被存放和找回：文档被切成片段、转成向量并建索引，评测集用来验证召回是否稳定，三者共同决定 Agent 引用依据的准确率。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-data.html">数据底座</a><span class="sep">/</span>
+      <span class="current">向量库 / 数据集</span>
+    </div>
+    <div class="eyebrow">05 / DATA · CAPABILITY</div>
+    <h1>向量库 / 数据集</h1>
+    <p class="lede">向量库与数据集决定知识与上下文如何被存放和找回：文档被切成片段、转成向量并建索引，评测集用来验证召回是否稳定，三者共同决定 Agent 引用依据的准确率。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-data.html">数据底座</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">知识切片</span><span class="tag">向量索引</span><span class="tag">评测数据</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>检索质量是 Agent 引用准确率的直接变量；切片、索引与评测数据不做版本化，模型升级反而会让答案更不可信。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>召回错误会被流畅地放大</h3>
+          <p>RAG 的答案上限由召回决定，模型只能基于拿到的片段作答。切片跨章节、版本混用或权限标签缺失时，Agent 会把旧接口写成当前接口，并用连贯措辞呈现。研发场景里这类错误会直接进入评审和排期。<a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Contextual Retrieval</a>展示了补充上下文对检索失败率的改善，也说明切片边界与来源元数据必须先行，否则补得越多越难回溯。</p>
+        </li>
+        <li>
+          <h3>向量成本随规模同步上升</h3>
+          <p>文档与代码片段进入索引后，向量存储、内存与重建成本会随规模上升。没有量化、分层存储与过期策略，团队很快会在延迟和成本之间被动取舍。<a href="https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md" target="_blank" rel="noopener noreferrer">Milvus 2.6</a>用 1-bit 量化与分层存储压低内存占用；评测数据则告诉团队哪些索引和量化组合仍满足关键任务的召回要求，避免为省成本牺牲准确率。</p>
+        </li>
+        <li>
+          <h3>权限变更必须同步到索引</h3>
+          <p>文档权限一变，向量化后的片段不会自动失效；下架资料、离职人员的项目记录仍可能被检索出来。把权限标签写进 payload、检索前过滤，并为删除与版本回滚设计流程，才能避免索引成为权限系统的盲区。向量数据也需要快照与版本（<a href="https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md" target="_blank" rel="noopener noreferrer">Milvus 3.0</a>），否则重嵌入期间既无法比较质量，也无法证明历史回答依据的是哪一版内容。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>这项能力包含三样东西：可追溯的知识切片、支撑检索的向量索引，以及验证召回质量的数据集。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>切片是带结构的引用单元</h3>
+          <p>切片把文档与代码变成可检索、可引用的小单元，交付物应带标题路径、所属模块、版本、作者、权限标签和内容哈希。<a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Contextual Retrieval</a>在嵌入前为片段补充文档级上下文，说明上下文能改善召回；前提是切片边界稳定、来源可回指，否则补进去的上下文无法核对，也无法在文档更新后定位需要重建的片段。</p>
+        </li>
+        <li>
+          <h3>索引组合由查询模式决定</h3>
+          <p>向量索引不是单点选型：稠密向量负责语义相似，稀疏检索负责关键词与代码符号，元数据过滤负责权限与范围，重排负责最终排序。团队需按查询类型、延迟预算和部署条件组合；已用 PostgreSQL 的团队可从 <a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener noreferrer">pgvector</a>起步，专用向量库则在过滤、多租户与规模上更强。交付物应包含索引配置与重建脚本，而不只是一个库。</p>
+        </li>
+        <li>
+          <h3>评测集是检索的回归资产</h3>
+          <p>评测集由真实任务问题、标准答案和应命中的片段构成，标注要落到文档版本，并记录不应命中的干扰项。它回答的是换切片、换模型、换索引后召回是否退化，而不是泛泛的满意度。<a href="https://docs.ragas.io/" target="_blank" rel="noopener noreferrer">Ragas</a>提供检索与生成指标的实现，可用于自动化回归。边界上，评测集不是知识库本身，也不能代替线上抽样；它只覆盖被标注的场景，需要随新任务持续补充。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节聚焦三个问题：知识怎么切、索引怎么选、质量怎么用数据集证明。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>切片保留结构与上下文</h3>
+          <p>切片不是按固定字数机械切分。研发文档应按标题层级、接口与代码符号切，并保留所属模块、版本与权限信息。<a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Anthropic 的 Contextual Retrieval</a>在嵌入前为每个片段补一段文档级上下文，报告显示可与 BM25、重排叠加降低检索失败率；其前提是切片边界和元数据设计得足够稳定，否则上下文补得越多越难回溯。</p>
+        </li>
+        <li>
+          <h3>按检索质量选择索引组合</h3>
+          <p>向量索引的关键取舍是召回、延迟、内存与成本。生产系统通常采用稠密加稀疏的混合检索、元数据过滤与重排：<a href="https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md" target="_blank" rel="noopener noreferrer">Milvus 2.6</a>用 1-bit 量化与分层存储压低内存和成本；<a href="https://qdrant.tech/blog/2025-recap/" target="_blank" rel="noopener noreferrer">Qdrant</a>提供过滤、MMR 与分数增强；Weaviate 把量化设为默认并支持多向量检索。若向量与业务数据都在 PostgreSQL，<a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener noreferrer">pgvector</a>是成本更低的起点，值得与专用向量库一起评估。</p>
+        </li>
+        <li>
+          <h3>用评测集把召回变成可回归指标</h3>
+          <p>评测集应来自真实任务：从 Q3 PRD 评审、缺陷定位、接口问答中抽取问题与标准答案，标注应命中的文档与片段，并按版本管理。<a href="https://docs.ragas.io/" target="_blank" rel="noopener noreferrer">Ragas</a>提供检索与生成指标的实现，团队可以据此在每次切片、换模型或换索引后回归，比较召回率与答案正确率，而不是凭感觉判断「搜得更好了」。</p>
+        </li>
+        <li>
+          <h3>为向量数据建版本与权限</h3>
+          <p>向量数据同样需要快照、有效期与权限。<a href="https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md" target="_blank" rel="noopener noreferrer">Milvus 3.0</a>引入快照，以便在重嵌入或换模型前固化输入，并支持直接索引 Iceberg、Parquet 等湖上数据；<a href="https://weaviate.io/blog/weaviate-in-2025" target="_blank" rel="noopener noreferrer">Weaviate</a>与 Qdrant 则补上 RBAC 与多租户。对团队记忆而言，删除与过期策略和检索质量同样重要。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Pinecone</h3>
+            <p>托管型向量数据库的代表，主打无服务器与零运维；2025 年围绕 Agent 负载支持单索引数百万命名空间、稀疏索引与元数据过滤，并补齐备份恢复 API、Admin API、服务账号与审计日志。适合不想自建索引、对延迟与弹性要求高的团队，不支持自托管是常见取舍。</p>
+            <div class="vendor-source">来源：<a href="https://www.pinecone.io/blog/launch-week-march-2025/" target="_blank" rel="noopener noreferrer">Launch Week: Pinecone for agents, search, recommendations, and more ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Weaviate</h3>
+            <p>开源向量数据库加托管云，2025 年把默认量化改为旋转量化，BlockMax WAND、多向量与异步复制进入可用状态；Query Agent 正式可用，Cloud 提供嵌入服务与数据导入工具，并支持集群 RBAC、OIDC 组管理与 HIPAA 合规，面向需要混合检索与自托管的团队。</p>
+            <div class="vendor-source">来源：<a href="https://weaviate.io/blog/weaviate-in-2025" target="_blank" rel="noopener noreferrer">Weaviate in 2025: Reliable Foundations for Agentic Systems ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Qdrant</h3>
+            <p>Rust 实现的向量检索引擎，强调过滤与多租户；2025 年加入分数增强重排、ACORN 过滤、MMR、GPU 加速 HNSW、分层多租户与 SSO/RBAC，并推出边缘版与云推理，把嵌入与检索收敛到同一托管流程。适合高并发、强过滤和私有化部署并存的场景。</p>
+            <div class="vendor-source">来源：<a href="https://qdrant.tech/blog/2025-recap/" target="_blank" rel="noopener noreferrer">Qdrant 2025 Recap: Powering the Agentic Era ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Milvus / Zilliz</h3>
+            <p>LF AI &amp; Data 下的开源项目，Zilliz Cloud 为托管服务。2026 年 Milvus 3.0 引入湖原生路径，可直接对对象存储上的 Iceberg、Parquet、Lance 数据建索引，并增加快照、StructArray 与 Spark 连接器。</p>
+            <div class="vendor-source">来源：<a href="https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md" target="_blank" rel="noopener noreferrer">Announcing Milvus 3.0: Lake-Native Vector Search and a More Powerful Retrieval Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Elasticsearch</h3>
+            <p>把向量检索作为搜索平台的一部分，而非独立数据库；2025 年 9.2 版本加入 Agent Builder、DiskBBQ 磁盘向量索引与 Streams，强调在已有全文检索、安全与可观测体系内做混合检索。适合已经把日志、文档放在 Elastic 里的团队，减少一套系统。</p>
+            <div class="vendor-source">来源：<a href="https://www.elastic.co/blog/whats-new-elastic-9-2-0" target="_blank" rel="noopener noreferrer">Elastic 9.2: Agent Builder, DiskBBQ, Streams, Significant Events, and more ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对研发团队来说，向量库不是越新越好，关键是切片、评测与权限能围绕团队现有文档和任务闭环。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>按研发文档结构做切片器</h3>
+          <p>为 PRD、接口文档、ADR、代码符号分别设计切片规则：保留标题路径、模块、版本与作者，切成既可检索又可引用的片段。宁可多存一层结构元数据，也不要在检索时猜上下文；这直接决定 Agent 回答能否指到具体章节。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把评测集当代码来维护</h3>
+          <p>从真实评审、缺陷定位与新人提问中积累问题集，标注标准片段与不可用片段，按版本与业务线管理；每次换切片、换模型、换索引都跑同一套回归，记录召回率、延迟与成本。评测集本身也应有版本和失效机制，避免被过时问题绑架。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>检索结果必须可回溯</h3>
+          <p>在向量 payload 中保存来源、版本、权限标签与内容哈希；生成答案时强制附带来源片段，删除与过期通过有效期和快照回滚处理。这样即使换嵌入模型或重建索引，团队仍能验证「答案基于哪一版材料」，也能在权限变更后快速清理上下文。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">Contextual Retrieval</a><span class="src-meta">Anthropic · 2024-09</span></li>
+        <li><a href="https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md" target="_blank" rel="noopener noreferrer">Introducing Milvus 2.6: Affordable Vector Search at Billion Scale</a><span class="src-meta">Milvus · 2025-06-12</span></li>
+        <li><a href="https://qdrant.tech/blog/2025-recap/" target="_blank" rel="noopener noreferrer">Qdrant 2025 Recap: Powering the Agentic Era</a><span class="src-meta">Qdrant · 2025-12-17</span></li>
+        <li><a href="https://weaviate.io/blog/weaviate-in-2025" target="_blank" rel="noopener noreferrer">Weaviate in 2025: Reliable Foundations for Agentic Systems</a><span class="src-meta">Weaviate · 2026-01-29</span></li>
+        <li><a href="https://docs.ragas.io/" target="_blank" rel="noopener noreferrer">Ragas documentation</a><span class="src-meta">Ragas · n.d.</span></li>
+        <li><a href="https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md" target="_blank" rel="noopener noreferrer">Announcing Milvus 3.0: Lake-Native Vector Search and a More Powerful Retrieval Engine</a><span class="src-meta">Milvus · 2026-07-27</span></li>
+        <li><a href="https://www.pinecone.io/blog/launch-week-march-2025/" target="_blank" rel="noopener noreferrer">Launch Week: Pinecone for agents, search, recommendations, and more</a><span class="src-meta">Pinecone · 2025-03-17</span></li>
+        <li><a href="https://www.elastic.co/blog/whats-new-elastic-9-2-0" target="_blank" rel="noopener noreferrer">Elastic 9.2: Agent Builder, DiskBBQ, Streams, Significant Events, and more</a><span class="src-meta">Elastic · 2025-11</span></li>
+        <li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener noreferrer">pgvector: Open-source vector similarity search for Postgres</a><span class="src-meta">GitHub · n.d.</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-data.html">数据底座</a><a href="layer-knowledge.html">知识与上下文</a><a href="rag.html">RAG 检索</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

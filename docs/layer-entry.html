@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作场景 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="工作场景是六层协作架构的第一层：它决定人在哪里发起任务、上下文从哪里来、结果回到哪里验收。入口若只剩一个对话框，后面的 Agent、知识与治理都拿不到真实任务。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <span class="current">工作场景</span><span class="sep">/</span>
+      <span class="current">工作场景</span>
+    </div>
+    <div class="eyebrow">01 / APPLICATION · LAYER</div>
+    <h1>工作场景</h1>
+    <p class="lede">工作场景是六层协作架构的第一层：它决定人在哪里发起任务、上下文从哪里来、结果回到哪里验收。入口若只剩一个对话框，后面的 Agent、知识与治理都拿不到真实任务。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-entry.html">工作场景</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">入口</span><span class="tag">协作</span><span class="tag">场景</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 能执行多步任务，但任务若不能在工作现场被发起、被授权、被验收，能力就停在演示里，团队得到的只是更快的聊天，而不是可追责的交付。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Agent 离场就失去上下文</h3>
+          <p>Slack 在 2026 年的更新里指出，Agent 若被隔离在浏览器标签页、脱离团队工作现场，就缺少共享上下文，只能给出泛化结果，投入很难转化为回报（<a href="https://slack.com/blog/news/slack-is-where-agents-work" target="_blank" rel="noopener noreferrer">Slack 2026</a>）。放到 Q3 迭代，需求若只停在群聊口头阶段，Agent 拿不到评审结论与历史约束，只能反复追问、反复补材料。</p>
+        </li>
+        <li>
+          <h3>协作平台已变成派工台</h3>
+          <p>入口的职责正在扩展：Slack 把 Agent 的管理收进频道，Slackbot 通过 MCP 客户端路由请求并编排多步流程（<a href="https://slack.com/blog/news/slack-is-where-agents-work" target="_blank" rel="noopener noreferrer">Slack 2026</a>）；Atlassian 允许在 Jira 中把编码任务分配给 Rovo，并计划接入第三方 Agent（<a href="https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection" target="_blank" rel="noopener noreferrer">Teamwork Collection</a>）。如果入口仍只负责聊天，任务会在别的系统里被分派，团队上下文也随之流失。</p>
+        </li>
+        <li>
+          <h3>入口集中放大治理风险</h3>
+          <p>Microsoft 在 Ignite 2025 把 Agent 365 定义为智能体的控制面：登记全部 Agent、限制访问范围、观察行为；微软同时警告，缺乏治理的 Agent 会成为新的影子 IT（<a href="https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/" target="_blank" rel="noopener noreferrer">Microsoft Ignite 2025</a>）。入口是 Agent 最密集的地方，若发起记录不携带身份与授权，治理只能补录，且无法还原谁授权了哪个 Agent。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>入口层把群聊、文档、会议与手机接成任务入口：发起任务、装配上下文、分派 Agent、回写结果，不承担模型推理、Agent 调度与权限裁决。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>层内对象：任务卡与会话</h3>
+          <p>这一层的对象不是对话框，而是任务卡（目标、负责人、截止时间、验收标准）、会话（上下文快照、事件与产物版本）和审批记录。Slack 让 Slackbot 在频道内路由请求、编排多步流程并交还结果（<a href="https://slack.com/blog/news/slack-is-where-agents-work" target="_blank" rel="noopener noreferrer">Slack 2026</a>）；豆包工作伙伴把在飞书里接任务、看进展、验收结果变成日常动作（<a href="https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt" target="_blank" rel="noopener noreferrer">豆包工作伙伴</a>）。聊天只是界面，这三类对象才是可交接的交付物。</p>
+        </li>
+        <li>
+          <h3>交付物：可签核的任务记录</h3>
+          <p>入口层的交付物应让接手者不看聊天记录也能判断状态：原始诉求与补充约束、Agent 身份与可用工具、产物版本与验证结果、签核人与时间。GitHub 在 2026 年让同一云 Agent 会话在手机、VS Code、CLI 与网页间延续（<a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026</a>），说明跨端延续的是会话与权限，而不是某一端的屏幕；任务记录必须随会话一起流转。</p>
+        </li>
+        <li>
+          <h3>边界：入口不替 Agent 执行</h3>
+          <p>入口层不负责模型调用、工具执行与队列调度，也不替代身份与权限系统。它只做三件事：把现场信息变成结构化输入，把 Agent 的身份与授权带进任务，把结果与状态送回原处。Agent 365 的注册表、访问控制与安全能力属于治理控制面（<a href="https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/" target="_blank" rel="noopener noreferrer">Microsoft Ignite 2025</a>），入口若自建一套平行账本，只会多一处信息孤岛。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一层回答：怎样让群聊、文档、会议与手机成为可执行、可追溯的任务入口。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>让任务从工作现场发起</h3>
+          <p>入口层的首要判断不是界面是否漂亮，而是任务是否在上下文发生地发起。Slack 把频道、搜索与 Agentforce 智能体放进同一工作界面，让 Agent 围绕真实对话获取上下文（<a href="https://slack.com/blog/news/dreamforce-slack-native-ai" target="_blank" rel="noopener noreferrer">Slack 的 Agentic OS</a>）；离开现场的入口只能拿到二手描述。</p>
+        </li>
+        <li>
+          <h3>文档和会议要能被执行</h3>
+          <p>文档与会议是研发团队最密集的上下文，但如果只能被搜索、不能被调用，就仍是静态档案。Google Workspace Studio 让用户在 Workspace 内用自然语言创建、管理和分享 Agent，调用 Gmail、Chat、Docs 等既有数据（<a href="https://workspaceupdates.googleblog.com/2025/12/workspace-studio.html" target="_blank" rel="noopener noreferrer">Workspace Studio 更新</a>）。入口的合格线，是会议结论能否直接生成任务。</p>
+        </li>
+        <li>
+          <h3>从提问走向可验收交付</h3>
+          <p>入口的第二次进化，是从「问 AI」变成「派任务」。Atlassian 允许在 Jira 中把编码等任务分配给 Rovo 智能体，并计划接入第三方 Agent（<a href="https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection" target="_blank" rel="noopener noreferrer">Teamwork Collection</a>）；Slackbot 则路由请求、编排多步流程并交还结果。入口必须展示进度、中间产物与验收点，否则用户不会把关键任务交出去。</p>
+        </li>
+        <li>
+          <h3>手机是接力端而非缩小版</h3>
+          <p>移动端常被当作桌面功能的缩水版，但在研发里它承担「随时接力」：会中收到问题、通勤时确认方案、发布前签核。GitHub 在 2026 年让同一云 Agent 会话在手机、VS Code 与网页间延续（<a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026</a>）。入口应保证上下文、权限与人工确认跨端一致。</p>
+        </li>
+        <li>
+          <h3>入口越方便越需要治理</h3>
+          <p>入口聚集了最多 Agent，也最容易失控。Microsoft 在 Ignite 2025 推出 Agent 365，把智能体纳入类似员工的身份、权限与安全体系（<a href="https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/" target="_blank" rel="noopener noreferrer">Microsoft Ignite 2025</a>）；飞书也强调统一查看 Agent 来源、所有者与可用范围。入口若不记录这些元数据，后面的治理只能补票。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>以 Teams 群聊、会议与文档为入口，把 Copilot 嵌入日常协作；2026 年推出 Microsoft 365 E7 Frontier Suite，将 E5、Copilot 与 Agent 365 打包，为「人主导、Agent 运行」的企业提供统一入口与 Agent 控制面。</p>
+            <div class="vendor-source">来源：<a href="https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/" target="_blank" rel="noopener noreferrer">Introducing the First Frontier Suite built on Intelligence + Trust ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Slack</h3>
+            <p>以频道和搜索为核心入口，2025 年把 Slackbot 重建为个人 AI 伙伴并推出 Agentforce Channel Expert；2026 年让 Slackbot 通过 MCP 客户端编排跨系统 Agent，并以统一 Agent 浏览器管理生态。</p>
+            <div class="vendor-source">来源：<a href="https://slack.com/blog/news/slack-is-where-agents-work" target="_blank" rel="noopener noreferrer">Slack is where your team works. Now it&#39;s where your agents work too. ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Google</h3>
+            <p>依托 Gmail、Meet、Docs、Chat 的既有入口，Gemini 提供写作、搜索与会议辅助；2025 年 12 月推出 Workspace Studio，让用户用自然语言创建、管理和分享 Agent，2026 年 3 月扩大到所有发布轨道域名，强调无需编程与跨应用上下文。</p>
+            <div class="vendor-source">来源：<a href="https://workspace.google.com/blog/product-announcements/introducing-google-workspace-studio-agents-for-everyday-work" target="_blank" rel="noopener noreferrer">Introducing Google Workspace Studio to automate everyday work with AI agents ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Atlassian</h3>
+            <p>把入口放在 Jira、Confluence 与 Loom 等研发工作流中，Rovo 智能体可被分配任务、读取项目上下文；Teamwork Collection 与 Software Collection 把 Agent 嵌入需求、文档与开发流程，主张「AI 队友」而非独立聊天窗口。</p>
+            <div class="vendor-source">来源：<a href="https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection" target="_blank" rel="noopener noreferrer">Move Faster and Work Smarter with Atlassian&#39;s AI-Powered Teamwork Collection ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>飞书</h3>
+            <p>覆盖群聊、云文档、会议与手机端的完整入口，2025 年发布知识问答、AI 会议与 aily；2026 年 aily 升级为「豆包工作伙伴」，以常驻飞书的 AI 同事身份加入群聊、会议和文档，支持多 Agent 分工，并在后台统一查看来源、额度与可用范围。</p>
+            <div class="vendor-source">来源：<a href="https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt" target="_blank" rel="noopener noreferrer">欢迎使用「豆包工作伙伴」 ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对我们而言，入口层的机会不在再造一个聊天工具，而在把研发任务入口做深、做可治理。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>把 PRD 群变成任务入口</h3>
+          <p>以 Q3 版本需求群为起点，让 @小艾 接住需求、生成结构化任务卡并追踪到签核；入口不在新 App，而在团队原本活跃的群聊与文档。我们要补的是任务卡、@ 机制与结果回写，而不是另一个即时通讯工具。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>入口处完成上下文装配</h3>
+          <p>群聊只给出碎片，真正执行还需要需求文档、历史版本、设计稿与代码库。把「选中消息—附带文档—指定 Agent」做成入口动作，并在发起时校验权限，可减少后续反复补材料。Slack 与飞书已证明入口能聚合 Agent，研发语义仍需我们定义。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>让交付与签核在入口可见</h3>
+          <p>入口层必须承担信任：显示 Agent 的运行状态、产物、耗时与成本，把 PRD 定稿、测试结论、发布等关键节点设为人工确认。DORA 把 AI 视为组织能力的放大器（<a href="https://dora.dev/research/2025/dora-report/" target="_blank" rel="noopener noreferrer">DORA 2025</a>），我们更应让入口暴露流程瓶颈，而不是用一键生成掩盖它。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://slack.com/blog/news/dreamforce-slack-native-ai" target="_blank" rel="noopener noreferrer">Introducing the Agentic OS: How Slack Is Reimagining Work for the AI Era</a><span class="src-meta">Slack · 2025-10</span></li>
+        <li><a href="https://slack.com/blog/news/slack-is-where-agents-work" target="_blank" rel="noopener noreferrer">Slack is where your team works. Now it&#39;s where your agents work too.</a><span class="src-meta">Slack · 2026-04</span></li>
+        <li><a href="https://workspaceupdates.googleblog.com/2025/12/workspace-studio.html" target="_blank" rel="noopener noreferrer">Now available: Create AI agents to automate work with Google Workspace Studio</a><span class="src-meta">Google Workspace Updates · 2025-12</span></li>
+        <li><a href="https://workspace.google.com/blog/product-announcements/introducing-google-workspace-studio-agents-for-everyday-work" target="_blank" rel="noopener noreferrer">Introducing Google Workspace Studio to automate everyday work with AI agents</a><span class="src-meta">Google Workspace Blog · 2025-12</span></li>
+        <li><a href="https://www.atlassian.com/blog/rovo/team25-europe-teamwork-collection" target="_blank" rel="noopener noreferrer">Move Faster and Work Smarter with Atlassian&#39;s AI-Powered Teamwork Collection</a><span class="src-meta">Atlassian · 2025-10</span></li>
+        <li><a href="https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/" target="_blank" rel="noopener noreferrer">Introducing the First Frontier Suite built on Intelligence + Trust</a><span class="src-meta">The Official Microsoft Blog · 2026-03</span></li>
+        <li><a href="https://aily.feishu.cn/hc/1u7kleqg_3d5z9ttt" target="_blank" rel="noopener noreferrer">欢迎使用「豆包工作伙伴」</a><span class="src-meta">飞书 · 2026-10</span></li>
+        <li><a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026: Evolving every layer of the stack</a><span class="src-meta">GitHub Blog · 2026-10</span></li>
+        <li><a href="https://news.microsoft.com/en-hk/2025/11/19/microsoft-ignite-2025-empowering-the-frontier-firm-with-ai-agents-and-copilot/" target="_blank" rel="noopener noreferrer">Microsoft Ignite 2025: Empowering the Frontier Firm with AI Agents and Copilot</a><span class="src-meta">Microsoft News · 2025-11</span></li>
+        <li><a href="https://dora.dev/research/2025/dora-report/" target="_blank" rel="noopener noreferrer">State of AI-assisted Software Development 2025</a><span class="src-meta">Google Cloud DORA · 2025</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="ai-native-team.html">AI 原生团队</a><a href="collab-entry.html">协作入口</a><a href="dev-scenarios.html">研发场景</a><a href="layer-agents.html">Agent 与编排</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

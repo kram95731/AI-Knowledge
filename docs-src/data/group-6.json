@@ -1,0 +1,811 @@
+[
+  {
+    "slug": "layer-governance",
+    "title": "连接与治理",
+    "group": "layer-governance",
+    "groupLabel": "连接与治理",
+    "kicker": "06 / CONNECT & GOVERN · LAYER",
+    "tags": [
+      "可读",
+      "可写",
+      "可控",
+      "可审计"
+    ],
+    "lede": "连接层决定 Agent 能碰到哪些系统，治理层决定这些动作是否被允许、被记录、被追责。两者必须一起设计：工具可见、动作可控、结果可审计，Agent 才能从演示走进 Q3 PRD 这类真实交付。",
+    "why": {
+      "intro": "Agent 从演示走向交付后，风险不再来自模型答错，而来自它能碰到真实系统、能替人做决定。可控与可审计必须先补齐，能力才敢开放。",
+      "points": [
+        {
+          "title": "工具开放速度超过权限治理",
+          "body": "MCP 在 2025 年 12 月捐给 Linux 基金会下的 Agentic AI Foundation，规范也按无状态与版本协商演进，公开 Server 与接入客户端持续增加（[Anthropic 公告](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation)、[MCP 规范](https://modelcontextprotocol.io/specification/2026-07-28)）。工具变得可发现、可组合，也意味着一次配置就能让 Agent 触达多个业务系统，默认权限、调用记录与写操作审批必须同步长出来。"
+        },
+        {
+          "title": "写操作把演示变成事故",
+          "body": "OWASP 把提示注入与过度代理列为 LLM 应用的关键风险：模型可能被工具返回内容影响，进而调用超出任务需要的动作（[OWASP Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)）。在 Q3 PRD 链路里，建缺陷、提 MR、改状态都是写操作，一次误调用就会污染真实数据。读操作可以放开，写操作必须限权、限时、留审批。"
+        },
+        {
+          "title": "监管与客户都要证据链",
+          "body": "NIST 生成式 AI 概要要求把人工监督、风险记录与持续监控制度化，EU AI Act 对高风险系统明确要求适当的人类监督（[NIST AI 600-1](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)、[EU AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)）。客户和审计问的不是有没有用 AI，而是谁批准了这次变更、依据什么、能否回放。缺少审计事件流，能力越强越难通过评审。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "这一层由两个平面组成：连接平面把系统动作收成工具，治理平面用身份、策略、审批和审计约束每一次调用。",
+      "points": [
+        {
+          "title": "连接平面与治理平面",
+          "body": "连接平面以 MCP Server 为载体，把 Jira、Git、飞书、测试平台的动作描述成 tools、resources 与 prompts，供 Agent 发现和调用（[MCP 规范](https://modelcontextprotocol.io/specification/2026-07-28)）。治理平面不执行业务动作，只回答三个问题：谁被允许调用、什么情况需要人签字、调用后留下什么证据。两个平面共用同一份工具清单和调用标识，才能做到按动作授权。"
+        },
+        {
+          "title": "身份、策略、审批、审计",
+          "body": "身份侧给 Agent 独立账号而不是借用个人令牌，Microsoft 用 Entra Agent ID 配合条件访问与 Agent 注册表管理自主系统（[Microsoft AI 安全更新](https://learn.microsoft.com/en-us/security/security-for-ai/whats-new)）。策略侧定义读写范围与数据边界，审批侧把高风险动作挂到责任人和时限，审计侧记录入参、结果与签核。IBM 把 Agent 行为监控与安全指标并入治理控制台，说明这四件事正在合成一个操作面（[IBM](https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance)）。"
+        },
+        {
+          "title": "边界在通路，不在业务",
+          "body": "这一层不实现 PRD 生成、代码编写或模型路由，也不替业务判断优先级，只保证所有外部动作走同一条通路。交付物有四类：带策略的 MCP Server 清单、Agent 身份与权限矩阵、高风险动作的审批卡片、可回放的标准 trace（[OTel GenAI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)）。有了它们，上层 Agent 才能被放心授权。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一层回答：如何把工具接进来，同时让每次调用可授权、可审查、可追溯。",
+      "steps": [
+        {
+          "title": "把工具接入收敛到 MCP",
+          "body": "MCP 已从 Anthropic 的开源项目变成厂商中立标准：2025 年 12 月捐给 Linux 基金会下的 Agentic AI Foundation，ChatGPT、Cursor、Gemini、Microsoft Copilot 等均已接入（[Anthropic 公告](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation)、[MCP Registry](https://github.com/modelcontextprotocol/registry)）。2026 年 7 月版规范改为无状态、以 server/discover 协商版本（[MCP 规范](https://modelcontextprotocol.io/specification/2026-07-28)）。企业不应再把接入写成点对点脚本，而应统一为可发现、可版本化的 Server。"
+        },
+        {
+          "title": "权限跟着 Agent 身份走",
+          "body": "Agent 需要独立身份，而不是借用某个人的长期令牌。Microsoft 在 2025 年把 Entra Agent ID 做成 Agent 目录，并用条件访问、Agent 注册表和风险检测覆盖自主系统；Copilot Studio 接 MCP 时提供 API Key 或 OAuth 2.0，并受 Power Platform 数据策略约束（[Microsoft AI 安全更新](https://learn.microsoft.com/en-us/security/security-for-ai/whats-new)、[Copilot Studio 文档](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent)）。我们的平台应默认按人、Agent、工具三层发放最小权限，写操作再单独收口。"
+        },
+        {
+          "title": "高风险动作留人类签字",
+          "body": "Agent 可以自动起草，但涉及对外发布、权限变更、数据删除的动作必须有明确的人类责任点。NIST 生成式 AI 概要不只要求评测，也要求记录人机分工与监督安排；EU AI Act 对高风险系统明确要求适当的人类监督（[NIST AI 600-1](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)、[EU AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)）。落到 Q3 PRD，就是 PRD 定稿、工单关闭、代码合并三类动作各自指定签核人，并留下可回放的审批记录。"
+        },
+        {
+          "title": "用审计和观测闭环证明",
+          "body": "治理不是一张制度表，而是可查询的事件流。微软 Purview 已把 DLP、内部风险和审计扩展到 Agent，IBM watsonx.governance 则把 Agent 行为监控与安全指标并到一个控制台（[Microsoft](https://learn.microsoft.com/en-us/security/security-for-ai/whats-new)、[IBM](https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance)）。连接层应统一产生调用链、工具入参、模型用量和审批结果，最好遵循 OpenTelemetry GenAI 语义约定，才能按人、Agent、项目还原一次交付（[OTel GenAI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)）。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、企业客户覆盖与 2025–2026 市场声量选五家代表性厂商，同时覆盖连接与治理两类布局，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Microsoft",
+          "layout": "Microsoft 把连接与治理分到两套平面：Power Platform/Copilot Studio 负责连接器、MCP 接入与数据策略，Purview 负责 DLP、审计与 AI 合规，Entra Agent ID 提供 Agent 身份与条件访问。Agent 365 作为统一控制面，适合 Microsoft 365 用户。",
+          "source": {
+            "title": "What's new in Microsoft AI security",
+            "url": "https://learn.microsoft.com/en-us/security/security-for-ai/whats-new"
+          }
+        },
+        {
+          "name": "Salesforce",
+          "layout": "Salesforce 的路径是把集成资产变成 Agent 能力：MuleSoft 用 MCP Connector 将任意 API 与应用转为 MCP 工具，Flex Gateway 为 MCP 提供安全与标准化通信，并支持 A2A；Agentforce 3 原生接 MCP，让 Agent 在受控范围内跨系统执行。",
+          "source": {
+            "title": "New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation",
+            "url": "https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/"
+          }
+        },
+        {
+          "name": "IBM",
+          "layout": "IBM 以 watsonx.governance 为企业提供统一的 AI 治理台：2025 年 10 月宣布引入 Agent Monitoring and Insights，跟踪 Agent 决策、行为与工具级评测，并把 Guardium AI Security 的漏洞、提示注入等指标并入控制台，面向受监管行业的审计与风险管理。",
+          "source": {
+            "title": "Agent monitoring and insights plus security metrics in watsonx.governance",
+            "url": "https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance"
+          }
+        },
+        {
+          "name": "ServiceNow",
+          "layout": "ServiceNow 用 AI Control Tower 统一清点、治理原生与第三方 Agent、模型和工作流，内置 GRC、风险管控与实时报表；AI Agent Fabric 以 MCP/A2A 连接跨厂商 Agent，AI Agent Orchestrator 负责编排，定位是“数字劳动力”的管理层。",
+          "source": {
+            "title": "ServiceNow Launches AI Control Tower, a Centralized Command Center to Govern, Manage, Secure, and Realize Value From Any AI Agent, Model, and Workflow",
+            "url": "https://newsroom.servicenow.com/press-releases/details/2025/ServiceNow-Launches-AI-Control-Tower-a-Centralized-Command-Center-to-Govern-Manage-Secure-and-Realize-Value-From-Any-AI-Agent-Model-and-Workflow/default.aspx"
+          }
+        },
+        {
+          "name": "Workato",
+          "layout": "Workato 把 Enterprise MCP 建在自动化平台上：已有 API Recipe 与项目资产可转成 MCP Server，2026 年 1 月推出首批预置 MCP 100，带企业 SSO、Workato Identity、RBAC、策略与审计；定位是让企业把既有自动化资产开放给第三方 Agent。",
+          "source": {
+            "title": "Product Scoop - January 2026",
+            "url": "https://www.workato.com/product-hub/product-scoop-january-2026/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对我们的小团队，连接与治理是同一条产品线：先把 Q3 PRD 链路上的四个系统接稳，再把权限、审批和审计做成默认能力。",
+      "items": [
+        {
+          "title": "从研发四件套连接器做起",
+          "body": "不要做通用 iPaaS。先把 Q3 PRD 实际用到的四类系统做成官方连接器：Jira 读写需求与缺陷、Git 读写分支与 MR、飞书收发消息与文档、测试平台触发用例并回收结果。每个连接器只开放明确动作，写操作默认需要审批，并用同一套 MCP 描述让 Agent 发现。"
+        },
+        {
+          "title": "把审批记录写进团队记忆",
+          "body": "每次写回 Jira/Git 的结果、谁批准的、依据哪条权限，都应写进团队记忆，而不是留在聊天记录里。Agent 下次处理同类 PRD 时能引用上一次的审批与回滚记录，治理数据反过来成为上下文，减少重复确认。这比单独做一个合规台账更贴近研发日常。"
+        },
+        {
+          "title": "用“可回放交付”作为治理卖点",
+          "body": "对研发负责人，最有说服力的不是合规清单，而是任意一次 Q3 PRD 交付都能回放：谁发起了什么、Agent 调了哪些工具、模型花了多少、谁在何时签核。用 OpenTelemetry GenAI 语义约定采集，再把审批结果挂到同一条 trace 上（[OTel GenAI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)），就能把可控、可审计变成可演示的能力。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Donating the Model Context Protocol and establishing the Agentic AI Foundation",
+        "url": "https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation",
+        "publisher": "Anthropic",
+        "date": "2025-12"
+      },
+      {
+        "title": "Model Context Protocol 规范（2026-07-28）",
+        "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+        "publisher": "Model Context Protocol",
+        "date": "2026-07"
+      },
+      {
+        "title": "MCP Registry",
+        "url": "https://github.com/modelcontextprotocol/registry",
+        "publisher": "Model Context Protocol",
+        "date": "n.d."
+      },
+      {
+        "title": "What's new in Microsoft AI security",
+        "url": "https://learn.microsoft.com/en-us/security/security-for-ai/whats-new",
+        "publisher": "Microsoft Learn",
+        "date": "2026-05"
+      },
+      {
+        "title": "Connect your agent to an existing Model Context Protocol (MCP) server",
+        "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent",
+        "publisher": "Microsoft Learn",
+        "date": "2026-11"
+      },
+      {
+        "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (NIST AI 600-1)",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "publisher": "NIST",
+        "date": "2024-07"
+      },
+      {
+        "title": "AI Act",
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+        "publisher": "European Commission",
+        "date": "2026-11"
+      },
+      {
+        "title": "Agent monitoring and insights plus security metrics in watsonx.governance",
+        "url": "https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance",
+        "publisher": "IBM",
+        "date": "2025-10"
+      },
+      {
+        "title": "New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation",
+        "url": "https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/",
+        "publisher": "Salesforce",
+        "date": "2025-06"
+      },
+      {
+        "title": "ServiceNow Launches AI Control Tower, a Centralized Command Center to Govern, Manage, Secure, and Realize Value From Any AI Agent, Model, and Workflow",
+        "url": "https://newsroom.servicenow.com/press-releases/details/2025/ServiceNow-Launches-AI-Control-Tower-a-Centralized-Command-Center-to-Govern-Manage-Secure-and-Realize-Value-From-Any-AI-Agent-Model-and-Workflow/default.aspx",
+        "publisher": "ServiceNow",
+        "date": "2025-05"
+      },
+      {
+        "title": "Product Scoop - January 2026",
+        "url": "https://www.workato.com/product-hub/product-scoop-january-2026/",
+        "publisher": "Workato",
+        "date": "2026-01"
+      },
+      {
+        "title": "Generative AI semantic conventions",
+        "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+        "publisher": "OpenTelemetry",
+        "date": "2026"
+      },
+      {
+        "title": "OWASP Top 10 for LLM Applications 2025",
+        "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+        "publisher": "OWASP Gen AI Security Project",
+        "date": "2025"
+      }
+    ],
+    "related": [
+      "connectors-tools",
+      "ai-governance",
+      "observability"
+    ]
+  },
+  {
+    "slug": "connectors-tools",
+    "title": "连接与工具",
+    "group": "layer-governance",
+    "groupLabel": "连接与治理",
+    "kicker": "06 / CONNECT & GOVERN · CAPABILITY",
+    "tags": [
+      "MCP",
+      "API",
+      "Jira",
+      "Git",
+      "飞书",
+      "测试平台"
+    ],
+    "lede": "Agent 能做什么，取决于它能调用多少系统。这一层把 Jira、Git、飞书、测试平台等异构系统收成统一、可控的工具接口，让 Q3 PRD 的读写、同步和验证有稳定入口。",
+    "why": {
+      "intro": "接入方式决定 Agent 的能力上限，也决定维护成本。点对点脚本越多，换模型、换入口、查故障就越难，先把工具接口标准化才有复用。",
+      "points": [
+        {
+          "title": "点对点集成撑不起多模型",
+          "body": "同一个 Jira 动作，如果为每个模型、每个入口各写一套脚本，参数校验、重试和权限策略会各自漂移，换一个客户端就要重做。MCP 在 2025 年 12 月捐给 Agentic AI Foundation 后成为厂商中立标准，ChatGPT、Cursor、Gemini 与 Copilot 均已采用（[Anthropic 公告](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation)）。接口收敛到标准 Server，连接资产才可迁移。"
+        },
+        {
+          "title": "工具是新的攻击面",
+          "body": "工具返回的内容会被模型当作上下文，也可能夹带指令；权限过宽时，模型一个误判就能创建、关闭或删除真实对象。OWASP 在 LLM 应用风险清单中把提示注入与过度代理列在前列（[OWASP Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)）。因此工具必须声明只读或写入、限定返回字段，写操作要有独立授权与幂等键（[MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)）。"
+        },
+        {
+          "title": "没有写回就没有交付",
+          "body": "只在对话里生成结论，PRD 不会进入 Jira，缺陷不会变成工单，测试结果也不会回到流水线。连接器的价值是让 Agent 的动作落到研发系统并留下回执：谁发起、改了什么、结果如何。Copilot Studio 接入 MCP 时要求遵守 Power Platform 数据策略，说明企业接入从来不只是技术问题（[Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent)）。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "连接与工具是一种受控的能力出口：把异构系统的动作描述清楚、授权清楚、执行结果记录清楚，让 Agent 只看到被允许的边界。",
+      "points": [
+        {
+          "title": "一个 Server，三类对象",
+          "body": "MCP Server 对外暴露 tools（可执行动作）、resources（可读上下文）和 prompts（可复用模板），并用 schema 描述入参与返回；客户端还可在运行时向人补问信息（[MCP 规范](https://modelcontextprotocol.io/specification/2026-07-28)）。落到研发四件套，就是查需求、建缺陷、提 MR、发通知、跑用例这些被明确命名的小动作，而不是把整个 API 整体暴露。"
+        },
+        {
+          "title": "工具契约与写操作语义",
+          "body": "每个工具需要四样契约：用途与适用场景、入参 Schema 与必填项、只读或写入标记、失败时的返回约定。写操作还要带幂等键，避免超时重试造成重复建单。MuleSoft 把 API 转成 MCP 工具时沿用既有治理策略，Boomi 的网关把审计与可观测作为接入前提（[Salesforce 公告](https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/)、[Boomi AI Gateway](https://boomi.com/platform/ai-gateway/)）。"
+        },
+        {
+          "title": "交付物与不做的范围",
+          "body": "第一版交付 Jira、Git、飞书、测试平台四个 MCP Server，加动作清单、权限矩阵与调用回执规范，REST 适配只作兼容层。我们不做通用 iPaaS，不追求应用数量，也不替业务判断规则；衡量连接器是否合格，看任一动作能否被单独授权、回放、停用。这与 Zapier 以长尾应用覆盖为主的路线不同（[Zapier MCP](https://docs.zapier.com/mcp/get-started/connect)）。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节说明：如何选协议、如何封装工具、如何控制权限，以及如何把写回做成可追溯的动作。",
+      "steps": [
+        {
+          "title": "把系统动作封装成有边界的工具",
+          "body": "不要把整个 API 当成一个工具丢给模型。按“读事实、查状态、发起变更、回写结果”拆成小动作，为每个动作写清用途、入参 Schema 和只读/写入标记，并限制返回字段。MCP 的核心对象就是 tools、resources、prompts 与 elicitation 等客户端能力（[MCP 规范](https://modelcontextprotocol.io/specification/2026-07-28)）；边界越清楚，后面做审批和审计越容易。"
+        },
+        {
+          "title": "用 MCP 替代点对点脚本",
+          "body": "MCP 在 2025 年 12 月被捐给 Linux 基金会下的 Agentic AI Foundation，成为厂商中立的开放标准；官方称已有 10,000+ 活跃公开 Server，ChatGPT、Cursor、Gemini、Microsoft Copilot 等均已采用（[Anthropic 公告](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation)）。这意味着我们不必为每个模型写一套适配，优先接 MCP，再把 Jira、Git、飞书和测试平台包成标准 Server。"
+        },
+        {
+          "title": "接入前先过身份与授权",
+          "body": "连接器的风险主要在写权限。MCP 规范把授权拆到资源服务器与令牌受众，要求按授权服务器区分凭据；Copilot Studio 的 MCP 接入向导也提供 API Key、OAuth 2.0 动态客户端注册与手工配置，并受 Power Platform 数据策略约束（[MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)、[Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent)）。默认策略应是：读操作按角色授权，写操作按工单临时授权，令牌短时有效。"
+        },
+        {
+          "title": "写回要幂等，也要留痕",
+          "body": "工具调用失败重试很常见，写操作必须带幂等键，避免重复建单、重复评论。每次写回同时记录调用者、Agent、模型、参数摘要与结果，供审计和回放；MuleSoft 在把 API 转为 MCP 工具时强调沿用治理策略，Flex Gateway 负责 MCP 通信的安全与标准化，Boomi 的 MCP 网关也把审计与可观测作为核心（[Salesforce 公告](https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/)、[Boomi AI Gateway](https://boomi.com/platform/ai-gateway/)）。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：围绕“连接器丰富度 + 企业治理”两条轴选取五家 2025–2026 年有明确 MCP/连接器动作的厂商；既含长尾 SaaS 自动化，也含企业集成与云厂商平台，顺序为综合观察，非营收排名。",
+      "list": [
+        {
+          "name": "Zapier",
+          "layout": "Zapier MCP 把 9,000+ 应用、40,000+ 动作以 MCP 暴露给 AI 客户端，支持 OAuth 或 token 接入，客户无需自建 Server 就能让 Agent 发消息、建任务、改记录；长尾 SaaS 覆盖是优势，但企业级策略与审计需依赖自身平台。",
+          "source": {
+            "title": "Zapier MCP: Connect AI clients with OAuth or token auth",
+            "url": "https://docs.zapier.com/mcp/get-started/connect"
+          }
+        },
+        {
+          "name": "Workato",
+          "layout": "Workato Enterprise MCP 把已有 API Recipe 与项目资产转成 MCP Server，2026 年 1 月上线首批 MCP 100 预置服务器，支持企业 SSO、Workato Identity、RBAC、策略与审计；它把自动化平台的连接资产直接开放给第三方 Agent。",
+          "source": {
+            "title": "Product Scoop - January 2026",
+            "url": "https://www.workato.com/product-hub/product-scoop-january-2026/"
+          }
+        },
+        {
+          "name": "MuleSoft",
+          "layout": "MuleSoft 以 MCP Connector 把任意应用或 API 转成 Agent 可用工具，Flex Gateway 为 MCP 提供安全与标准化通信，并支持 A2A 让多 Agent 协作；强项是存量 API 资产与治理策略的复用，面向已有 MuleSoft 集成的企业。",
+          "source": {
+            "title": "New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation",
+            "url": "https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/"
+          }
+        },
+        {
+          "name": "Boomi",
+          "layout": "Boomi Connect 是托管式 MCP 连接服务，以预置连接器把 Agent 接到数千应用与数据源，IT 侧保留凭证、权限与可见性；配合 AI Gateway 的 MCP 注册表与审计，主张受管控接入而非每个团队自建连接器。",
+          "source": {
+            "title": "Integrate AI Tools With Apps and Data at Scale | Boomi Connect",
+            "url": "https://boomi.com/blog/integrate-at-scale-boomi-connect/"
+          }
+        },
+        {
+          "name": "Microsoft Power Platform",
+          "layout": "Power Platform/Copilot Studio 提供 MCP 接入向导，支持 API Key 与 OAuth 2.0（含动态客户端注册），连接受 Power Platform 数据策略约束；MCP Server 还可注册到 Agent 365 由管理员审批并授予 Entra 权限，适合纳入既有 Microsoft 365 治理。",
+          "source": {
+            "title": "Connect your agent to an existing Model Context Protocol (MCP) server",
+            "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "我们的优势不是连接器数量，而是把 Q3 PRD 链路上的关键系统接成可审计、可回放的研发动作。",
+      "items": [
+        {
+          "title": "先做研发四件套，不做通用市场",
+          "body": "第一版只做 Jira、Git、飞书、测试平台四个连接器，并且只覆盖 Q3 PRD 需要的动作：查需求、建缺陷、提 MR、发通知、跑用例。与其追求应用数量，不如把每个动作的输入输出、权限和失败恢复打磨到可演示，形成对研发团队的真实黏性。"
+        },
+        {
+          "title": "用 MCP 做一层，兼容模型与客户端",
+          "body": "模型会换、客户端会换，连接器不应绑定某个厂商。我们会把四个连接器暴露成标准 MCP Server，同时保留 REST 适配；这样 Q3 PRD 的同一批工具既能给飞书里的 Agent 用，也能给 IDE、CI 机器人用。接入新模型或新入口时，不用重写连接层。"
+        },
+        {
+          "title": "把连接器变成可审计的动作日志",
+          "body": "每个工具调用都记下谁、为何、改了什么、结果如何，并在飞书卡片里给出可点击的回执。对研发负责人，这比“接了多少系统”更有说服力；对团队，失败重试和回滚也有据可查。连接器的价值最终体现在交付可追溯，而不是接口数量。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Model Context Protocol 规范（2026-07-28）",
+        "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+        "publisher": "Model Context Protocol",
+        "date": "2026-07"
+      },
+      {
+        "title": "Authorization - Model Context Protocol",
+        "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+        "publisher": "Model Context Protocol",
+        "date": "2026-07"
+      },
+      {
+        "title": "Donating the Model Context Protocol and establishing the Agentic AI Foundation",
+        "url": "https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation",
+        "publisher": "Anthropic",
+        "date": "2025-12"
+      },
+      {
+        "title": "Connect your agent to an existing Model Context Protocol (MCP) server",
+        "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent",
+        "publisher": "Microsoft Learn",
+        "date": "2026-11"
+      },
+      {
+        "title": "New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation",
+        "url": "https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/",
+        "publisher": "Salesforce",
+        "date": "2025-06"
+      },
+      {
+        "title": "Boomi AI Gateway",
+        "url": "https://boomi.com/platform/ai-gateway/",
+        "publisher": "Boomi",
+        "date": "n.d."
+      },
+      {
+        "title": "Zapier MCP: Connect AI clients with OAuth or token auth",
+        "url": "https://docs.zapier.com/mcp/get-started/connect",
+        "publisher": "Zapier",
+        "date": "2026-08"
+      },
+      {
+        "title": "Product Scoop - January 2026",
+        "url": "https://www.workato.com/product-hub/product-scoop-january-2026/",
+        "publisher": "Workato",
+        "date": "2026-01"
+      },
+      {
+        "title": "Integrate AI Tools With Apps and Data at Scale | Boomi Connect",
+        "url": "https://boomi.com/blog/integrate-at-scale-boomi-connect/",
+        "publisher": "Boomi",
+        "date": "2026-05"
+      },
+      {
+        "title": "OWASP Top 10 for LLM Applications 2025",
+        "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+        "publisher": "OWASP Gen AI Security Project",
+        "date": "2025"
+      }
+    ],
+    "related": [
+      "layer-governance",
+      "ai-governance",
+      "observability"
+    ]
+  },
+  {
+    "slug": "ai-governance",
+    "title": "治理",
+    "group": "layer-governance",
+    "groupLabel": "连接与治理",
+    "kicker": "06 / CONNECT & GOVERN · CAPABILITY",
+    "tags": [
+      "身份权限",
+      "人审",
+      "评测",
+      "审计",
+      "合规"
+    ],
+    "lede": "当 Agent 开始改代码、关工单、发公告，治理就从制度问题变成产品问题：谁有权限、谁签字、依据什么评测、拿到什么审计证据。治理层要让“可签字”成为默认状态。",
+    "why": {
+      "intro": "Agent 一旦执行写操作，责任就不能停在“系统自动做的”。监管节点已经临近，团队必须说得清谁授权、依据什么、如何回放，否则能力进不了生产。",
+      "points": [
+        {
+          "title": "责任必须能落到具体的人",
+          "body": "EU AI Act 要求高风险 AI 系统具备有效的人类监督，NIST 生成式 AI 概要也把明确人机分工、监督安排和记录列为治理活动（[EU AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)、[NIST AI 600-1](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)）。当 Agent 关闭工单、合并代码时，责任不会因为自动而消失。平台要么能给出签字人、审批依据与时间点，要么只能把这些动作永远留在演示环境。"
+        },
+        {
+          "title": "合规要求已经进入执行期",
+          "body": "《人工智能生成合成内容标识办法》自 2025 年 9 月 1 日施行，要求生成内容同时具备显式与隐式标识，并在传播环节核验；《生成式人工智能服务管理暂行办法》则明确服务提供者的内容安全与评估责任（[标识办法](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm)、[暂行办法](https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm)）。这些要求最终要落到字段、水印和日志，靠项目结束后的制度补录满足不了。"
+        },
+        {
+          "title": "一次越权足以让项目停摆",
+          "body": "OWASP 把提示注入、敏感信息泄露与过度代理列在 LLM 应用风险前列，意味着风险常来自 Agent 的工具权限而不是模型本身（[OWASP Top 10](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)）。研发平台同时连接需求、代码和测试环境，一次越权读取或误删会跨项目扩散。提前把身份、授权与审批做成默认能力，比事故后追加审批便宜得多（[Microsoft AI 安全更新](https://learn.microsoft.com/en-us/security/security-for-ai/whats-new)）。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "治理是一组可执行的控制：对象清单、风险分级、身份与权限、评测门禁、人审节点和审计证据，而不是一份发布后才补的合规文档。",
+      "points": [
+        {
+          "title": "治理对象与风险分级",
+          "body": "治理对象包括 Agent、模型、提示与工具、数据流以及参与的人。每个对象先登记，再按影响面分级：只读检索、内部写入、对外发布、涉及个人信息处理，对应不同的审批与留痕强度。NIST 的治理、映射、测量、管理活动与 EU AI Act 的风险分级，可以合并成同一张标签表（[NIST AI 600-1](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)、[EU AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)）。"
+        },
+        {
+          "title": "四类控制与对应证据",
+          "body": "身份控制给 Agent 独立账号与最小权限，Microsoft 以 Entra Agent ID、条件访问与 Agent 注册表管理自主系统（[Microsoft](https://learn.microsoft.com/en-us/security/security-for-ai/whats-new)）。质量门禁要求在发布前跑固定评测集；人审控制在高风险节点设签字人与超时升级；审计控制把调用、审批和评测结果整理成证据包。OneTrust 把运行时策略执行并入治理平台，说明四类控制正在合流（[OneTrust](https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/)）。"
+        },
+        {
+          "title": "治理的边界与交付物",
+          "body": "治理不生产业务内容，也不替负责人做价值判断；它规定哪些动作必须先问人、问谁、时限多长，并保存回答。交付物包括风险标签表、Agent 与工具权限矩阵、评测门禁配置、人审卡片与一份可签字的审计包。Credo AI 与 Holistic AI 分别代表嵌入开发流程和独立平台两种形态，我们选择前者（[Credo AI](https://www.credo.ai/blog/credo-ai-2025-year-in-review)、[Holistic AI](https://www.holisticai.com/idc-productscape-generative-ai-governance)）。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节给出可落地的治理顺序：按风险定强度、先管身份、再管评测与人审，最后形成审计证据。",
+      "steps": [
+        {
+          "title": "先按风险分级再定强度",
+          "body": "不必对所有 AI 用例用同一套流程。NIST AI RMF 及其生成式 AI 概要从治理、映射、测量、管理四类活动组织风险，EU AI Act 则按禁止、高风险、透明、最小风险分级，中国也在 2025 年 9 月更新了《人工智能安全治理框架》2.0（[NIST AI 600-1](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)、[EU AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)、[框架 2.0 解读](https://www.cac.gov.cn/2025-09/28/c_1760779758683488.htm)）。落到平台，先给 Q3 PRD 链路上的每个 Agent 打风险标签，再决定审批层级。"
+        },
+        {
+          "title": "身份和权限要细到 Agent",
+          "body": "治理的第一道门是身份。Microsoft 在 2025 年推出 Entra Agent ID，为 Agent 分配独立身份，并支持条件访问、Agent 注册表与风险检测；Purview 则把 DLP、内部风险、审计与 AI 合规模板扩展到 Agent（[Microsoft AI 安全更新](https://learn.microsoft.com/en-us/security/security-for-ai/whats-new)）。我们应当把 Agent 当成“有工号的服务账号”：默认无权限，按任务申请，任务结束收回。"
+        },
+        {
+          "title": "评测必须进入发布门禁",
+          "body": "生成式 AI 的质量无法靠一次验收保证。NIST 概要把测量与持续监控列为关键活动；IBM 在 2025 年 10 月宣布引入 Agent Monitoring and Insights，覆盖工具级评测、会话级指标和实时实验对比，让 Agent 的行为可比较（[NIST](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)、[IBM](https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance)）。我们的做法是：Q3 PRD 的黄金用例随版本演进，每次改提示、换模型、加工具都跑回归，未通过不进生产。"
+        },
+        {
+          "title": "人审要有位置也有时限",
+          "body": "人审不是把所有动作都交给人，而是在高风险节点设置明确负责人。EU AI Act 对高风险系统要求适当的人类监督，NIST 也强调明确人机分工与可追溯记录；Credo AI 把风险控制映射、审批流和审计证据放进同一平台（[EU AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)、[NIST](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)、[Credo AI](https://www.credo.ai/blog/credo-ai-2025-year-in-review)）。我们会在 PRD 定稿、生产变更、对外发布三类节点设签字人与超时升级规则。"
+        },
+        {
+          "title": "审计证据要能一键还原",
+          "body": "监管和内部审查最终要看到证据链。微软 Purview 已把 Agent 活动纳入审计日志，OneTrust 在 2026 年 3 月把运行时可观测与策略执行加到 AI 治理平台（[Microsoft](https://learn.microsoft.com/en-us/security/security-for-ai/whats-new)、[OneTrust](https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/)）；国内还须按 2025 年 9 月施行的《人工智能生成合成内容标识办法》处理生成内容标识（[标识办法](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm)）。平台应能一键导出一次交付的完整证据包。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、企业客户覆盖与 2025–2026 市场声量选取五家代表性 AI 治理厂商；两家平台厂商代表“治理嵌入云与数据平面”，三家专业厂商代表“治理作为独立产品”，顺序为综合观察。",
+      "list": [
+        {
+          "name": "Microsoft Purview",
+          "layout": "Purview 把数据安全与合规能力延伸到 AI：DSPM for AI 发现影子 AI 与未授权交互，DLP、内部风险与审计覆盖 Agent，并提供 AI 合规模板；配合 Entra Agent ID 的身份与条件访问，形成“云厂商内建治理”的样板，面向已使用 Microsoft 365 的企业。",
+          "source": {
+            "title": "What's new in Microsoft AI security",
+            "url": "https://learn.microsoft.com/en-us/security/security-for-ai/whats-new"
+          }
+        },
+        {
+          "name": "IBM watsonx.governance",
+          "layout": "watsonx.governance 面向模型、用例与 Agent 的全生命周期治理。2025 年 10 月宣布引入 Agent Monitoring and Insights，按会话、交互、工具层聚合质量指标并做实时实验对比；Guardium AI Security 的漏洞与提示注入检测进入治理控制台，适合受监管行业。",
+          "source": {
+            "title": "Agent monitoring and insights plus security metrics in watsonx.governance",
+            "url": "https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance"
+          }
+        },
+        {
+          "name": "OneTrust",
+          "layout": "OneTrust 以隐私与 GRC 起家，AI Governance 模块提供 AI 资产清单、政策库与风险合规管理；2026 年 3 月新增运行时可观测与策略执行，把治理从文档推进到 Agent 运行期，优势在跨隐私、第三方风险与 AI 的统一台账。",
+          "source": {
+            "title": "OneTrust Expands AI Governance to Meet the Demands of Scalable, Real-time AI",
+            "url": "https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/"
+          }
+        },
+        {
+          "name": "Credo AI",
+          "layout": "Credo AI 是独立的 AI 治理平台，覆盖 AI 用例与模型注册、风险与合规工作流；2025 年推出 Shadow AI Discovery 与 Agent Registry，并把治理嵌入 Azure AI Foundry 等开发生态，主张治理成为研发流程的一部分而非事后审查。",
+          "source": {
+            "title": "Credo AI 2025 Year In Review",
+            "url": "https://www.credo.ai/blog/credo-ai-2025-year-in-review"
+          }
+        },
+        {
+          "name": "Holistic AI",
+          "layout": "Holistic AI 提供覆盖 AI 全生命周期的治理平台，关注技术、伦理与监管风险，功能包括风险评估、合规映射与生成式 AI 治理；2025 年被纳入 IDC《全球生成式 AI 治理平台》评估，面向需要把治理落到模型与用例层的企业。",
+          "source": {
+            "title": "Holistic AI Included in IDC ProductScape for Worldwide Generative AI Governance Platforms, 2025",
+            "url": "https://www.holisticai.com/idc-productscape-generative-ai-governance"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对研发团队，治理不是附加审批，而是让 Agent 的产出可以被签字、被复用的前提；我们只做与 Q3 PRD 强相关的最小治理集。",
+      "items": [
+        {
+          "title": "把“人审”做成交付流程的一部分",
+          "body": "不要另起一个合规后台。让评审人直接在飞书卡片或 PRD 页面上签字，审批记录自动挂到需求、MR 和测试报告上；被拒时能退回给 Agent 补充材料，而不是笼统拒绝。这样治理动作发生在交付路径上，团队才不会绕过它。"
+        },
+        {
+          "title": "用评测结果替代主观信任",
+          "body": "建立小而硬的回归集：Q3 PRD 的历史版本、典型边界条件、必须拒答的越权请求。每次模型或提示变更都在 CI 中跑，记录通过率、成本和延迟；负责人看到的是趋势和差异，而不是一次演示。评测集本身就是团队资产，会随着项目积累越来越值钱。"
+        },
+        {
+          "title": "把中国合规要求做成自检清单",
+          "body": "生成内容标识、个人信息处理、语料与模型来源等要求，最终都要落到具体字段和日志。平台可以把《人工智能生成合成内容标识办法》和《生成式人工智能服务管理暂行办法》拆成发布前自检项，自动检查哪些文档缺少标识、哪些数据流未授权（[标识办法](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm)、[暂行办法](https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm)）。对出海团队，再叠加 EU AI Act 的风险分级与文档模板。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (NIST AI 600-1)",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "publisher": "NIST",
+        "date": "2024-07"
+      },
+      {
+        "title": "AI Act",
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+        "publisher": "European Commission",
+        "date": "2026-11"
+      },
+      {
+        "title": "专家解读｜从风险清单到治理体系：人工智能安全治理框架的演进逻辑分析",
+        "url": "https://www.cac.gov.cn/2025-09/28/c_1760779758683488.htm",
+        "publisher": "国家互联网信息办公室",
+        "date": "2025-09"
+      },
+      {
+        "title": "What's new in Microsoft AI security",
+        "url": "https://learn.microsoft.com/en-us/security/security-for-ai/whats-new",
+        "publisher": "Microsoft Learn",
+        "date": "2026-05"
+      },
+      {
+        "title": "Agent monitoring and insights plus security metrics in watsonx.governance",
+        "url": "https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance",
+        "publisher": "IBM",
+        "date": "2025-10"
+      },
+      {
+        "title": "Credo AI 2025 Year In Review",
+        "url": "https://www.credo.ai/blog/credo-ai-2025-year-in-review",
+        "publisher": "Credo AI",
+        "date": "2025-12"
+      },
+      {
+        "title": "OneTrust Expands AI Governance to Meet the Demands of Scalable, Real-time AI",
+        "url": "https://www.onetrust.com/news/onetrust-expands-ai-governance-to-meet-the-demands-of-scalable-real-time-ai/",
+        "publisher": "OneTrust",
+        "date": "2026-03"
+      },
+      {
+        "title": "Holistic AI Included in IDC ProductScape for Worldwide Generative AI Governance Platforms, 2025",
+        "url": "https://www.holisticai.com/idc-productscape-generative-ai-governance",
+        "publisher": "Holistic AI",
+        "date": "2025-05"
+      },
+      {
+        "title": "关于印发《人工智能生成合成内容标识办法》的通知",
+        "url": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
+        "publisher": "国家互联网信息办公室",
+        "date": "2025-03"
+      },
+      {
+        "title": "生成式人工智能服务管理暂行办法",
+        "url": "https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm",
+        "publisher": "国家互联网信息办公室",
+        "date": "2023-07"
+      },
+      {
+        "title": "OWASP Top 10 for LLM Applications 2025",
+        "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+        "publisher": "OWASP Gen AI Security Project",
+        "date": "2025"
+      }
+    ],
+    "related": [
+      "layer-governance",
+      "connectors-tools",
+      "observability"
+    ]
+  },
+  {
+    "slug": "observability",
+    "title": "可观测",
+    "group": "layer-governance",
+    "groupLabel": "连接与治理",
+    "kicker": "06 / CONNECT & GOVERN · CAPABILITY",
+    "tags": [
+      "调用链",
+      "成本",
+      "延迟",
+      "质量"
+    ],
+    "lede": "Agent 的失败往往没有报错：答非所问、工具调错、成本飙升。可观测层把模型调用、工具调用、检索和人工审批串成一条调用链，让成本、延迟与质量能被定位和改进。",
+    "why": {
+      "intro": "Agent 出错通常没有异常堆栈：答案看着通顺，工具却调错，成本悄然翻倍。没有统一调用链，团队既无法定位，也无法向负责人解释一次交付的质量。",
+      "points": [
+        {
+          "title": "失败往往没有报错",
+          "body": "模型返回不合格式、引用旧版本文档、调用了不该调用的工具，这些情况都不会抛异常，只会让结果慢慢变差。Grafana 把成本、延迟、评测与 CI 门禁放进 Agent Observability 同一套视图（[Grafana](https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/)），正是为了避免接口成功但交付失败。如果只看接口成功率，Q3 PRD 的质量退化会被一直归因为模型不稳定。"
+        },
+        {
+          "title": "成本与延迟正在进入评审",
+          "body": "一次 PRD 生成要经过需求检索、多轮模型调用和工具回写，账单按 token 汇总时看不出浪费发生在哪。Datadog 新增 Agent 监控与 LLM 实验，把 Agent、会话和工具的消耗放在同一视图（[Datadog](https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/)）；Grafana 支持按团队与项目打标签（[Grafana](https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/)）。负责人要问的是这次交付花了多少、慢在哪一步，而不是月度总额。"
+        },
+        {
+          "title": "审计要全量，采样不够",
+          "body": "安全与合规场景关注是否发生，而不是大概比例，采样会恰好漏掉单次越权调用。Dynatrace 强调对每次输入输出做不采样记录以形成审计轨迹；Splunk 的 Agent Monitoring 把质量、安全与成本放进同一观测面（[Dynatrace](https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/)、[Splunk](https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html)）。因此研发内部应默认保留调用元数据，敏感内容脱敏后按权限查看。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "可观测是一套面向 Agent 运行的对象模型：模型调用、工具调用、检索与人工审批落在同一条 trace 上，并据此派生成本、延迟与质量指标。",
+      "points": [
+        {
+          "title": "trace 的对象与层级",
+          "body": "OpenTelemetry 的 GenAI 语义约定用 invoke_agent、chat、execute_tool 等 span 描述 Agent 的一次运行，并记录模型请求、token 用量、工具调用、检索结果与 MCP 相关属性（[OTel GenAI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)）。父子关系让哪一轮模型调用了哪个工具、读到了哪份文档可以还原；缺了这层结构，成本只能按会话平均，质量评测也找不到对应的失败步骤。"
+        },
+        {
+          "title": "四类指标与归因维度",
+          "body": "指标分成本（token 与调用次数）、延迟（模型、工具、排队各占多少）、质量（规则校验、模型评审、人工抽检）与安全（敏感信息、越权尝试）。公共维度固定为项目、需求、Agent、模型和会话；Grafana 以按团队与项目打标签的方式把成本落到组织，IBM 把会话级与工具级指标聚合到治理控制台（[Grafana](https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/)、[IBM](https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance)）。"
+        },
+        {
+          "title": "观测层的边界与交付",
+          "body": "这一层不替代 APM、日志与指标平台，而是把 Agent 语义补进去；也不替团队决定优化方案，只提供可比较的基线。交付物包括 Q3 PRD 的调用链模型、按项目与 Agent 拆分的成本视图、失败样本库，以及告警到待办或回滚单的联动规则。New Relic 把 MCP 工具调用纳入既有 APM 遥测，说明融合比另建平台更现实（[New Relic](https://newrelic.com/press-release/20250611)）。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节说明：用什么数据模型记录 Agent 运行、如何定位成本与延迟、如何把质量评测纳入日常。",
+      "steps": [
+        {
+          "title": "一条 trace 串起模型与工具",
+          "body": "Agent 的一次回答可能经过检索、多次模型调用和多个工具。OpenTelemetry 的生成式 AI 语义约定把模型请求、响应、token 用量、工具调用与检索结果记录为可关联的 span，并扩展了 MCP 相关属性（[OTel GenAI 语义约定](https://opentelemetry.io/docs/specs/semconv/gen-ai/)）。我们应统一使用这套约定，避免每个团队自建日志格式，后续才能跨 Agent、跨模型比较。"
+        },
+        {
+          "title": "成本与延迟要能归因到人",
+          "body": "总账单无法指导优化，必须拆到 Agent、模型、会话、项目和团队。Grafana Agent Observability 按 Agent、模型与会话统计 token 与成本，并支持按团队、项目、环境打标签；Datadog 的 LLM Observability 则把 AI Agent Monitoring、LLM Experiments 放进同一平台（[Grafana](https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/)、[Datadog](https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/)）。Q3 PRD 场景里，至少要能回答“这次 PRD 生成花了多少、慢在哪一步”。"
+        },
+        {
+          "title": "质量用评测而不是感觉",
+          "body": "上线后的质量监控要同时包含确定性检查与模型评审：格式、引用是否齐全、是否泄漏敏感信息可以规则化，语义正确性再用 LLM-as-a-judge，并保留人工抽检。Grafana 支持把离线实验作为 CI 门禁，IBM 则把在环评测放进 Agent 监控（[Grafana](https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/)、[IBM](https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance)）。关键是让每次模型或提示变更都有对照数据。"
+        },
+        {
+          "title": "留全量审计，而不是采样",
+          "body": "安全与合规场景不能只靠采样。Dynatrace 强调对每次输入输出做不采样记录以形成审计轨迹，Splunk 的 AI Agent Monitoring 则覆盖质量、安全、成本，并接入 Cisco AI Defense 的提示注入与数据泄露视图（[Dynatrace](https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/)、[Splunk](https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html)）。我们应在研发内部默认全量保留调用元数据，敏感内容脱敏后按权限查看。"
+        },
+        {
+          "title": "让观测信号回到治理动作",
+          "body": "观测的价值在于触发行动：成本异常时降级模型，工具错误率升高时收紧权限，质量下降时阻断发布。New Relic 在 2025 年 6 月增加 MCP 支持，把 Agent 的工具调用与服务链路纳入既有 APM 与遥测（[New Relic](https://newrelic.com/press-release/20250611)）。我们的平台应让告警直接生成待办或回滚单，而不是只发一条通知。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按 2025–2026 年公开产品动作、APM 存量客户与 AI 可观测能力选五家；既包含把 AI 观测并入统一平台的厂商，也包含从可观测数据栈切入的厂商，顺序为综合观察。",
+      "list": [
+        {
+          "name": "Datadog",
+          "layout": "Datadog 把 LLM Observability 并入统一可观测平台，2025 年 6 月新增 AI Agent Monitoring、LLM Experiments 与 AI Agents Console，覆盖自研与第三方 Agent 的监控、实验和集中治理；优势是与既有 APM、日志、安全数据在同一处关联。",
+          "source": {
+            "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+            "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/"
+          }
+        },
+        {
+          "name": "Dynatrace",
+          "layout": "Dynatrace 在 2025 年 1 月扩展 GenAI 可观测：LLM 模型分析可预测 token 成本变化，提供输入输出护栏、多模型与 RAG 链路追踪，并强调对每次输入输出不采样记录以形成审计轨迹；面向需要把 AI 观测纳入统一平台的企业。",
+          "source": {
+            "title": "Dynatrace Advances AI Observability to Support Generative AI Initiatives",
+            "url": "https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/"
+          }
+        },
+        {
+          "name": "Grafana Labs",
+          "layout": "Grafana 在 Grafana Cloud 推出 Agent Observability（2026 年已 GA），支持 OpenTelemetry GenAI 语义约定，覆盖成本、延迟、评测、CI 门禁与编码 Agent 监控；优势是复用既有指标、日志、trace 栈，并用 Prometheus 承载 Agent 指标。",
+          "source": {
+            "title": "Agent Observability FAQ: Understand the value of monitoring, evaluating, and improving your AI agents",
+            "url": "https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/"
+          }
+        },
+        {
+          "name": "New Relic",
+          "layout": "New Relic 以 AI Monitoring 把模型调用、token、成本与质量信号接入 APM；2025 年 6 月增加 MCP 支持，让 AI 应用的工具调用与服务链路在同一遥测视图中关联，面向已有 New Relic APM 存量的团队。",
+          "source": {
+            "title": "New Relic Unveils Support for Model Context Protocol to Enable True End-to-End Observability of AI Applications",
+            "url": "https://newrelic.com/press-release/20250611"
+          }
+        },
+        {
+          "name": "Splunk",
+          "layout": "Splunk 在 2025 年 9 月发布 AI Agent Monitoring（Observability Cloud 与 AppDynamics）与 AI Infrastructure Monitoring，覆盖 LLM/Agent 的质量、安全与成本，并接入 Cisco AI Defense 的提示注入、数据泄露视图。",
+          "source": {
+            "title": "A Recap of .conf25 Splunk Observability Announcements",
+            "url": "https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "不做另一个 Datadog。机会在于补上研发交付链路的语义：让 PRD、工单、MR、测试与审批进入同一条 Agent 调用链。",
+      "items": [
+        {
+          "title": "先定义 Q3 PRD 的调用链模型",
+          "body": "把一次 PRD 交付拆成固定阶段：需求检索、文档起草、评审意见回收、工单拆分、代码生成、测试执行、签核。每个阶段记录模型、工具、token、耗时、人工介入与结果，形成可比较的基线。没有统一模型，后面的成本归因和质量评测都无从谈起。"
+        },
+        {
+          "title": "做研发团队看得懂的成本视图",
+          "body": "不要只报总 token。按项目、需求、Agent、模型四个维度拆分，标出重复检索、过长上下文、无效工具调用造成的浪费；再把节省建议直接映射到可修改的配置，比如缩小检索范围、换更便宜的模型、缓存常用查询。成本优化要能落到一个具体的 PR，而不是一张报表。"
+        },
+        {
+          "title": "用失败样本驱动改进",
+          "body": "把线上失败按类型归档：检索不到、引用了旧版本、工具参数错、越权被拒、人工退回。每类失败都关联一条 trace 和一条评测用例，修复后用同一用例回归。这样观测数据会沉淀成团队记忆，Q3 之后的新项目不必从零踩坑。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Generative AI semantic conventions",
+        "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+        "publisher": "OpenTelemetry",
+        "date": "2026"
+      },
+      {
+        "title": "Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance",
+        "url": "https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/",
+        "publisher": "Datadog",
+        "date": "2025-06"
+      },
+      {
+        "title": "Dynatrace Advances AI Observability to Support Generative AI Initiatives",
+        "url": "https://www.dynatrace.com/news/press-release/dynatrace-advances-ai-observability-to-support-generative-ai-initiatives/",
+        "publisher": "Dynatrace",
+        "date": "2025-01"
+      },
+      {
+        "title": "Agent Observability FAQ: Understand the value of monitoring, evaluating, and improving your AI agents",
+        "url": "https://grafana.com/blog/agent-observability-faq-understand-the-value-of-monitoring-evaluating-and-improving-your-ai-agents/",
+        "publisher": "Grafana Labs",
+        "date": "2026-10"
+      },
+      {
+        "title": "New Relic Unveils Support for Model Context Protocol to Enable True End-to-End Observability of AI Applications",
+        "url": "https://newrelic.com/press-release/20250611",
+        "publisher": "New Relic",
+        "date": "2025-06"
+      },
+      {
+        "title": "A Recap of .conf25 Splunk Observability Announcements",
+        "url": "https://www.splunk.com/en_us/blog/observability/conf25-splunk-observability-announcements.html",
+        "publisher": "Splunk",
+        "date": "2025-09"
+      },
+      {
+        "title": "Agent monitoring and insights plus security metrics in watsonx.governance",
+        "url": "https://www.ibm.com/new/announcements/new-security-metrics-agent-monitoring-and-insights-in-watsonx-governance",
+        "publisher": "IBM",
+        "date": "2025-10"
+      }
+    ],
+    "related": [
+      "layer-governance",
+      "ai-governance",
+      "agent-observability"
+    ]
+  }
+]

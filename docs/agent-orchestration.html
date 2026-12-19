@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 编排 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="当任务超出单个 Agent 的职责与上下文，就需要编排：拆解、路由、并行、汇合，并在异常时升级给人。编排决定多 Agent 是协作还是内耗，也决定研发任务能否按时收口。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">Agent 编排</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · CAPABILITY</div>
+    <h1>Agent 编排</h1>
+    <p class="lede">当任务超出单个 Agent 的职责与上下文，就需要编排：拆解、路由、并行、汇合，并在异常时升级给人。编排决定多 Agent 是协作还是内耗，也决定研发任务能否按时收口。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">任务拆解</span><span class="tag">路由</span><span class="tag">并行</span><span class="tag">异常升级</span><span class="tag">人审</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>单个 Agent 很快会撞上上下文、职责与可靠性的上限。任务一旦跨角色、跨系统、跨天，拆解、汇合与异常升级就成为能否交付的关键。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>单 Agent 的天花板已出现</h3>
+          <p>Anthropic 的多 Agent 研究系统在内部研究评测上比单 Agent 高出约 90%，但 token 消耗约为普通对话的 15 倍。这说明编排的收益有明确前提：任务可并行、信息量超出单窗口、子任务边界清晰，而不是简单多叫几个 Agent，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>长流程需要可恢复的执行</h3>
+          <p>研发任务常常跨天、跨系统，一次模型超时或工具失败就可能导致整条流程卡死。Temporal 把工作流状态持久化，提供自动重试、超时与人工介入原语，让失败后可以恢复而不是从头再来；没有这层保障，编排只是一次性脚本，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>选型标准转向治理</h3>
+          <p>2026 年，Gartner 首届 AI Agent 管理平台魔力象限把可观测、评估、身份与成本治理列入评估，Dify 以开源平台入选。编排框架的竞争正在从「能连多少节点」转向「能否审计、能否私有化、能否接住人审」，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的入选公告</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>编排是把一个任务拆成若干可控步骤，再按规则路由、并行、汇合，并在异常时升级给人的能力。它交付的是协作结构，而不是某个框架。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>五种基本协作模式</h3>
+          <p>编排的基本模式有五类：提示链、路由、并行、主管-执行者与评估-优化循环。提示链适合固定步骤，路由适合清晰分类，并行适合独立子任务，主管-执行者适合无法预先确定步骤的复杂任务，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>状态、检查点与回执</h3>
+          <p>编排要维护任务状态，而不只是转发消息。LangGraph 用状态图、检查点与持久运行时管理分支、人工介入与失败恢复，使一个跨多小时的任务可以停在中途、被检查，再继续运行，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>编排不等于多 Agent</h3>
+          <p>单 Agent 加确定性步骤也是编排，多 Agent 只是其中一种协作结构。Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊等模式纳入同一框架，并支持 A2A 与 MCP 互操作，团队应按任务选择结构而非按框架选择任务，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>编排不是把 Agent 连成图，而是为任务选择最小可行的协作结构，并写清升级与人审。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>按任务选择最小协作结构</h3>
+          <p>提示链适合可干净拆分的固定步骤，路由适合边界清晰的类别，并行适合独立子任务，主管-执行者适合无法预先知道步骤的复杂任务，评估-优化循环适合有明确标准的迭代。Anthropic 建议只在更简单的方案不足时才增加复杂度，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>让主管 Agent 学会分配任务</h3>
+          <p>子 Agent 的任务描述要包含目标、输出格式、可用工具、来源要求与边界，否则会重复劳动或漏项。Anthropic 的研究系统让主管按任务复杂度决定子 Agent 数量与工具调用预算，并要求明确分工、避免重复搜索；这些规则靠提示与评估共同维护，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>并行之前先定汇合规则</h3>
+          <p>并行能缩短长任务，但会带来结果重复、上下文割裂与汇总失真。Anthropic 让子 Agent 把长产物写入文件、只回传引用，以减少传话损耗；LangGraph 用显式状态图与检查点管理分支和汇总。并行度、汇合格式与冲突裁决要一起设计，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>异常升级要有时钟与证据</h3>
+          <p>哪些错误重试、重试几次、多久超时、什么条件下升级给人、由谁接手，都应写进编排协议。Temporal 用持久执行保存跨天长任务的状态，提供自动重试、超时与人工介入原语，并已提供 OpenAI Agents SDK 集成；没有这些约束，异常只会变成沉默的卡死，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>人审要嵌在敏感节点前</h3>
+          <p>人审不该只是流程末端的弹窗，而应嵌在可逆性最低的动作之前：合并代码、改数据、对外发布。LangChain 1.0 在 Agent 循环中内置 human-in-the-loop、摘要与 PII 脱敏中间件，Dify 也把人工审批接进工作流与聊天入口，见 <a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain 1.0 的发布说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 用状态图、检查点与持久运行时支撑长任务，2025 年 10 月随 LangChain 1.0 发布；LangChain 1.0 提供 create_agent 与 human-in-the-loop 中间件，2026 年推出 deepagents 与 Agent Builder。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>AutoGen 与 Semantic Kernel 经验在 2025 年 10 月汇入 Microsoft Agent Framework，2026 年 4 月发布 1.0，提供顺序、并行、交接、群聊等编排与 A2A、MCP 互操作；配合 Foundry 的托管、身份与追踪，适合 Azure 团队。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>以角色化 Crew 与事件驱动 Flows 为核心的开源框架，企业侧提供 CrewAI AMP：部署、实时追踪、评估、Webhook、A2A、HITL 管理、RBAC、密钥管理与 Agent Control Plane。它偏向开箱即用的多 Agent 协作，让业务团队用较少代码把流程推上生产。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>把编排抽象为持久执行：工作流状态可跨天甚至更久保存，重试、超时、补偿与人审成为原语。2026 年的 AI Cookbook 提供 OpenAI Agents SDK 集成，把模型调用与工具调用包装成可恢复的 Activity；适合长流程、跨系统、失败代价高的研发与运营任务。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>工作流平台 Dify 在 2026 年 8 月重构为可复用的 New Agent：统一模型、提示、Skill、文件与工具配置，可在工作流中以 Agent Task 复用并接入人工审核；企业版支持私有化、SSO 与审计。2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们的编排不必先做通用图运行时，先把 Q3 PRD 这类研发任务的拆解、升级与签核跑顺。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>把 PRD 任务拆成可验收工单</h3>
+          <p>从 Q3 迭代 PRD 切入，拆成需求澄清、方案设计、实现、测试、文档五个节点；每个节点写清负责人或 Agent、输入输出、验收标准与超时规则。任务未达标时自动退回或升级，而不是让主管 Agent 自行宣布完成。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>用事件回执做交接</h3>
+          <p>用任务事件与回执替代聊天记录做上下文传递：开始、等待输入、产出、失败、待审批、完成。每个事件带责任人、时间、证据与下一步，重试、恢复与人工接手才有依据，也才能把运行数据沉淀为团队记忆，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的持久执行</a>。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把编排模板做成团队资产</h3>
+          <p>把常见研发流程固化为可版本化的编排模板，权限与审批点随模板一起发布；同时保留接入 LangGraph、CrewAI、Dify 等外部 Agent 的适配层，避免被单一框架锁定。模板复用带来的收益，比自研一个新框架更直接。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph: Agent Orchestration Framework for Reliable AI Agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+        <li><a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player</a><span class="src-meta">Dify · 2026-10</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-observability.html">运行观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

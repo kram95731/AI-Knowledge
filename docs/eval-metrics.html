@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>质量指标 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="质量指标定义任务完成率、工具正确率、人工转交率与成本延迟等口径，为回归、门禁与评审提供共同语言。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">质量指标</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>质量指标</h1>
+    <p class="lede">质量指标定义任务完成率、工具正确率、人工转交率与成本延迟等口径，为回归、门禁与评审提供共同语言。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">质量指标</span><span class="tag">完成率</span><span class="tag">人工转交率</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>质量指标把测试结果翻译成决策语言，也决定门禁与评审看什么。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>体感无法支撑决策</h3>
+          <p>「感觉这次答得更好」无法回答是否值得发布：完成率、工具正确率、人工转交率与成本各自可能变好或变差。指标把争论变成可核对的数字，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>指标必须对齐任务</h3>
+          <p>通用榜单分数与研发内部任务的成功并不等价。指标要围绕具体任务定义，例如 PRD 是否被完整实现、测试是否通过、是否需要人工返工，否则优化的是分数而不是工作，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>只看平均会掩盖风险</h3>
+          <p>平均完成率提升可能来自简单任务，高风险任务却在退化；只看一个总分也会掩盖成本与延迟的上升。需要分层、分场景看指标，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>指标分结果、过程与护栏三层，口径与分母比数字本身更重要。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>结果指标看任务成败</h3>
+          <p>结果指标回答任务是否完成：任务完成率、一次通过率、返工率与人工转交率。它们直接对应团队关心的产出，适合作为发布评审的主指标；每个指标要写清分子、分母与失败判定，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>过程指标看执行质量</h3>
+          <p>过程指标解释为什么完成或失败：工具选择正确率、参数正确率、平均步数、重试次数、越权尝试次数与转交原因分布。过程指标能把结果变化归因到具体环节，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>护栏指标限制副作用</h3>
+          <p>成本、延迟、错误率与安全事件是护栏：它们不直接衡量质量，但越过阈值就必须停下来。质量指标不能只报喜，高风险任务的越权与泄露应为零容忍，见 <a href="https://www.promptfoo.dev/" target="_blank" rel="noopener noreferrer">Promptfoo 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>写清口径、自动采集、设定基线与阈值，再按维度切片复盘。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>为每个指标写清口径与分母</h3>
+          <p>例如任务完成率的分母是进入任务的任务数，分子是不需人工重做即通过验收的任务数；人工转交率要区分主动求助与失败转交。口径写进文档并在看板上展示定义，避免同名不同义，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>用运行记录自动采集指标</h3>
+          <p>从 trace、工具回执与人工审批记录中自动提取完成、转交、重试与费用数据，减少手工填报。指标要能按版本、任务类型、工具与权限切片，才能定位变化来源，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>设基线、阈值与观察周期</h3>
+          <p>没有基线就没有退化判断。上线前先在核心评测集上记录当前版本的指标，再为关键指标设置发布阈值与观察周期；阈值要与人工签核一起使用，不能只靠数字自动放行，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>按任务与风险维度切片复盘</h3>
+          <p>每周按任务类型、风险等级与工具组合拆指标，找出平均值掩盖的退化；把异常切片交给离线回放与样本回流验证，形成可执行的改进项并指定负责人，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 在数据集与实验中记录输出、评估分数与轨迹，在线评估监控生产流量；这些数据可按版本对比，为任务完成率、轨迹质量与成本提供可复算的指标基础。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 把质量、延迟与成本放在同一实验视图里对照，评分器产出可比较的分数，并用质量门禁把阈值固化到 CI/CD，适合把指标作为工程约束。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 用 Signal 持续审查生产 trace、聚类失败并给出根因，配合 Agent 实验与 Agent-as-Judge，让线上质量信号与失败归因成为指标来源。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 用 score 统一人工与自动评分，在线评估生产流量、离线比较实验，支持按 trace 查看分数与成本，适合自建质量看板的团队。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 用断言与判分输出逐例通过情况，便于统计通过率与失败类型；红队用例覆盖提示注入、越狱与泄露，可作为安全类硬指标。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先定三个主指标与两条护栏，再逐步补过程指标与切片口径。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>定三条主指标与两条护栏</h3>
+          <p>为 Q3 PRD 任务确定任务完成率、人工转交率与成本三条主指标，外加延迟与越权尝试两条护栏，写清口径与数据来源，并指定负责人。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>自动采集并生成切片周报</h3>
+          <p>从 trace、工具回执与人工审批记录自动采集指标，先做一张按版本与任务类型切片的周报，替代手工汇总，每周固定时间生成并发到研发群讨论。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用基线与阈值约束发布</h3>
+          <p>为关键指标设基线与阈值，阈值同时进入发布门禁与告警；每季度复核口径是否仍匹配任务，并与研发负责人确认调整，避免指标被优化成形式而非真实收益。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/" target="_blank" rel="noopener noreferrer">Build Secure AI Applications</a><span class="src-meta">Promptfoo · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-evaluators.html">评估器</a><a href="eval-release-gate.html">发布门禁</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

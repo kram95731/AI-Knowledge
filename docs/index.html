@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全部文档 · AI 能力全景｜AI 原生团队</title>
+<meta name="description" content="AI 能力全景文档索引：按层列出为什么要、是什么、如何去实现、前五厂商布局与我们要做的事情。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="docs-index">
+  <div class="index-head">
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <span class="current">全部文档</span>
+    </div>
+    <div class="eyebrow">AI CAPABILITY DOCS</div>
+    <h1>全部文档</h1>
+<p>首页全景图里的每个能力卡片、层名与基础设施标签，都对应这里的一篇文档。多数文档按「为什么要 · 是什么 · 如何去实现 · 前五厂商的布局 · 我们要做的事情」展开；Agent 文档首块为产品全景，LLM 文档首块为协议解读，LLM 层文档首块为模型产品全景与榜单，并在文末列出参考来源。</p>
+  </div>
+
+    <section class="index-group" id="layer-entry">
+      <div>
+        <div class="index-group-kicker">01 / APPLICATION</div>
+        <h2><a href="layer-entry.html">工作场景</a></h2>
+        <p class="index-group-desc">工作场景是六层协作架构的第一层：它决定人在哪里发起任务、上下文从哪里来、结果回到哪里验收。入口若只剩一个对话框，后面的 Agent、知识与治理都拿不到真实任务。</p>
+      </div>
+      <div class="index-docs">
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="layer-entry.html">
+            <b>工作场景</b>
+            <span>01 / APPLICATION · LAYER</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="ai-native-team.html">
+            <b>AI 原生团队</b>
+            <span>01 / APPLICATION · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="collab-entry.html">
+            <b>协作入口</b>
+            <span>01 / APPLICATION · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="dev-scenarios.html">
+            <b>研发场景</b>
+            <span>01 / APPLICATION · CAPABILITY</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="index-group" id="layer-agents">
+      <div>
+        <div class="index-group-kicker">02 / AGENTS</div>
+        <h2><a href="layer-agents.html">Agent 与编排</a></h2>
+        <p class="index-group-desc">Agent 与编排是六层架构的执行层：把模型、工具、知识与权限组织成可交付的工作单元，并对结果负责。它向下依赖模型和上下文，向上支撑工作场景，决定了团队能把多少真实任务交给机器。</p>
+      </div>
+      <div class="index-docs">
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="layer-agents.html">
+            <b>Agent 与编排</b>
+            <span>02 / AGENTS · LAYER</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="agent.html">
+            <b>Agent</b>
+            <span>02 / AGENTS · CAPABILITY</span>
+          </a>
+          <div class="index-subs"><a href="agent-role-goal.html">角色与目标</a><a href="agent-instructions.html">指令与工作协议</a><a href="agent-tools.html">工具</a><a href="agent-skill.html">Skill</a><a href="agent-short-term-memory.html">短期记忆</a><a href="agent-long-term-memory.html">长期记忆</a><a href="agent-permissions.html">权限与凭据</a><a href="agent-budget.html">运行预算</a><a href="agent-guardrails.html">护栏</a><a href="agent-versioning.html">版本与配置</a></div>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="agent-orchestration.html">
+            <b>Agent 编排</b>
+            <span>02 / AGENTS · CAPABILITY</span>
+          </a>
+          <div class="index-subs"><a href="orchestration-task-decomposition.html">任务拆解</a><a href="orchestration-routing.html">路由</a><a href="orchestration-parallel.html">并行执行</a><a href="orchestration-merge.html">汇合与冲突裁决</a><a href="orchestration-supervisor.html">主管 Agent</a><a href="orchestration-handoff.html">交接</a><a href="orchestration-human-approval.html">人工审批</a><a href="orchestration-escalation.html">异常升级</a><a href="orchestration-checkpoint.html">状态与检查点</a><a href="orchestration-patterns.html">协作模式选择</a><a href="orchestration-templates.html">编排模板</a></div>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="agent-observability.html">
+            <b>运行观测</b>
+            <span>02 / AGENTS · CAPABILITY</span>
+          </a>
+          <div class="index-subs"><a href="observability-board.html">任务看板</a><a href="observability-trace.html">Trace</a><a href="observability-receipt.html">回执</a><a href="observability-retry.html">重试与恢复</a><a href="observability-cost-latency.html">成本与延迟</a><a href="observability-quality-signals.html">质量信号</a><a href="observability-alerting.html">告警与归因</a><a href="observability-audit-log.html">审计日志</a><a href="observability-failure-replay.html">失败样本回流</a><a href="observability-data-retention.html">数据保留与脱敏</a></div>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="agent-eval.html">
+            <b>Agent 实验与测评</b>
+            <span>02 / AGENTS · CAPABILITY</span>
+          </a>
+          <div class="index-subs"><a href="eval-datasets.html">评测集</a><a href="eval-offline-replay.html">离线回放</a><a href="eval-online-ab.html">在线 A/B 实验</a><a href="eval-evaluators.html">评估器</a><a href="eval-metrics.html">质量指标</a><a href="eval-regression.html">回归测试</a><a href="eval-release-gate.html">发布门禁</a><a href="eval-red-team.html">安全与红队</a><a href="eval-sample-feedback.html">样本回流</a><a href="eval-human-labeling.html">人工标注</a><a href="eval-experiments.html">实验记录与对比</a><a href="eval-report.html">评测报告</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="index-group" id="layer-model">
+      <div>
+        <div class="index-group-kicker">03 / MODEL</div>
+        <h2><a href="layer-model.html">LLM</a></h2>
+        <p class="index-group-desc">LLM 层决定 AI 同事的智力上限与成本结构：通用模型与微调适配共同支撑理解、生成和知识工作的稳定交付。它上承 Agent 与编排，下接基础设施，是把任务变成可靠产出的核心引擎。</p>
+      </div>
+      <div class="index-docs">
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="layer-model.html">
+            <b>LLM</b>
+            <span>03 / MODEL · LAYER</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="llm.html">
+            <b>LLM</b>
+            <span>03 / MODEL · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="model-finetuning.html">
+            <b>模型微调</b>
+            <span>03 / MODEL · CAPABILITY</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="index-group" id="layer-knowledge">
+      <div>
+        <div class="index-group-kicker">04 / KNOWLEDGE</div>
+        <h2><a href="layer-knowledge.html">知识与上下文</a></h2>
+        <p class="index-group-desc">知识与上下文层决定 Agent 在什么事实上工作：把文档、代码、需求与会议沉淀为可授权的事实源，再按任务检索、召回经验并约束上下文预算。它上接模型层，下接数据底座。</p>
+      </div>
+      <div class="index-docs">
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="layer-knowledge.html">
+            <b>知识与上下文</b>
+            <span>04 / KNOWLEDGE · LAYER</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="knowledge-base.html">
+            <b>知识库</b>
+            <span>04 / KNOWLEDGE · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="rag.html">
+            <b>RAG 检索</b>
+            <span>04 / KNOWLEDGE · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="team-memory-skill.html">
+            <b>团队记忆 / Skill</b>
+            <span>04 / KNOWLEDGE · CAPABILITY</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="index-group" id="layer-data">
+      <div>
+        <div class="index-group-kicker">05 / DATA</div>
+        <h2><a href="layer-data.html">数据底座</a></h2>
+        <p class="index-group-desc">数据底座是六层架构的第五层：它把业务库、日志、文档与代码协作记录汇成可计算、可检索、可审计的资产，向上支撑知识与上下文层，向下依赖治理与基础设施，决定 Agent 拿到的数据是否可信。</p>
+      </div>
+      <div class="index-docs">
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="layer-data.html">
+            <b>数据底座</b>
+            <span>05 / DATA · LAYER</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="data-foundation.html">
+            <b>数据底座</b>
+            <span>05 / DATA · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="metadata-lineage.html">
+            <b>元数据与血缘</b>
+            <span>05 / DATA · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="vector-db-datasets.html">
+            <b>向量库 / 数据集</b>
+            <span>05 / DATA · CAPABILITY</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="index-group" id="layer-governance">
+      <div>
+        <div class="index-group-kicker">06 / CONNECT &amp; GOVERN</div>
+        <h2><a href="layer-governance.html">连接与治理</a></h2>
+        <p class="index-group-desc">连接层决定 Agent 能碰到哪些系统，治理层决定这些动作是否被允许、被记录、被追责。两者必须一起设计：工具可见、动作可控、结果可审计，Agent 才能从演示走进 Q3 PRD 这类真实交付。</p>
+      </div>
+      <div class="index-docs">
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="layer-governance.html">
+            <b>连接与治理</b>
+            <span>06 / CONNECT &amp; GOVERN · LAYER</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="connectors-tools.html">
+            <b>连接与工具</b>
+            <span>06 / CONNECT &amp; GOVERN · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="ai-governance.html">
+            <b>治理</b>
+            <span>06 / CONNECT &amp; GOVERN · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="observability.html">
+            <b>可观测</b>
+            <span>06 / CONNECT &amp; GOVERN · CAPABILITY</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="index-group" id="layer-infra">
+      <div>
+        <div class="index-group-kicker">BASE / INFRA</div>
+        <h2><a href="layer-infra.html">基础设施</a></h2>
+        <p class="index-group-desc">基础设施是一切上层能力的物理约束：算力、存储、网络与运行观测共同决定 AI 原生团队能否稳定、可负担地交付。它位于六层架构最底部，向上支撑模型、知识与治理。</p>
+      </div>
+      <div class="index-docs">
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="layer-infra.html">
+            <b>基础设施</b>
+            <span>BASE / INFRA · LAYER</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="gpu-compute.html">
+            <b>GPU / 算力</b>
+            <span>BASE / INFRA · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="model-serving.html">
+            <b>模型服务</b>
+            <span>BASE / INFRA · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="vector-database.html">
+            <b>向量数据库</b>
+            <span>BASE / INFRA · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="storage-network.html">
+            <b>存储 / 网络</b>
+            <span>BASE / INFRA · CAPABILITY</span>
+          </a>
+        </div>
+        <div class="index-doc-wrap">
+          <a class="index-doc" href="infra-observability.html">
+            <b>运行观测</b>
+            <span>BASE / INFRA · CAPABILITY</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  <div class="doc-foot">
+    <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+    <div class="related"><span class="related-label">共 73 篇</span></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+</body>
+</html>

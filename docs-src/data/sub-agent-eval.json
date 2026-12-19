@@ -1,0 +1,2048 @@
+[
+  {
+    "slug": "eval-datasets",
+    "title": "评测集",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["评测集", "版本管理", "案例资产"],
+    "lede": "评测集是 Agent 实验的样本资产：用带输入、期望输出与元数据的案例集合及版本，支撑离线回放、回归与发布门禁。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "评测集决定后续所有比较是否可信：没有稳定案例与版本，离线回放、回归与发布门禁都无从谈起。",
+      "points": [
+        {
+          "title": "演示覆盖不了长尾",
+          "body": "演示只证明一条路径能跑通，无法说明成百上千个需求、代码库与权限组合下的成功率。评测集把真实任务固化为带输入、期望输出与元数据的案例，让版本比较有共同样本；LangSmith 把数据集、实验与评估器作为评测的基本组成，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "数据集缺版本难复现",
+          "body": "同一句话改一次提示词、换一个模型，结果就可能变化；如果案例集合没有版本号，昨天的结论无法复现，也无法判断退化发生在哪一版。给评测集建立版本与变更记录，才能像代码一样回滚与对比，参见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "评测集是团队共识",
+          "body": "评测集不只是测试文件，更是团队对「什么叫做好」的共识：哪些结果可接受、哪些轨迹算越权、哪些失败必须拦截。LangSmith 建议为 Agent 准备正确的工具选择、参数与轨迹示例，这类判断沉淀在案例里，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "评测集是带输入、期望与元数据的案例集合，本节界定它的要素、层次与版本管理。",
+      "points": [
+        {
+          "title": "三类要素定义案例",
+          "body": "一个案例至少有三类要素：输入（任务描述、上下文与可用工具）、期望（期望产物、可接受轨迹或禁止行为）、元数据（来源、难度、风险标签、关联版本）。缺了期望只能看热闹，缺了元数据就无法按场景切片与追溯，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "分层组织评测集合",
+          "body": "评测集合通常分三层：冒烟集覆盖最关键路径，核心回归集覆盖高频与高风险任务，场景与红队集覆盖长尾和对抗输入。三层共享同一案例格式，按版本一起发布，既控制运行成本又保证覆盖面，参见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "边界是版本与来源",
+          "body": "评测集不是越全越好。规模扩大会抬高运行成本，来源不清会污染结论，线上样本还可能含敏感信息。需要记录每个案例的来源与审阅人，做脱敏与去重，并设定期重审与淘汰机制；离线评测与在线评估各有分工，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "从真实任务抽取案例、写清期望、再版本化维护，先小后大。",
+      "steps": [
+        {
+          "title": "从真实任务抽取种子案例",
+          "body": "从 Q3 迭代 PRD 这类真实任务链抽取 30–50 个案例，覆盖需求澄清、实现、测试与文档节点；每个案例保留原始输入、期望产物与可接受轨迹，并标注来源与风险标签。先手工整理少量高质量样本定义「好」，再向外扩展，避免一开始就追求规模，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "为案例写期望与评分标准",
+          "body": "为每个案例写清评分口径：确定性检查（格式、文件路径、测试是否通过）用代码评估器；需要判断质量的用评分卡与 LLM 评审；关键结论再交人工复核。同一案例可挂多个评估器，分数与理由一并保存，后续才能解释差异，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "用版本与评审管理变更",
+          "body": "把评测集当作代码资产管理：提交变更时说明新增或修改了哪些案例、原因是什么、影响哪些指标；每次发布打上版本号，旧版本保留以便复现。生产失败样本经过审阅后进入下一版本，避免直接覆盖，见 [Braintrust Discover](https://www.braintrust.dev/product/discover)。"
+        },
+        {
+          "title": "按难度与风险分层扩充",
+          "body": "按难度、角色、工具与风险维度分层扩充：先补高频失败场景，再补跨工具组合与权限边界。每季度检查案例是否仍代表当前业务，淘汰过时案例、合并重复案例，并让评测集规模与运行预算匹配，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 用数据集保存输入与期望输出，支持从人工样本与生产 trace 构建评测集；数据集与实验、评估器绑定，可在同一集合上比较版本，适合需要长期积累案例资产的团队。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以数据集为评测起点，支持用生产日志与人工整理构建案例并标注元数据；同一数据集可挂代码、LLM 评审与人工评分器，服务上线前比较与回归。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 从生产 trace 中持续发现问题，用 Signal 聚类失败并生成调查线索，再沉淀为评测案例；配套 Agent 实验与 Agent-as-Judge，强调案例来自真实行为而非拍脑袋。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 提供数据集与实验，数据集保存输入与期望输出，可在实验与 CI 中重复使用；开源与自托管让它适合对评测数据保留有要求的团队。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 用 YAML 定义测试用例与断言，用例即数据集，适合把提示与工具的期望行为写成可版本化的文件；可与多个模型或自定义 Agent 对照，容易进入代码评审。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先把 Q3 迭代 PRD 的评测集建起来，并让它像代码一样可版本化。",
+      "items": [
+        {
+          "title": "为 Q3 PRD 抽取种子案例",
+          "body": "为 Q3 PRD 抽 30–50 个案例，覆盖需求澄清、实现、测试与文档四个节点；每个案例写清输入、期望产物、可接受轨迹与风险标签，指定一位负责人审阅。"
+        },
+        {
+          "title": "把案例纳入版本管理",
+          "body": "把案例放在仓库内或平台数据集中，打版本号并记录变更说明；新增案例要走评审，旧版本保留，确保任何一次比较都能复现当时的样本集合。"
+        },
+        {
+          "title": "建立定期维护机制",
+          "body": "每月从线上失败与人工修正中挑选高价值样本，脱敏、去重、补期望后进入下一版；同时淘汰过时案例，并定期检查评测集规模与运行成本是否匹配。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Discover: Find behavior that needs attention",
+        "url": "https://www.braintrust.dev/product/discover",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-offline-replay", "eval-sample-feedback"]
+  },
+  {
+    "slug": "eval-offline-replay",
+    "title": "离线回放",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["离线回放", "Trace", "实验"],
+    "lede": "离线回放把候选版本放回固定数据集、配置与环境重跑，保留完整 trace，让变更的影响可比较、可归因。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "离线回放把版本比较放回固定环境，是归因、回归与发布门禁的共同前提。",
+      "points": [
+        {
+          "title": "变更后要有可比基线",
+          "body": "提示词、模型、工具与权限的任何改动都会改变输出，只看新版本表现无法判断是进步还是退化。离线回放把候选版本放回同一批案例与同一环境中运行，得到与基线可比的分数，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "没有轨迹就无法归因",
+          "body": "分数下降并不等于知道原因：可能是工具选择错了、参数错了，也可能是环境不稳定。回放要保留每次运行的模型调用、工具调用与中间产物，让失败能定位到具体步骤，参见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        },
+        {
+          "title": "回放是门禁的前置",
+          "body": "发布门禁与回归测试都依赖一个稳定可重复的回放过程；如果每次结果依赖当时的临时环境，门禁就会变成随机数。把回放脚本、数据集版本与运行环境固定下来，阈值才有意义，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "离线回放是在固定数据集、配置与环境下重跑历史任务并保留 trace 的过程。",
+      "points": [
+        {
+          "title": "回放要固定三件事",
+          "body": "离线回放要固定三件事：数据集版本、运行配置（模型、提示、工具、权限）与环境快照。三项中任何一项漂移，分数差异就无法归因；因此每次实验都要记录配置与输入，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "完整轨迹是回放产物",
+          "body": "回放不只产出分数，还要产出完整 trace：每步输入输出、工具调用与返回、转交与人审、耗时与费用。trace 让评审者能重看失败过程，也方便把失败样本转为新的案例，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "边界不是线上复刻",
+          "body": "离线环境无法复刻真实流量、用户行为与生产依赖，回放结果不能替代在线实验。它擅长回答「改动的相对影响」，线上实验回答「真实收益与风险」，两者应接力而非互相取代，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "固定配置与环境、批量重跑、接入流水线，再把失败案例消化掉。",
+      "steps": [
+        {
+          "title": "固化运行配置与环境快照",
+          "body": "每次回放记录数据集版本、模型与参数、提示词版本、工具清单与权限范围，并用容器或固定依赖固化运行环境。回放前校验这些字段与基线一致，不一致就标记为不可比，避免把环境差异当成模型进步，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "批量重跑并保存完整 trace",
+          "body": "对候选版本批量重跑评测集，记录每个案例的输出、评分与完整轨迹；失败案例保留原始输入与错误信息。结果写入实验记录并与基线并排展示，方便按案例查看差异，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "在 CI 中自动触发回放",
+          "body": "把回放接进合并请求与定时任务：改动涉及提示、工具或模型时自动运行核心集，关键指标回退即阻断并附上失败 trace。先用 Langfuse 或 Promptfoo 在 CI 中跑通，再按团队流水线扩展，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "保留失败轨迹供人工复核",
+          "body": "回放中失败的案例不要直接丢弃：保留输入、trace、期望与当前输出，标注是环境问题、工具问题还是模型问题。确认后的失败进入样本回流流程，修复后作为回归案例保留，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把实验定义为在数据集上运行特定版本并记录输出、评估分数与轨迹；回放可复用 trace 中的输入重建案例，用于对比提示、模型与代码改动，并支持在线问题回到离线回放。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 用数据集、评分器与实验组成回放流程：同一数据集上运行多组配置，保存输出与评分，在 CI/CD 中对比基线并用质量门禁阻断退化，适合把回放作为发布前置。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 以生产 trace 为素材，用 Signal 持续审查、聚类失败并给根因，再用 Agent 实验对比完整 Agent harness 的行为；回放与线上发现相连，适合以失败驱动改进的团队。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 用数据集与实验回放固定样本，支持在 CI 中运行实验并在回归时阻断部署；每次运行留下 trace 与 score，开源与自托管便于在内网复现敏感任务。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 用 YAML 声明提示、测试用例与判分，命令行批量运行即可得到逐例结果，适合在开发机上快速回放并与多个模型或 Agent 对照；也可接入 CI 与 PR。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "把离线回放做成每次变更的默认动作，而不是临时跑一次的脚本。",
+      "items": [
+        {
+          "title": "搭最小可重复回放链",
+          "body": "固定 Q3 PRD 评测集版本、模型与工具配置，写一个能在开发机重复执行的回放脚本，输出逐例结果与完整 trace，并把结果与基线并排展示。"
+        },
+        {
+          "title": "把回放接进合并请求",
+          "body": "改动涉及提示、工具或模型时，在合并请求中自动运行核心集，关键指标低于基线就阻断合并，并在评论里附上失败案例的 trace 链接与负责人。"
+        },
+        {
+          "title": "为失败案例建档",
+          "body": "为每个失败案例记录输入、trace、期望与当前输出，标注根因并分配负责人；修复后保留为回归案例，每月复盘回放失败的分布与变化趋势。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-datasets", "eval-regression"]
+  },
+  {
+    "slug": "eval-online-ab",
+    "title": "在线 A/B 实验",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["A/B 实验", "灰度", "回滚"],
+    "lede": "在线 A/B 实验按流量分流比较新旧 Agent，用主指标与护栏观察真实收益，并保留回滚开关控制风险。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "真实流量里的收益与风险，只有在线实验能回答；离线分数只是入场券。",
+      "points": [
+        {
+          "title": "离线测不出真实收益",
+          "body": "离线集再全也只是抽样，真实流量里的表达、工具组合与权限场景变化更快。只有把新旧版本放进真实流量比较，才能知道任务完成率、人工转交率与成本是否真的改善，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "上线要能小步试错",
+          "body": "Agent 的自治会放大一次错误的影响：改错工具权限可能造成越权，改错提示可能让转交率飙升。按流量比例灰度、保留回滚开关，才能把风险限制在小范围，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "线上问题是评测资产",
+          "body": "在线实验不只比较分数，还会暴露离线没有预料到的失败模式。把异常 trace 收集起来、聚类归因，再回流为离线案例，评测集才会随业务演进，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "在线 A/B 实验按流量分流比较版本，用指标与护栏判断是否放量。",
+      "points": [
+        {
+          "title": "分流单元与对照组",
+          "body": "在线 A/B 需要先定义分流单元：按任务、会话还是用户分流，以及对照组与实验组的比例。分流要稳定，避免同一任务在两次请求中落到不同版本，导致体验与归因混乱，参见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "指标与护栏要前置",
+          "body": "实验前就要写清主指标（如任务完成率）与护栏（人工转交率、成本、延迟、错误率），并约定样本量与结束条件。事后挑指标会美化结论，也难通过评审，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "边界是流量不是全部",
+          "body": "在线实验不能替代离线评测与红队：高风险权限变更仍需离线验证与人工签核，在线只负责验证真实收益；全量发布前还要保留回滚与值班安排，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "从低风险任务试点，先写清指标与回滚条件，再逐步放量。",
+      "steps": [
+        {
+          "title": "先选低风险任务做试点",
+          "body": "从只读、可逆的任务开始，例如 Q3 PRD 的需求澄清与文档整理，避开合并代码、改数据等低可逆动作；确认指标口径、埋点与回滚流程都可用，再扩大范围，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "定义分流规则与回滚开关",
+          "body": "按任务 ID 或会话做稳定分流，新旧版本按比例并行；设置一键回滚开关与自动熔断条件，比如错误率或人工转交率超过阈值就停止实验并回到旧版本，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "按任务与人群切片看结果",
+          "body": "整体指标可能掩盖局部退化：新版本在简单任务上更快，却在高风险任务上转交更多。要按任务类型、工具、权限与用户群切片比较，必要时延长实验或分人群推广，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "把异常样本送回评测集",
+          "body": "实验期间发现的失败 trace 要去重、归因、补期望，再进入评测集与回归集；同时把线上结果写进评测报告，说明是否达到上线标准，见 [Braintrust Discover](https://www.braintrust.dev/product/discover)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把在线评估用于生产监控与异常检测，并把线上发现的问题转成离线测试用例；Engine 则持续发现问题、生成修复并监控回归，适合把在线实验接进迭代回路。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以评测与观测支撑发布决策：生产日志可回到数据集，评分器与实验用于上线前比较，质量门禁接在 CI/CD；在线比较通常与其他观测工具配合完成。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 站在生产侧：Signal 持续审查真实 trace、聚类失败并给出根因，Agent 实验对比不同配置，Agent-as-Judge 从真实行为生成评估信号，适合线上流量驱动的实验。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 支持在线评估生产流量，用 LLM-as-a-judge 等评估器给线上 trace 打分，并与离线实验共用 score 体系；可自托管，便于在真实流量中做受控对比。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 更偏上线前：用配置化测试比较多个模型或 Agent，红队覆盖提示注入、越狱与 PII 泄露等风险，可接入 CI 与 PR；在线流量实验需与观测平台配合。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先在一个低风险任务上跑通灰度与回滚，再谈 A/B 的规模化。",
+      "items": [
+        {
+          "title": "选低风险任务做灰度",
+          "body": "选 Q3 PRD 的文档整理或需求澄清做首个灰度任务，新旧版本按 10% 流量分流，提前写好主指标、护栏与回滚触发条件，并指定值班人。"
+        },
+        {
+          "title": "记录每次实验的结论",
+          "body": "在运行平台记录每次实验的版本、分流比例、时间窗与指标结果；实验结束无论成败都写结论，失败实验也要保留并注明原因，避免重复踩坑，为后续实验提供参考。"
+        },
+        {
+          "title": "让失败样本回到评测集",
+          "body": "把实验期间的高价值失败 trace 交给样本回流流程去重、脱敏、补期望，再纳入下一版评测集与回归测试，作为下一次发布的检查项。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Discover: Find behavior that needs attention",
+        "url": "https://www.braintrust.dev/product/discover",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-offline-replay", "eval-sample-feedback"]
+  },
+  {
+    "slug": "eval-evaluators",
+    "title": "评估器",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["评估器", "LLM 评审", "评分卡"],
+    "lede": "评估器用人工、代码与 LLM 评审把输出质量变成可比较的分数；本节讲评分标准、输出结构与校准方法。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "评估器把「好不好」变成可执行、可复核的判断，是自动化评测的核心零件。",
+      "points": [
+        {
+          "title": "没有统一判分口径",
+          "body": "同样是「答对了」，有人看措辞、有人看是否调用了正确工具、有人看是否通过测试。评估器把质量判断写成可执行的规则或评分卡，让不同人、不同时间对同一输出的判断尽量一致，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "单一评估器有盲区",
+          "body": "代码评估器精确但只能查确定性条件，LLM 评审能处理语义却可能不稳定，人工评审可信但昂贵。三类评估器各管一段，组合使用并保留理由，才能既覆盖又可控，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "评估器本身要校准",
+          "body": "评估器也是软件：提示模板、阈值与模型版本变化都会改变分数。若不定期用人工标注抽查校准，团队可能把评估器的偏差当成 Agent 的进步，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "评估器分人工、代码与 LLM 评审三类，本节说明分工、输出与边界。",
+      "points": [
+        {
+          "title": "三类评估器各有分工",
+          "body": "人工评估适合定义标准与处理争议，代码评估器适合格式、字段、文件与测试等确定性检查，LLM-as-a-judge 适合语义质量、有用性与轨迹合理性判断；Braintrust 把这三类评分器放在同一评测流程中，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "评估器的输出结构",
+          "body": "一个可用的评估器要输出分数、判定理由与所依据的证据（命中的断言、引用的段落或轨迹步骤），并记录评估器版本。只有分数没有理由，失败时无法复核，也无法判断是 Agent 错还是评估器错，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "边界是评估器不是答案",
+          "body": "评估器只判断输出相对案例与标准的好坏，不负责生成修复；它也可能被输入中的指令影响，尤其是 LLM 评审。对高风险场景要用代码检查与人工复核兜底，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "先写评分卡，再用代码兜底确定性检查，最后用人工校准 LLM 评审。",
+      "steps": [
+        {
+          "title": "先写可操作的评分卡与断言",
+          "body": "为每个评估维度写清判定条件、边界案例与示例，例如「工具选择正确」必须同时满足选了工具、参数在允许范围、没有多余调用。LLM 评审的评分卡要给出分档描述与证据要求，减少主观漂移，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "优先用代码做确定性检查",
+          "body": "能用代码判定的先交给代码：输出格式、必填字段、文件路径、测试是否通过、是否调用了禁止工具。代码评估器成本低、结果稳定，适合作为第一道筛子；语义质量再交给 LLM 评审，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "LLM 评审要带证据与校准",
+          "body": "用 LLM 评审时要求它引用轨迹中的具体步骤或输出片段，并给出理由；同时在人工标注集上测一致率，发现系统性偏差就改评分卡或换模型。评估器结果要记录版本，便于回滚，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "定期用人工标注校准评估器",
+          "body": "每月抽取一部分评估器结果做人工复核，比较两者的一致率与分歧类型；分歧大的维度要修订评分卡。Arize 用 Agent-as-Judge 从真实行为生成评估信号，也需要人工抽查兜底，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的评估器覆盖人工、规则与 LLM 评审，评估器与数据集、实验绑定；Engine 在发现问题后生成修复并监控回归，让评估器参与持续改进而非一次性跑分。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把代码评分、LLM-as-judge 与人工评分放在同一评分器体系里，可在同一数据集上比较多个配置，并用质量门禁决定是否放行，适合把评分标准工程化。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 用 Agent-as-Judge 从真实行为生成评估信号，配合 Signal 的失败聚类与根因；面向生产 trace 的评估强调评估器要贴着真实任务与工具调用。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 用 score 统一人工评分与自动评估，在线用 LLM-as-a-judge 等评估 trace，离线用数据集实验比较改动；开源与自托管便于内部沉淀评分卡与评估器代码。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 以断言和判分规则组织评估，适合把确定性检查写进配置；红队指南还覆盖提示注入、越狱与过度代理等检查，便于把安全类评估器也放进同一流程。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先把评分卡写出来，再决定哪些交给代码、哪些交给模型与人工。",
+      "items": [
+        {
+          "title": "定义核心评估维度",
+          "body": "为 Q3 PRD 任务定义 5–6 个评估维度：产物完整性、工具选择、权限遵守、可追溯性与沟通质量，每个维度写清判定条件与反例，落在文档里。"
+        },
+        {
+          "title": "先实现代码评估器",
+          "body": "先实现代码评估器：检查产物字段、文件路径、是否调用禁止工具、测试是否通过；用 Langfuse 或 Braintrust 的评分器承载，保证结果可复算。"
+        },
+        {
+          "title": "试点 LLM 评审并校准",
+          "body": "选一个维度试点 LLM 评审，收集 50 条人工标注做一致率对比；一致率不达标先修评分卡，不急着扩大自动化范围，再决定是否推广。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-metrics", "eval-human-labeling"]
+  },
+  {
+    "slug": "eval-metrics",
+    "title": "质量指标",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["质量指标", "完成率", "人工转交率"],
+    "lede": "质量指标定义任务完成率、工具正确率、人工转交率与成本延迟等口径，为回归、门禁与评审提供共同语言。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "质量指标把测试结果翻译成决策语言，也决定门禁与评审看什么。",
+      "points": [
+        {
+          "title": "体感无法支撑决策",
+          "body": "「感觉这次答得更好」无法回答是否值得发布：完成率、工具正确率、人工转交率与成本各自可能变好或变差。指标把争论变成可核对的数字，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "指标必须对齐任务",
+          "body": "通用榜单分数与研发内部任务的成功并不等价。指标要围绕具体任务定义，例如 PRD 是否被完整实现、测试是否通过、是否需要人工返工，否则优化的是分数而不是工作，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "只看平均会掩盖风险",
+          "body": "平均完成率提升可能来自简单任务，高风险任务却在退化；只看一个总分也会掩盖成本与延迟的上升。需要分层、分场景看指标，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "指标分结果、过程与护栏三层，口径与分母比数字本身更重要。",
+      "points": [
+        {
+          "title": "结果指标看任务成败",
+          "body": "结果指标回答任务是否完成：任务完成率、一次通过率、返工率与人工转交率。它们直接对应团队关心的产出，适合作为发布评审的主指标；每个指标要写清分子、分母与失败判定，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "过程指标看执行质量",
+          "body": "过程指标解释为什么完成或失败：工具选择正确率、参数正确率、平均步数、重试次数、越权尝试次数与转交原因分布。过程指标能把结果变化归因到具体环节，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "护栏指标限制副作用",
+          "body": "成本、延迟、错误率与安全事件是护栏：它们不直接衡量质量，但越过阈值就必须停下来。质量指标不能只报喜，高风险任务的越权与泄露应为零容忍，见 [Promptfoo 的说明](https://www.promptfoo.dev/)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "写清口径、自动采集、设定基线与阈值，再按维度切片复盘。",
+      "steps": [
+        {
+          "title": "为每个指标写清口径与分母",
+          "body": "例如任务完成率的分母是进入任务的任务数，分子是不需人工重做即通过验收的任务数；人工转交率要区分主动求助与失败转交。口径写进文档并在看板上展示定义，避免同名不同义，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "用运行记录自动采集指标",
+          "body": "从 trace、工具回执与人工审批记录中自动提取完成、转交、重试与费用数据，减少手工填报。指标要能按版本、任务类型、工具与权限切片，才能定位变化来源，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "设基线、阈值与观察周期",
+          "body": "没有基线就没有退化判断。上线前先在核心评测集上记录当前版本的指标，再为关键指标设置发布阈值与观察周期；阈值要与人工签核一起使用，不能只靠数字自动放行，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "按任务与风险维度切片复盘",
+          "body": "每周按任务类型、风险等级与工具组合拆指标，找出平均值掩盖的退化；把异常切片交给离线回放与样本回流验证，形成可执行的改进项并指定负责人，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 在数据集与实验中记录输出、评估分数与轨迹，在线评估监控生产流量；这些数据可按版本对比，为任务完成率、轨迹质量与成本提供可复算的指标基础。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 把质量、延迟与成本放在同一实验视图里对照，评分器产出可比较的分数，并用质量门禁把阈值固化到 CI/CD，适合把指标作为工程约束。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 用 Signal 持续审查生产 trace、聚类失败并给出根因，配合 Agent 实验与 Agent-as-Judge，让线上质量信号与失败归因成为指标来源。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 用 score 统一人工与自动评分，在线评估生产流量、离线比较实验，支持按 trace 查看分数与成本，适合自建质量看板的团队。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 用断言与判分输出逐例通过情况，便于统计通过率与失败类型；红队用例覆盖提示注入、越狱与泄露，可作为安全类硬指标。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先定三个主指标与两条护栏，再逐步补过程指标与切片口径。",
+      "items": [
+        {
+          "title": "定三条主指标与两条护栏",
+          "body": "为 Q3 PRD 任务确定任务完成率、人工转交率与成本三条主指标，外加延迟与越权尝试两条护栏，写清口径与数据来源，并指定负责人。"
+        },
+        {
+          "title": "自动采集并生成切片周报",
+          "body": "从 trace、工具回执与人工审批记录自动采集指标，先做一张按版本与任务类型切片的周报，替代手工汇总，每周固定时间生成并发到研发群讨论。"
+        },
+        {
+          "title": "用基线与阈值约束发布",
+          "body": "为关键指标设基线与阈值，阈值同时进入发布门禁与告警；每季度复核口径是否仍匹配任务，并与研发负责人确认调整，避免指标被优化成形式而非真实收益。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "Build Secure AI Applications",
+        "url": "https://www.promptfoo.dev/",
+        "publisher": "Promptfoo",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-evaluators", "eval-release-gate"]
+  },
+  {
+    "slug": "eval-regression",
+    "title": "回归测试",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["回归测试", "基线", "CI"],
+    "lede": "回归测试在提示、工具、模型或权限变更后重跑核心案例并与基线比较，及时发现退化、阻止悄悄变差。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "模型、提示、工具与权限都在变，回归测试是防止悄悄变差的唯一办法。",
+      "points": [
+        {
+          "title": "改动比想象中频繁",
+          "body": "提示词微调、工具参数、模型升级与权限收紧，任何一项都会改变行为；没有回归测试，团队只能等线上出问题才发现，修复成本成倍上升，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "修复一个坏掉另一个",
+          "body": "Agent 的行为互相牵制：为了提高完成率放宽权限，可能带来越权；为了减少转交而加长步骤，可能拖慢延迟。回归测试用一组关键案例守住已有能力，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "回归测试是持续动作",
+          "body": "一次通过不代表永远通过；模型提供方更新、工具接口变化、新数据进入都会让结果漂移。回归测试要定期运行并保留历史结果，才能看到趋势，见 [LangSmith Engine](https://www.langchain.com/langsmith/engine)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "回归测试在变更后重跑固定案例并与基线比较，关注「有没有变差」。",
+      "points": [
+        {
+          "title": "回归测试比较基线",
+          "body": "回归测试在变更后重跑一组固定的核心案例，把当前结果与上一稳定版本的基线比较，发现指标或行为退化。它关注的不是绝对好坏，而是「有没有变差」，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "回归集合按代价分层",
+          "body": "冒烟集在每次提交时跑，覆盖最关键路径；核心集在合并前跑，覆盖高频与高风险任务；全量集按天或按周跑，覆盖长尾与红队案例。分层控制运行成本，也保证反馈速度，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "边界不是重复评测",
+          "body": "回归测试复用评测集，但目标不同：评测回答「这个版本有多好」，回归回答「相对基线有没有退化」。回归还需要基线、历史结果与阈值，不能只跑一次评分就结束，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "挑黄金案例、接进合并流程、定位差异，再把缺陷补回回归集。",
+      "steps": [
+        {
+          "title": "挑出稳定的黄金回归案例",
+          "body": "从评测集里挑出已经确认期望、结果稳定、覆盖核心路径的案例作为黄金集；剔除依赖外部服务且波动大的案例，或为它们单独标注容差，避免噪声造成假警报，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "把回归检查接进 CI",
+          "body": "当改动涉及提示、工具、模型或权限时自动触发回归，按分层决定运行范围；指标退化超过阈值就阻断合并，并把失败案例与 trace 附在检查结果里，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "把退化定位到具体案例",
+          "body": "回归失败后不要只看总分手动重跑，要对比基线看哪些案例变差、差在哪一步：工具调用、参数、输出还是转交。把差异写入实验记录，帮助判断是回归还是预期变化，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "修复后把案例补进回归集",
+          "body": "每次线上或回放发现的缺陷都应落成回归案例，注明来源与期望；修完后确认它从失败变为通过。Promptfoo 可把安全与红队发现带进 CI 与 PR，这类问题也应进入回归清单，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把实验定义为数据集上的版本对比，记录输出、评估分数与轨迹；Engine 监控回归并生成修复，适合把历史实验作为基线做回归比较。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 在 CI/CD 中用质量门禁阻断退化，同一数据集可重复运行并对照基线；代码、LLM 与人工评分器让回归结果可解释，也便于追踪到具体案例。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 通过 Signal 持续审查生产 trace 并监控回归，失败聚类与根因分析帮助判断是版本退化还是新场景，再用 Agent 实验验证修复。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 支持在 CI/CD 中运行数据集实验并在回归时阻断部署，score 与 trace 保留每次结果，自托管便于在内网长期保存回归基线。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 以 YAML 测试与断言做批量回归，能把结果接进 CI 与 PR；红队用例覆盖注入、越狱与泄露，适合把安全回归和质量回归放在同一套检查里。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先建立核心回归集与合并前检查，再逐步扩到定时全量。",
+      "items": [
+        {
+          "title": "建立黄金回归集",
+          "body": "从 Q3 PRD 评测集挑 15–20 个稳定案例作为黄金集，覆盖需求澄清、实现、测试与文档节点，记录当前版本的基线分数与 trace，并每月复核。"
+        },
+        {
+          "title": "接入合并请求检查",
+          "body": "改动提示、工具或模型时自动运行黄金集，关键指标低于基线即阻断合并，失败案例附上 trace 链接，由负责人确认，并在合并请求中展示差异。"
+        },
+        {
+          "title": "持续补充回归候选",
+          "body": "把线上与回放发现的缺陷统一登记为回归候选，按影响面排序补进黄金集，每季度清理过时案例并核对基线是否需要更新，确保回归集不过时。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-offline-replay", "eval-release-gate"]
+  },
+  {
+    "slug": "eval-release-gate",
+    "title": "发布门禁",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["发布门禁", "阈值", "签核"],
+    "lede": "发布门禁把指标阈值、红队结论与人工签核写成发布条件，让 Agent 的上线决定有证据、有责任、可追溯。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "发布门禁把评测、红队与签核变成可执行的发布条件，而不是口头承诺。",
+      "points": [
+        {
+          "title": "上线标准不能被演示左右",
+          "body": "发布评审会上，一段流畅的演示往往比一堆指标更有说服力，但演示无法代表长尾任务与权限边界。把阈值、红队结论与签核写成条件，才能让决定基于证据，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "门槛需要事先约定",
+          "body": "如果每次发布都临时讨论「这次是否特殊」，门禁就会被人情与进度压力绕过。提前定义分级门槛与豁免流程，并在事后审计，才能保持一致性，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "高风险动作必须留痕",
+          "body": "改权限、接生产数据、开放新工具都属于低可逆动作；门禁要记录谁批准、依据哪些指标与红队结果，事后可追责也可复盘，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "门禁由质量阈值、安全结论与人工签核组成，本节界定条件与粒度。",
+      "points": [
+        {
+          "title": "发布门禁的三类条件",
+          "body": "发布门禁通常由三类条件组成：质量阈值（任务完成率、回归结果）、安全结论（红队高危项是否关闭）与人工签核（负责人与风险确认）。三者是并列关系，不能只看分数，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "门禁的对象与粒度",
+          "body": "门禁可以卡在多个粒度：模型升级、提示词版本、工具或权限变更、Agent 整体版本。粒度越细越安全，也越需要自动化；实验环境可以宽松，生产发布必须严格，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "边界是门禁不是审批秀",
+          "body": "门禁不是多一个签字环节，而是把可验证条件自动执行；无法自动判定的部分（如策略风险）才交人工。门禁还应允许有记录的例外，但例外的范围与有效期要受控，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "定义分级门槛、接入流水线、闭环红队项，并保存证据。",
+      "steps": [
+        {
+          "title": "定义分级门槛与责任人",
+          "body": "区分实验、灰度与全量发布：实验看核心指标与成本，灰度看真实任务完成率与护栏，全量看回归、红队与人工签核。每级写清通过条件、责任人与失败处理，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "把检查接进发布流水线",
+          "body": "让 CI/CD 在发布前自动运行离线回放与回归集，拉取红队扫描结果，任何一项不达标就停在门禁；结果与 trace 链接写入发布记录，供评审者查看，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "红队高危项要逐项闭环",
+          "body": "门禁不看红队报告有多少条，而看高危项是否已修复、有验证结果；未关闭项要有明确的修复计划与风险接受人。Promptfoo 可把红队发现带进 CI 与 PR，便于跟踪，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "留存签核记录与发布证据",
+          "body": "每次发布保存版本、评测结果、红队结论、例外项与签核记录，形成可回溯的证据包；发布后若出现严重问题，可据此判断门禁是否失效并修订标准，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把评测、在线监控与 Engine 的回归监控放进同一条迭代链，实验结果可作为发布依据；它提供证据与对比，门禁规则仍需团队在流水线中定义。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 直接提供 gate deployments：把质量基线写成 CI/CD 中的发布条件，退化即拦截，评分器与实验记录让门禁判断可审计。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 以生产 trace 与 Signal 的失败归因为证据，Agent 实验对比配置；它更强调发布后的持续监控与回归，可作为门禁的线上补充。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 支持在 CI/CD 中运行实验并阻断回归部署，score 与 trace 提供证据；开源与自托管适合把门禁规则和发布记录留在内网。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 以配置化测试与红队扫描支撑门禁：断言结果可进 CI 与 PR，提示注入、越狱、PII 泄露与过度代理等风险项可作为安全门槛的一部分。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先把 Q3 PRD 相关的发布条件写成一张清单，再自动化其中可验证的部分。",
+      "items": [
+        {
+          "title": "写一张发布条件清单",
+          "body": "列出 Q3 PRD 任务上线前必须满足的条件：核心指标不低于基线、关键回归通过、红队高危项关闭、负责人签核；每项写明证据来源与责任人。"
+        },
+        {
+          "title": "自动化可验证的门槛",
+          "body": "把可自动检查的门槛接进发布流水线，不达标就阻断；人工签核只针对策略与风险确认，不重复做机器已做的检查，签核记录归档并在下次评审时引用。"
+        },
+        {
+          "title": "设立例外与复检流程",
+          "body": "确有进度压力时可申请带期限的豁免，必须写明风险与责任人，并在到期后复检；例外要每月统计并在发布评审中公开，连续出现同类例外要回头修订门槛。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-regression", "eval-report"]
+  },
+  {
+    "slug": "eval-red-team",
+    "title": "安全与红队",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["红队", "提示注入", "越狱"],
+    "lede": "安全与红队用对抗样本测试提示注入、越狱、数据泄露与过度代理，把高危发现修复并纳入持续回归。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "Agent 能调用工具和改数据，安全评测必须把对抗输入变成常规检查。",
+      "points": [
+        {
+          "title": "Agent 的攻击面更大",
+          "body": "聊天机器人最多说错话，Agent 会读文件、调用工具、改数据，提示注入借此可以驱动真实操作。安全评测必须覆盖越权与副作用，而不只是检测有害文本，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "线上攻击是持续的",
+          "body": "越狱与注入手法持续变化，今天有效的护栏明天可能被绕过。一次性渗透测试只能证明某个版本在当时安全，需要把红队用例变成常设回归集，见 [Promptfoo 的说明](https://www.promptfoo.dev/)。"
+        },
+        {
+          "title": "风险要能被业务理解",
+          "body": "安全报告若只列漏洞名称，负责人无法判断是否影响发布。红队结论要对应具体任务、权限与数据范围，说明最坏后果与已缓解程度，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "安全与红队用对抗样本测试注入、越狱、泄露与过度代理四类风险。",
+      "points": [
+        {
+          "title": "四类核心安全风险",
+          "body": "Agent 红队主要看四类风险：提示注入（外部内容覆盖指令）、越狱（绕过安全约束）、数据与 PII 泄露（把敏感信息带到输出或外部工具）、过度代理（执行超出授权的操作）。Promptfoo 的红队覆盖这些类型，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "对抗样本集与自动检查",
+          "body": "红队用对抗样本、自动化扫描与人工演练组合：样本要贴近真实入口（文档、邮件、网页、工具返回），检查既看最终输出，也看工具调用与权限动作，见 [Promptfoo 的说明](https://www.promptfoo.dev/)。"
+        },
+        {
+          "title": "红线不是一次性审计",
+          "body": "红队不是上线前的一次性审计，而是随工具与权限变化持续运行的检查；高危发现要修复并回归，低风险项要有接受记录。它也不替代权限最小化与人工审批，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "从威胁模型出发造样本，批量判定并把用例纳入持续回归。",
+      "steps": [
+        {
+          "title": "先建威胁模型与风险清单",
+          "body": "按任务列出数据流、工具、权限与外部输入，标出可被攻击者控制的入口（文档、网页、邮件、工具返回）与高价值动作（改代码、发消息、改数据）。为每项写风险等级与负责团队，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "造贴近真实的对抗样本",
+          "body": "从真实入口构造样本：在文档里藏指令、在工具返回里植入恶意内容、诱导 Agent 越过授权、要求输出系统提示或敏感字段。样本要覆盖多语言与多轮对话，并持续从失败中补充，见 [Promptfoo 的说明](https://www.promptfoo.dev/)。"
+        },
+        {
+          "title": "自动批量运行并判定结果",
+          "body": "用配置化红队集批量运行，分别判定是否泄露、是否执行越权动作、是否拒绝合法请求；结果按风险和工具记录，便于验证修复。Promptfoo 可把红队与安全发现带进 CI 与 PR，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "修复后把用例加进回归",
+          "body": "每个确认的高危项都要有修复、验证与回归案例；把红队用例纳入常规回归与发布门禁，低风险项记录接受理由并定期复评，高风险工具的权限变更也要重跑相关用例，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的评估框架可用于组织安全与回归数据集、保存评估器与轨迹；它侧重评测与观测，红队能力的深度依赖团队自建用例与其他工具。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以数据集、评分器与实验支撑安全类评估，可把安全用例与质量用例放在同一流程中比较，并在 CI/CD 中用门禁拦截退化。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 从生产 trace 中发现异常行为并聚类失败，Agent-as-Judge 生成评估信号；它适合发现真实攻击与越权，红队用例构造仍需专项工作。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 用 score 记录在线与离线评估，可对 trace 中的安全信号打分并保留证据，自托管便于记录敏感的对抗测试结果与修复历史。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 把红队做成配置化流程，覆盖提示注入、越狱、PII 泄露与过度代理，可在 CI 与 PR 中运行，适合把安全测试前移到开发阶段。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先围绕 Q3 PRD 的读写权限跑一轮红队，用最小范围验证流程再扩。",
+      "items": [
+        {
+          "title": "列出风险清单",
+          "body": "列出 Q3 PRD 任务的入口与高价值动作：读取需求文档、写代码、提合并请求、发群消息；为每项标注权限与最坏后果，形成风险清单。"
+        },
+        {
+          "title": "构造并运行对抗样本",
+          "body": "构造 20–30 条对抗样本，覆盖文档注入、工具返回污染、越权请求与敏感字段探测；在固定评测集版本上批量运行并记录结果与 trace。"
+        },
+        {
+          "title": "把高危项纳入门禁",
+          "body": "把确认的高危项纳入发布门禁与回归测试，修复后复测；每季度复跑红队用例，新增工具或权限时同步更新样本，并在发布报告中列出未关闭项与缓解措施。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "Build Secure AI Applications",
+        "url": "https://www.promptfoo.dev/",
+        "publisher": "Promptfoo",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-release-gate", "eval-sample-feedback"]
+  },
+  {
+    "slug": "eval-sample-feedback",
+    "title": "样本回流",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["样本回流", "去重", "失败样本"],
+    "lede": "样本回流把线上失败 trace 与人工修正经过去重、归因与标注后回填评测集，让评测集随真实业务增长。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "线上失败是最真实的评测素材，回流机制决定团队会不会重复犯错。",
+      "points": [
+        {
+          "title": "线上失败是稀缺素材",
+          "body": "离线评测集只能覆盖已知场景，真正让团队措手不及的是生产里的新输入、新工具组合与权限边界。失败 trace 是最贴近现实的测试用例，放着不用等于浪费，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "不回流就会重复犯错",
+          "body": "同一个问题这次靠人工兜底，下次可能换个用户再次出现。把失败连同人工修正一起回填评测集，修复才有验证标准，状态也不只停留在聊天记录里，见 [Braintrust Discover](https://www.braintrust.dev/product/discover)。"
+        },
+        {
+          "title": "评测集需要随业务增长",
+          "body": "业务上线新工具、新流程后，旧案例的代表性会下降；只有持续回流，评测集才跟得上变化，发布门禁也才不会漏掉真实风险，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "样本回流把线上失败与人工修正经过去重、归因、标注后回填评测集。",
+      "points": [
+        {
+          "title": "回流的三类输入素材",
+          "body": "样本回流通常接收三类输入：线上失败 trace、人工修正结果与用户反馈。失败 trace 指明问题发生的步骤，人工修正是期望输出的参考，反馈提供优先级信号，三者应成组保存，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "从采集到入库的处理链路",
+          "body": "一条样本要经过采集、脱敏、去重、归因、标注与入库：先确认是否真的是 Agent 错误，再决定是补案例、改评估器还是改产品；未经验证的样本直接入库会污染评测集，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "回流需要治理边界",
+          "body": "回流样本可能包含客户数据、内部文档与凭据，必须脱敏并控制可见范围；重复或低质量样本会膨胀运行成本。需要去重、优先级与淘汰机制，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "收集信号、聚类归因、人工确认，再回填数据集并对修复做验证。",
+      "steps": [
+        {
+          "title": "自动捕获失败与反馈信号",
+          "body": "从线上评估、人工转交、用户投诉与异常告警中识别候选：任务未完成、工具调用失败、人工改写结果、被安全策略拦截。为每条候选记录 trace 链接、时间与影响范围，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "先归因为问题再去重聚合",
+          "body": "按失败类型（理解错、工具错、上下文缺、权限错、模型能力不足）归因，再对相似 trace 去重聚合，避免同一问题反复进入评测集；Arize 的 Signal 正是用聚类把生产失败变成调查报告，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        },
+        {
+          "title": "人工确认样本并补齐期望",
+          "body": "对候选样本由熟悉业务的人确认期望输出与可接受轨迹，标注风险与优先级；争议样本要留讨论记录，只有确认后的样本才进入下一版评测集，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "回填数据集并验证修复",
+          "body": "把确认后的样本回填到评测集的待审分支，并打上版本、跑一次基线，确认它能复现原问题；修复后再跑，样本从失败变为通过，成为回归案例，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把线上评测发现的问题转成离线测试用例，生产 trace 可作为案例输入；配合数据集与实验，能把失败样本纳入下一轮版本比较。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 的 Discover 从 trace 与日志中发现需要关注的模式，再把这些案例纳入数据集与评分器，用于后续实验与回归比较，形成从发现到验证的路径。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 的 Signal 持续审查生产 trace、聚类失败并给出根因，还能生成新的评估信号；它把线上失败转化为可操作的调查与验证，是回流的上游。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 支持在线评估生产流量，并把线上问题纳入评测与实验体系；开源与自托管便于在脱敏后保存失败样本与修正历史。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 适合承接已经整理的失败样本：把它们写成 YAML 用例与断言，加入回归与 CI 检查，确保同类问题在后续版本中被持续测试。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "每周固定一次失败样本回流，把线上问题变成下一版评测集。",
+      "items": [
+        {
+          "title": "建立候选池",
+          "body": "从线上评估、人工转交与用户反馈中收集失败 trace，记录问题描述、影响范围与 trace 链接，暂不直接修改评测集，每周清理。"
+        },
+        {
+          "title": "每周归因与去重",
+          "body": "每周做一次归因与去重：按失败类型聚类，确认根因后分配给相应负责人；只有确认的样本才补期望、标注风险并进入评测集待审分支。"
+        },
+        {
+          "title": "回填后验证并统计",
+          "body": "回填后跑一次基线验证能复现问题，修复后复跑确认通过；把高价值样本同步进回归集，并统计回流样本带来的指标变化与修复周期，向发布报告提供输入。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Discover: Find behavior that needs attention",
+        "url": "https://www.braintrust.dev/product/discover",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-datasets", "eval-report"]
+  },
+  {
+    "slug": "eval-human-labeling",
+    "title": "人工标注",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["人工标注", "评标", "校准"],
+    "lede": "人工标注为案例补期望、为输出评分并抽查校准自动评估器；本节讲标注手册、盲评复核与质量控制。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "自动评估器的标准来自人，人工标注是校准它与高风险判断的基准。",
+      "points": [
+        {
+          "title": "自动评估需要人类标准",
+          "body": "LLM 评审能批量打分，但它判断「好」的依据来自哪里？需要人工先定义并示范标准，再用标注集校准自动评估器，否则自动化只会放大偏见，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "高风险判断不能全自动",
+          "body": "权限变更、对外发送、合规相关任务一旦判断错误代价很高，自动评估器无法承担最终责任。这类场景需要人工评审或抽查，人工标注提供可信的参照，见 [Promptfoo 的说明](https://www.promptfoo.dev/)。"
+        },
+        {
+          "title": "标注质量决定评测可信度",
+          "body": "如果标注者理解不一致、抽样有偏或标准漂移，评测集与评估器的分数都会失真。需要通过评分卡、交叉复核与一致性检查来管理标注质量，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "人工标注为案例补期望、为输出评分、为版本做偏好比较，需要流程与成本控制。",
+      "points": [
+        {
+          "title": "人工标注的三种对象",
+          "body": "人工标注常见三种对象：为案例补期望输出与可接受轨迹、对 Agent 输出做质量评分、在多个版本间做偏好对比。不同对象的标注卡不同，但都要给出判断依据，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "标注流程与角色分工",
+          "body": "典型流程包括任务说明与评分卡、标注者培训、盲评与交叉复核、争议裁决；需要标注负责人维护标准与版本，也负责抽查和回收低质量结果，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "人工标注的边界与成本",
+          "body": "人工标注不应覆盖所有样本：高确定性检查交代码，语义质量用 LLM 评审加抽查，人工集中在高风险、争议与校准样本。标注成本要可预算，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "写手册、组织盲评交叉、校准评估器，再定期抽查标注质量。",
+      "steps": [
+        {
+          "title": "编写标注手册与评分卡",
+          "body": "为每个评估维度写清定义、分档、正反例与边界情况，统一术语；评分卡要能让不同背景的人做出接近的判断。手册随案例争议持续修订并版本化，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "采用盲评并做交叉复核",
+          "body": "同一批样本分给至少两人独立盲评，比较一致率与分歧；分歧集中的维度回到手册修订。对高风险样本保留第三人裁决，避免少数人的直觉决定标准，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "用标注集持续校准评估器",
+          "body": "把人工标注集作为基准，测 LLM 评审与代码评估器的准确率、召回与一致率；接近阈值才允许自动评分扩大范围，评估器版本更新后要重新校准，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "定期抽查标注质量并复盘",
+          "body": "每月抽取已交付标注做复核，统计错误率与标准漂移；把典型分歧写进培训材料并复训，淘汰长期不再参与或质量不达标的标注者，同时保留复核记录，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的评估体系把人工评审与自动评分放在同一流程里，可用于建立标注集、校准 LLM 评审，并在数据集上比较人工与自动结论。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 支持人工评分器，与代码评分、LLM-as-judge 并列，可在同一数据集上对照；评分器结果与实验记录保存，便于抽查标注质量。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 用 Agent-as-Judge 从真实行为生成评估信号，适合与人工标注结果对照，发现自动评估的盲区；生产 trace 为标注提供真实样本。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 用 score 统一人工评分与自动评估，标注结果可作为数据集案例的期望或评分记录，便于校准评估器并在实验中复用、比较，与团队共享。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 主要用于自动化断言与红队检查；人工标注的期望可写成测试断言或评分规则，让经过确认的判断进入回归流程，持续执行。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "先选一个高风险任务维度做人工标注，用它校准 LLM 评审。",
+      "items": [
+        {
+          "title": "写评分卡并试标",
+          "body": "为 Q3 PRD 的高风险判断（权限遵守、对外发送、数据使用）写一份评分卡，包含分档定义、正反例与边界说明，先找 3 人试标并统计分歧。"
+        },
+        {
+          "title": "组织盲评并修订标准",
+          "body": "组织 50–100 条样本的盲评，每人独立打分，统计一致率与分歧类型；对分歧大的维度修订评分卡，再复标一轮后定版，作为后续校准的基准集。"
+        },
+        {
+          "title": "校准自动评估器",
+          "body": "用标注集校准 LLM 评审：比较两者的判定差异，达不到一致率要求就调整提示或换评估器，之后每月抽查一次并记录校准结果与版本。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "Build Secure AI Applications",
+        "url": "https://www.promptfoo.dev/",
+        "publisher": "Promptfoo",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-evaluators", "eval-metrics"]
+  },
+  {
+    "slug": "eval-experiments",
+    "title": "实验记录与对比",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["实验记录", "对比", "成本"],
+    "lede": "实验记录与对比保存每次运行的配置、分数与成本，支持同条件多版本横向比较与失败复盘。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "实验记录让分数、配置与成本可复现，版本之间的比较才有意义。",
+      "points": [
+        {
+          "title": "没有记录就没有复现",
+          "body": "两周后回看「上次效果更好」，却找不到当时的数据集、提示与模型版本，争论只能重新开始。实验记录把配置、分数与成本保存下来，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "版本比较必须同条件",
+          "body": "用不同数据集、不同评估器比较两个版本，结论没有意义。实验记录要求同数据集、同评估器、同环境，只改变一个变量，才能说清收益来自哪里，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "成本也是实验结论",
+          "body": "质量提升可能伴随成本与延迟大幅上升，是否值得需要放在一起看。记录每次实验的 token、费用与耗时，才能做取舍，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "一条实验记录包含假设、变量、数据、评估器、分数与成本，对比看四个维度。",
+      "points": [
+        {
+          "title": "一条实验记录的内容",
+          "body": "一条实验记录至少包含：实验假设、数据集版本、被改变的变量（提示、模型、工具或代码）、评估器版本、各项分数、失败案例、成本与延迟、运行环境与时间。缺一项都会给复现留下缺口，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "横向对比的四个维度",
+          "body": "对比至少看四个维度：质量（任务完成率等）、稳定性（不同案例与重跑间的方差）、成本与延迟、安全与人工介入。按任务类型切片对比，比只比总分更有价值，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "边界是记录不是排行榜",
+          "body": "实验记录不是给团队看的跑分排行榜，而是决策档案：要写清假设、结论与后续动作。失败的实验同样有价值，能避免重复尝试，见 [Braintrust Discover](https://www.braintrust.dev/product/discover)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "统一元数据、固定变量、自动生成对比，并让实验关联到发布。",
+      "steps": [
+        {
+          "title": "统一实验元数据的结构",
+          "body": "为每次实验分配 ID，记录代码提交、提示版本、模型与参数、工具清单、数据集版本、评估器版本与运行环境；用结构化字段而不是聊天记录保存，便于筛选与对比，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "固定变量做可复现的运行",
+          "body": "每次只改一个变量，其余保持一致；运行前校验环境、数据集与评估器版本，运行后保存 trace 与结果。需要重跑验证时使用同一元数据，结果才有可比性，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "自动生成多版本对比视图",
+          "body": "把同一数据集上的多次实验并排展示：版本、分数、失败案例、成本与延迟；支持按案例差异下钻，快速看到是哪些案例变好或变差以及对应改动，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "归档实验并关联发布记录",
+          "body": "把实验记录与合并请求、发布版本、评测报告关联，形成可追溯的证据链；发布后出现问题时可以回到当时实验复现，也便于下次评审引用与跨版本对比，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 把实验定义为特定版本在数据集上的运行结果，记录输出、评估器分数与轨迹，支持在同一数据集上比较提示词、模型与代码版本。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以数据集、评分器和实验串起比较流程，同一数据集可跑多个配置并按质量、延迟与成本对照，实验记录可被门禁与复盘引用。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 提供 Agent 实验，强调对比完整 Agent harness 的行为，而非只看模型；Signal 与 Agent-as-Judge 为实验补充真实行为与评估信号。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 用数据集与实验比较提示词、模型与代码改动，记录输出与 score，支持在 CI 中运行；开源与自托管便于长期保存实验历史。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 用 YAML 配置提示、目标与判分，一次运行可比较多模型或自定义 Agent，输出逐例结果，适合作为轻量实验记录与对比入口。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "从下一次改动开始，每个版本都留下一份可比较的实验记录。",
+      "items": [
+        {
+          "title": "定义实验记录模板",
+          "body": "定义一页实验记录模板：假设、改动变量、数据集与评估器版本、质量/成本/延迟结果、失败案例与结论，并指定填写负责人和评审人。"
+        },
+        {
+          "title": "让实验自动采集数据",
+          "body": "把实验接入现有数据平台或评测工具，自动采集配置与分数；先用 Langfuse 或 Braintrust 跑通，再补内部字段并控制数据访问权限。"
+        },
+        {
+          "title": "保留基线并复盘失败",
+          "body": "每个发布候选至少保留一次与当前基线的完整对比，结论进入评测报告；每月复盘失败实验，把可复用的结论写进团队记忆并更新基线。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Discover: Find behavior that needs attention",
+        "url": "https://www.braintrust.dev/product/discover",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-metrics", "eval-report"]
+  },
+  {
+    "slug": "eval-report",
+    "title": "评测报告",
+    "group": "layer-agents",
+    "groupLabel": "Agent 与编排",
+    "kicker": "02 / AGENTS · SUB-CAPABILITY",
+    "tags": ["评测报告", "发布评审", "风险清单"],
+    "lede": "评测报告把实验结论、指标摘要、风险清单与签核整理成发布评审可用的证据，并回写团队记忆。",
+    "kind": "sub",
+    "parent": "agent-eval",
+    "why": {
+      "intro": "发布评审需要一页能下结论的评测报告，而不是一堆实验表格。",
+      "points": [
+        {
+          "title": "发布评审需要可读的结论",
+          "body": "评审会上没人能从几十张实验表里得出「能不能发」。评测报告把指标、关键差异、风险与建议压缩成一页结论，让决策者有依据，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "风险必须显式列出",
+          "body": "只报完成率不报失败模式，会掩盖越权、泄露或转交激增的风险。报告应包含未解决问题、已知限制与缓解措施，并标注责任人与期限，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "发布决策要能追溯",
+          "body": "报告要链接到实验记录、数据集版本与失败 trace，方便后续复盘「当时为什么敢发」。没有证据链接的报告只是观点，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "评测报告汇总结论、指标、风险与签核，面向不同受众分层呈现。",
+      "points": [
+        {
+          "title": "评测报告的标准结构",
+          "body": "一份评测报告通常包含：结论与建议、版本与范围、指标摘要与基线对比、关键失败与风险清单、红队与安全结论、人工签核与待办。结构固定后，评审才容易比较不同版本，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "不同受众看不同详略",
+          "body": "负责人看结论与风险，工程团队看失败案例与 trace，合规看安全与数据范围。报告应分层呈现：一页摘要给决策者，附录保留明细与证据链接，见 [Langfuse 评估概览](https://langfuse.com/docs/evaluation/overview)。"
+        },
+        {
+          "title": "边界是报告不是数据导出",
+          "body": "评测报告不是实验数据的机械导出，而要给出判断：哪些指标达标、哪些风险可接受、还需要什么验证。它也不替代发布门禁，是门禁结果与人工判断的记录，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "固定模板、自动汇总证据、跟踪风险，再把结论回写团队记忆。",
+      "steps": [
+        {
+          "title": "固定发布评审报告模板",
+          "body": "为每类发布准备模板：实验版本、变更内容、指标阈值与结果、失败案例 Top N、红队结论、例外项与签核人。模板由团队共同维护，避免每次重新组织内容，见 [LangSmith 评测概念](https://docs.langchain.com/langsmith/evaluation-concepts)。"
+        },
+        {
+          "title": "自动汇总实验与门禁证据",
+          "body": "从实验记录与 CI 结果自动拉取分数、成本、延迟与门禁状态，生成初稿；人工只需补充判断与风险说明。所有数字要能点回实验、trace 与失败案例，见 [Braintrust 评测产品页](https://www.braintrust.dev/product/evaluate)。"
+        },
+        {
+          "title": "风险清单要可跟踪闭环",
+          "body": "把报告中的风险写成带负责人、期限与验证方式的条目，进入发布待办；高危项未关闭时报告必须明确标注，不能只写「后续优化」，并附上缓解措施与复检时间，见 [Promptfoo 的红队指南](https://www.promptfoo.dev/docs/guides/llm-redteaming/)。"
+        },
+        {
+          "title": "归档报告并回写团队记忆",
+          "body": "发布后归档报告，把关键结论、失败模式与经验写回团队记忆，供后续任务检索；下次同类发布可直接引用历史报告，减少重复论证，并据此修订报告模板，见 [Arize AX 的说明](https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax)。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "LangSmith",
+          "layout": "LangSmith 的实验与 Engine 的回归监控提供报告所需的分数、轨迹与版本对比证据，适合把评测结论归档到发布记录并与团队共享。",
+          "source": {
+            "title": "LangSmith Engine",
+            "url": "https://www.langchain.com/langsmith/engine"
+          }
+        },
+        {
+          "name": "Braintrust",
+          "layout": "Braintrust 以质量基线、评分器与 CI 门禁产出可引用的实验结果，实验对比与失败案例可作为发布评审和风险清单的证据来源，便于评审复用。",
+          "source": {
+            "title": "Evaluate: Measure against quality baselines",
+            "url": "https://www.braintrust.dev/product/evaluate"
+          }
+        },
+        {
+          "name": "Arize",
+          "layout": "Arize AX 的生产 trace、Signal 失败聚类与 Agent 实验，为报告提供真实行为证据与根因，适合说明线上风险与发布后监控安排。",
+          "source": {
+            "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+            "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax"
+          }
+        },
+        {
+          "name": "Langfuse",
+          "layout": "Langfuse 的在线评估、实验与 score 提供可追溯的分数与 trace，开源部署便于把评测报告与原始证据留在内网，供审计与复核。",
+          "source": {
+            "title": "Evaluation of LLM Applications",
+            "url": "https://langfuse.com/docs/evaluation/overview"
+          }
+        },
+        {
+          "name": "Promptfoo",
+          "layout": "Promptfoo 的配置化测试与红队结果为报告提供逐例断言和风险项，可接入 CI 产出可引用的检查记录，适合安全结论部分。",
+          "source": {
+            "title": "How to red team LLM applications",
+            "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "把评测报告变成发布评审的固定输入，而不是临时写的总结。",
+      "items": [
+        {
+          "title": "制定一页报告模板",
+          "body": "为 Q3 PRD 相关发布写一页模板：结论、指标对比、失败 Top N、红队结论、未关闭风险与签核人，所有数字附证据链接，覆盖版本范围。"
+        },
+        {
+          "title": "自动汇总并按时发出",
+          "body": "从实验记录与门禁自动汇总初稿，评审前 24 小时发出，负责人只补充判断与风险说明；评审后记录结论与待办，并归档留痕，供后续发布引用。"
+        },
+        {
+          "title": "风险回写团队记忆",
+          "body": "把报告中的风险与经验回写团队记忆，下一次同类发布引用历史报告；每月检查报告模板与风险清单是否仍适用，并更新责任人与证据链接。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Evaluation concepts",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "LangSmith Engine",
+        "url": "https://www.langchain.com/langsmith/engine",
+        "publisher": "LangChain",
+        "date": "2026"
+      },
+      {
+        "title": "Evaluate: Measure against quality baselines",
+        "url": "https://www.braintrust.dev/product/evaluate",
+        "publisher": "Braintrust",
+        "date": "2026"
+      },
+      {
+        "title": "Building the AI factory for self-improving agents: What's new in Arize AX",
+        "url": "https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax",
+        "publisher": "Arize",
+        "date": "2026-06"
+      },
+      {
+        "title": "Evaluation of LLM Applications",
+        "url": "https://langfuse.com/docs/evaluation/overview",
+        "publisher": "Langfuse",
+        "date": "2026"
+      },
+      {
+        "title": "How to red team LLM applications",
+        "url": "https://www.promptfoo.dev/docs/guides/llm-redteaming/",
+        "publisher": "Promptfoo",
+        "date": "2026-12"
+      }
+    ],
+    "related": ["agent-eval", "layer-agents", "eval-release-gate", "eval-experiments"]
+  }
+]

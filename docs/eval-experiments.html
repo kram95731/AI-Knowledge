@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验记录与对比 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="实验记录与对比保存每次运行的配置、分数与成本，支持同条件多版本横向比较与失败复盘。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">实验记录与对比</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>实验记录与对比</h1>
+    <p class="lede">实验记录与对比保存每次运行的配置、分数与成本，支持同条件多版本横向比较与失败复盘。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">实验记录</span><span class="tag">对比</span><span class="tag">成本</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>实验记录让分数、配置与成本可复现，版本之间的比较才有意义。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>没有记录就没有复现</h3>
+          <p>两周后回看「上次效果更好」，却找不到当时的数据集、提示与模型版本，争论只能重新开始。实验记录把配置、分数与成本保存下来，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>版本比较必须同条件</h3>
+          <p>用不同数据集、不同评估器比较两个版本，结论没有意义。实验记录要求同数据集、同评估器、同环境，只改变一个变量，才能说清收益来自哪里，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>成本也是实验结论</h3>
+          <p>质量提升可能伴随成本与延迟大幅上升，是否值得需要放在一起看。记录每次实验的 token、费用与耗时，才能做取舍，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>一条实验记录包含假设、变量、数据、评估器、分数与成本，对比看四个维度。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>一条实验记录的内容</h3>
+          <p>一条实验记录至少包含：实验假设、数据集版本、被改变的变量（提示、模型、工具或代码）、评估器版本、各项分数、失败案例、成本与延迟、运行环境与时间。缺一项都会给复现留下缺口，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>横向对比的四个维度</h3>
+          <p>对比至少看四个维度：质量（任务完成率等）、稳定性（不同案例与重跑间的方差）、成本与延迟、安全与人工介入。按任务类型切片对比，比只比总分更有价值，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>边界是记录不是排行榜</h3>
+          <p>实验记录不是给团队看的跑分排行榜，而是决策档案：要写清假设、结论与后续动作。失败的实验同样有价值，能避免重复尝试，见 <a href="https://www.braintrust.dev/product/discover" target="_blank" rel="noopener noreferrer">Braintrust Discover</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>统一元数据、固定变量、自动生成对比，并让实验关联到发布。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>统一实验元数据的结构</h3>
+          <p>为每次实验分配 ID，记录代码提交、提示版本、模型与参数、工具清单、数据集版本、评估器版本与运行环境；用结构化字段而不是聊天记录保存，便于筛选与对比，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>固定变量做可复现的运行</h3>
+          <p>每次只改一个变量，其余保持一致；运行前校验环境、数据集与评估器版本，运行后保存 trace 与结果。需要重跑验证时使用同一元数据，结果才有可比性，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>自动生成多版本对比视图</h3>
+          <p>把同一数据集上的多次实验并排展示：版本、分数、失败案例、成本与延迟；支持按案例差异下钻，快速看到是哪些案例变好或变差以及对应改动，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>归档实验并关联发布记录</h3>
+          <p>把实验记录与合并请求、发布版本、评测报告关联，形成可追溯的证据链；发布后出现问题时可以回到当时实验复现，也便于下次评审引用与跨版本对比，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 把实验定义为特定版本在数据集上的运行结果，记录输出、评估器分数与轨迹，支持在同一数据集上比较提示词、模型与代码版本。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 以数据集、评分器和实验串起比较流程，同一数据集可跑多个配置并按质量、延迟与成本对照，实验记录可被门禁与复盘引用。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 提供 Agent 实验，强调对比完整 Agent harness 的行为，而非只看模型；Signal 与 Agent-as-Judge 为实验补充真实行为与评估信号。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 用数据集与实验比较提示词、模型与代码改动，记录输出与 score，支持在 CI 中运行；开源与自托管便于长期保存实验历史。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 用 YAML 配置提示、目标与判分，一次运行可比较多模型或自定义 Agent，输出逐例结果，适合作为轻量实验记录与对比入口。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>从下一次改动开始，每个版本都留下一份可比较的实验记录。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>定义实验记录模板</h3>
+          <p>定义一页实验记录模板：假设、改动变量、数据集与评估器版本、质量/成本/延迟结果、失败案例与结论，并指定填写负责人和评审人。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>让实验自动采集数据</h3>
+          <p>把实验接入现有数据平台或评测工具，自动采集配置与分数；先用 Langfuse 或 Braintrust 跑通，再补内部字段并控制数据访问权限。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>保留基线并复盘失败</h3>
+          <p>每个发布候选至少保留一次与当前基线的完整对比，结论进入评测报告；每月复盘失败实验，把可复用的结论写进团队记忆并更新基线。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/discover" target="_blank" rel="noopener noreferrer">Discover: Find behavior that needs attention</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-metrics.html">质量指标</a><a href="eval-report.html">评测报告</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

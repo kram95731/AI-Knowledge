@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型服务 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="模型服务把权重变成稳定、可计量的推理接口，决定延迟、并发、成本与隔离。它位于算力之上、模型调用入口之下，是 Agent 真正调用模型的运行层。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-infra.html">基础设施</a><span class="sep">/</span>
+      <span class="current">模型服务</span>
+    </div>
+    <div class="eyebrow">BASE / INFRA · CAPABILITY</div>
+    <h1>模型服务</h1>
+    <p class="lede">模型服务把权重变成稳定、可计量的推理接口，决定延迟、并发、成本与隔离。它位于算力之上、模型调用入口之下，是 Agent 真正调用模型的运行层。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-infra.html">基础设施</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">推理服务</span><span class="tag">部署</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 把模型调用从单次问答变成多轮、可并发的长链路，服务层的延迟、成本与隔离一旦失控，Q3 迭代就会被排队拖垮。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>长链路放大延迟与成本</h3>
+          <p>Agent 一次任务会多次调用模型、工具与记忆，单次请求的长尾延迟会被逐步放大。Datadog 已把 LLM 与 Agent 调用的延迟、错误和 token 用量纳入同一观测面，说明服务层必须按任务而非按请求计量；没有端到端 SLO 与成本归属，扩容只能凭感觉，账单却会准确到达。<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog LLM Observability</a></p>
+        </li>
+        <li>
+          <h3>多模型与快迭代要求灰度</h3>
+          <p>模型版本、引擎与提示词都在快速迭代，服务层要能按流量比例灰度、按版本回滚，而不是整集群重启。Microsoft Foundry 把模型目录、Agent 运行时与企业治理放进一个平台，Bedrock AgentCore 则把运行时、会话与身份打包提供；选型时要确认这些能力能否接入内部发布流程。<a href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/" target="_blank" rel="noopener noreferrer">Microsoft Foundry</a><a href="https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/" target="_blank" rel="noopener noreferrer">AgentCore</a></p>
+        </li>
+        <li>
+          <h3>敏感数据要求私有与驻留</h3>
+          <p>代码、需求文档与团队记忆一旦进入模型调用，数据驻留、隔离与审计就成为硬约束。托管 API 适合通用任务，敏感场景需要私有部署或专用实例，并在服务层限制跨境与跨区调用。若服务层不记录模型版本、输入摘要与数据流向，事后既难证明合规，也难界定泄露责任；这比模型跑分更影响能否上线。<a href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/" target="_blank" rel="noopener noreferrer">Microsoft Foundry</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>模型服务是把训练好的权重变成稳定推理接口的运行层，覆盖引擎、部署形态、路由、弹性与计量，边界止于业务编排。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>引擎、运行时与接口</h3>
+          <p>服务层至少包含推理引擎、模型加载与版本管理、请求队列、路由与可观测接口。vLLM 以 PagedAttention 管理 KV cache、提升批处理吞吐，KServe 则在 Kubernetes 上提供推理路由、自动扩缩与灰度；两者一个解决单机引擎效率，一个解决集群级服务编排。评估时要把它们当作不同层次的能力，而非互相替代的产品。<a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener noreferrer">vLLM</a><a href="https://kserve.github.io/website/docs/install/kserve-install" target="_blank" rel="noopener noreferrer">KServe 文档</a></p>
+        </li>
+        <li>
+          <h3>三种部署形态的取舍</h3>
+          <p>托管 API 上线快、按量计费，适合通用模型与峰值流量；专用实例提供隔离与稳定吞吐，适合持续负载；私有部署满足数据驻留与网络约束，但需要自担运维。Microsoft Foundry 与 Bedrock AgentCore 把模型目录、运行时与治理打包，降低混合部署管理成本；关键是让同一请求能在三种形态间有规则路由。<a href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/" target="_blank" rel="noopener noreferrer">Foundry</a><a href="https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/" target="_blank" rel="noopener noreferrer">AgentCore</a></p>
+        </li>
+        <li>
+          <h3>服务层的交付物与边界</h3>
+          <p>这一层交付的是可调用的模型端点、明确的 SLO、配额与计量账单，以及可追溯的调用记录；它不决定检索内容、工具权限与业务流程，也不负责模型训练。NVIDIA Dynamo 把分布式推理的分离式预填充、路由与 KV 缓存做成框架，说明扩展能力应放在服务层；但 Agent 是否可执行某动作，仍要由编排与治理层判定。<a href="https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/" target="_blank" rel="noopener noreferrer">NVIDIA Dynamo</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>模型服务的关键，是把延迟、隔离、弹性和单位成本放在同一张表上比较。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先分清托管、自建与混合</h3>
+          <p>按数据敏感度、SLA 与调用规模决定：通用模型走托管 API，代码与团队记忆等敏感场景用私有部署或专用实例。Microsoft Foundry 与 Bedrock AgentCore 都在把模型目录、Agent 运行时和治理打包，选型时要看退出成本与数据驻留，而不只看模型数量。<a href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/" target="_blank" rel="noopener noreferrer">Microsoft Foundry</a></p>
+        </li>
+        <li>
+          <h3>推理引擎按负载特性选</h3>
+          <p>高并发在线服务优先看 vLLM、SGLang 的连续批处理与 KV 缓存；多框架、多模型混部可用 Triton；跨节点长上下文再考虑 Dynamo 的分离式预填充与解码。引擎不是越新越好，先测目标模型在真实输入长度下的吞吐与尾延迟，再决定替换与否。<a href="https://docs.vllm.ai/en/stable/getting_started/quickstart/" target="_blank" rel="noopener noreferrer">vLLM Quickstart</a></p>
+        </li>
+        <li>
+          <h3>用 SLO 驱动弹性与路由</h3>
+          <p>把首 token 延迟、token 间延迟、错误率与队列等待写成 SLO，再决定副本数、批处理窗口、降级模型与超时。KServe 这类推理平台把路由、自动扩缩与灰度写进 Kubernetes 控制器，适合内部平台复用；没有 SLO 的扩容只是在为峰值买单，也无法解释成本。<a href="https://kserve.github.io/website/docs/install/kserve-install" target="_blank" rel="noopener noreferrer">KServe Installation</a></p>
+        </li>
+        <li>
+          <h3>把用量、配额与审计接到服务层</h3>
+          <p>按团队、项目、任务计量 token 与 GPU 秒，设置预算和审批阈值，并保留调用链、模型版本与提示词版本。Agent 的每次工具调用都应可回溯到请求人和人工审批记录，否则 Q3 PRD 这类交付无法验证，也难以界定责任。<a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog LLM Observability</a></p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Foundry（原 Azure AI Foundry）把模型目录、Foundry Agent Service、托管运行时、持久记忆与企业治理放在一个平台，2025 年 Ignite 后支持多 Agent 工作流与任意框架。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/" target="_blank" rel="noopener noreferrer">What&#39;s new in Microsoft Foundry | October and November 2025 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Amazon Web Services</h3>
+            <p>Bedrock AgentCore 2025 年 10 月 GA，提供 Agent 运行时、会话与长期记忆、身份、网关与可观测性，模型无关，并与 AWS IAM、日志和审计体系衔接。</p>
+            <div class="vendor-source">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/" target="_blank" rel="noopener noreferrer">Amazon Bedrock AgentCore is now generally available ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Google</h3>
+            <p>Vertex AI 在 Next &#39;26 上升级为 Gemini Enterprise Agent Platform，保留模型选择、调优与 Agent 运行时，并加入 Agent Studio、A2A 编排与 Agent Identity。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/topics/google-cloud-next/welcome-to-google-cloud-next26" target="_blank" rel="noopener noreferrer">Welcome to Google Cloud Next26 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>NVIDIA</h3>
+            <p>NIM 提供优化过的推理微服务，Triton 负责多框架模型服务，Dynamo 处理分布式推理的分离式执行、路由与 KV 缓存；2025 年开源，兼容 vLLM、SGLang、TensorRT-LLM。</p>
+            <div class="vendor-source">来源：<a href="https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/" target="_blank" rel="noopener noreferrer">NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Fireworks AI</h3>
+            <p>以推理云服务企业客户，提供数百个开源模型的托管与专用部署、微调与强化学习；公司称日均处理超 10 万亿 token，2025 年 10 月完成 2.5 亿美元 C 轮融资。</p>
+            <div class="vendor-source">来源：<a href="https://fireworks.ai/blog/fireworks-ai-series-c-funding" target="_blank" rel="noopener noreferrer">Fireworks AI Series C: $250M Raised at a $4B Valuation ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>模型服务的价值不在接入更多模型，而在把延迟、成本与人审做成团队可用的默认能力。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>一个团队级推理入口，带配额与降级</h3>
+          <p>为内部研发团队提供统一入口：按项目分额度、按请求优先级路由、在故障时自动降级到备用模型；每次调用记录模型版本、输入摘要与 token 成本，财务和技术负责人可查。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把人工审批嵌进 Agent 运行时</h3>
+          <p>让 Q3 PRD 的变更申请、发布与回滚经过显式审批节点，审批结果写入会话与团队记忆；Agent 不能在未授权时跳过人工签核，运行时保留完整工具调用与审批证据。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>敏感数据的私有部署与数据驻留</h3>
+          <p>代码、需求文档与团队记忆只在私有或专用实例上处理，模型服务与向量索引同区域部署；对跨境调用设置白名单与脱敏规则，并在服务层记录数据流向供审计，模型下线时一并清理缓存与副本。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-oct-nov-2025/" target="_blank" rel="noopener noreferrer">What&#39;s new in Microsoft Foundry | October and November 2025</a><span class="src-meta">Microsoft Foundry Blog · 2025-12</span></li>
+        <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/" target="_blank" rel="noopener noreferrer">Amazon Bedrock AgentCore is now generally available</a><span class="src-meta">Amazon Web Services · 2025-10</span></li>
+        <li><a href="https://cloud.google.com/blog/topics/google-cloud-next/welcome-to-google-cloud-next26" target="_blank" rel="noopener noreferrer">Welcome to Google Cloud Next26</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/" target="_blank" rel="noopener noreferrer">NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models</a><span class="src-meta">NVIDIA · 2025-03</span></li>
+        <li><a href="https://fireworks.ai/blog/fireworks-ai-series-c-funding" target="_blank" rel="noopener noreferrer">Fireworks AI Series C: $250M Raised at a $4B Valuation</a><span class="src-meta">Fireworks AI · 2025-10</span></li>
+        <li><a href="https://docs.vllm.ai/en/stable/getting_started/quickstart/" target="_blank" rel="noopener noreferrer">vLLM Quickstart</a><span class="src-meta">vLLM · n.d.</span></li>
+        <li><a href="https://kserve.github.io/website/docs/install/kserve-install" target="_blank" rel="noopener noreferrer">KServe Installation</a><span class="src-meta">KServe · n.d.</span></li>
+        <li><a href="https://www.datadoghq.com/about/latest-news/press-releases/datadog-expands-llm-observability-with-new-capabilities-to-monitor-agentic-ai-accelerate-development-and-improve-model-performance/" target="_blank" rel="noopener noreferrer">Datadog Expands LLM Observability with New Capabilities to Monitor Agentic AI, Accelerate Development, and Improve Model Performance</a><span class="src-meta">Datadog · 2025-06</span></li>
+        <li><a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener noreferrer">Efficient Memory Management for Large Language Model Serving with PagedAttention</a><span class="src-meta">arXiv · 2023-09</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-infra.html">基础设施</a><a href="gpu-compute.html">GPU / 算力</a><a href="vector-database.html">向量数据库</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

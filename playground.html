@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 原生团队 · Playground｜两段未来演示，六层同屏</title>
+<meta name="description" content="AI 原生团队 Playground：前两张卡片用短片演示未来协作——从产品立项讨论会，到客户场景与需求讨论并交给 Agents 并行交付；另外两张卡片继续用六层同屏，拆解团队记忆与交付质检。">
+<meta name="theme-color" content="#ffffff">
+<style>
+  @font-face {
+    font-family: "Geist";
+    src: url("assets/fonts/geist-latin-wght-normal.BgDaEnEv.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Geist Mono";
+    src: url("assets/fonts/geist-mono-latin-400-normal.DTRLJnHl.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Geist Mono";
+    src: url("assets/fonts/geist-mono-latin-500-normal.YINYabwD.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f6f5f1;
+    --panel: #f5f4ef;
+    --panel-soft: #efeee8;
+    --stage: #efeee8;
+    --ink: #1e2124;
+    --ink-2: #3b3f43;
+    --muted: #636363;
+    --muted-2: #767676;
+    --line: #d8d6ce;
+    --line-2: #e7e5de;
+    --accent: #2b5945;
+    --accent-hover: #1f4334;
+    --accent-soft: #eef3f0;
+    --on-accent: #ffffff;
+    --font-sans: "Geist", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Geist Mono", "SFMono-Regular", Consolas, "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg); }
+  #playground { scroll-margin-top: 80px; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink-2);
+    font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  a { color: inherit; }
+  button, select { font: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  svg { display: block; }
+
+  /* ---------- topbar ---------- */
+  .topbar {
+    position: fixed; inset: 0 0 auto 0; height: 60px; z-index: 60;
+    display: flex; align-items: center;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { width: min(1440px, calc(100% - 64px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; flex: none; border-radius: 0; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ink); color: var(--bg); font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: -.03em;
+  }
+  .brand-name { color: var(--ink); font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  .brand-slash { color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  .brand-sub { color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+  .nav { display: flex; align-items: center; gap: 28px; }
+  .nav a { color: var(--muted); text-decoration: none; font-size: 13px; padding: 20px 0; transition: color .2s; }
+  .nav a:hover { color: var(--ink); }
+  .nav a.is-active { color: var(--accent); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex: none; }
+  .topbar-cta {
+    display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--accent);
+    border-radius: 0; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 500;
+    text-decoration: none; white-space: nowrap; transition: background .2s, border-color .2s;
+  }
+  .topbar-cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  /* ---------- page / hero ---------- */
+  .page { width: min(1440px, calc(100% - 64px)); margin: 0 auto; padding: 100px 0 0; }
+  .pg-hero { padding-bottom: 24px; border-bottom: 1px solid var(--ink); }
+  .pg-eyebrow { color: var(--accent); font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .pg-hero h1 {
+    margin: 12px 0 0; color: var(--ink); font-family: var(--font-sans); font-weight: 500;
+    font-size: clamp(42px, 5vw, 76px); line-height: 1.02; letter-spacing: -.045em;
+  }
+  .pg-hero h1 .muted { color: var(--ink); }
+  .pg-hero-lead { margin: 16px 0 0; max-width: 64ch; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  /* ---------- app / case tabs ---------- */
+  .pg-app { margin-top: 24px; }
+  .pg-case-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .pg-case-tab {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px 16px;
+    border: 1px solid var(--line); border-top: 3px solid transparent; border-radius: 0; background: var(--bg);
+    color: var(--ink-2); text-align: left; transition: border-color .2s, background .2s;
+  }
+  .pg-case-tab:hover { border-color: var(--muted-2); background: var(--bg-soft); }
+  .pg-case-tab.is-active { border-color: var(--line); border-top-color: var(--accent); background: var(--accent-soft); }
+  .pg-case-tab-meta { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; font-family: var(--font-mono); font-size: 10px; }
+  .pg-pill { padding: 2px 6px; border: 1px solid var(--line); border-radius: 0; color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .04em; white-space: nowrap; }
+  .pg-pill-accent { border-color: var(--accent); color: var(--accent); background: transparent; }
+  .pg-case-count { color: var(--muted); white-space: nowrap; }
+  .pg-case-tab-title { color: var(--ink); font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
+  .pg-case-tab.is-active .pg-case-tab-title { color: var(--ink); }
+
+  .pg-case-summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-top: 16px; padding: 2px 0 18px; border-bottom: 1px solid var(--line); }
+  .pg-case-summary-copy { min-width: 0; flex: 1; }
+  .pg-case-heading-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pg-case-heading-row h2 { margin: 0; color: var(--ink); font-family: var(--font-sans); font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -.02em; }
+  .pg-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pg-tag { padding: 2px 7px; border: 1px solid var(--line); border-radius: 0; color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .04em; }
+  .pg-case-summary-copy p { margin: 9px 0 0; max-width: 74ch; color: var(--muted); font-size: 15px; line-height: 1.65; }
+  .pg-case-summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; flex: none; }
+  .pg-btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid var(--ink); border-radius: 0;
+    background: transparent; color: var(--ink); font-size: 12px; transition: color .2s, background .2s, border-color .2s;
+  }
+  .pg-btn:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  .pg-btn svg { width: 14px; height: 14px; }
+  .pg-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .pg-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+
+  /* ---------- film / product kickoff ---------- */
+  .pg-film { margin-top: 22px; border: 1px solid var(--line); background: var(--bg); }
+  .pg-film-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 18px 22px 16px; border-bottom: 1px solid var(--line); }
+  .pg-film-eyebrow { color: var(--accent); font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  .pg-film-head h3 { margin: 8px 0 0; color: var(--ink); font-family: var(--font-sans); font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -.02em; }
+  .pg-film-meta { display: flex; flex: none; gap: 30px; }
+  .pg-film-stat b { display: block; color: var(--ink); font-family: var(--font-mono); font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .pg-film-stat span { display: block; margin-top: 5px; color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .02em; white-space: nowrap; }
+  .pg-film-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: stretch; }
+  .pg-film-stage { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #0f1512; }
+  .pg-film-stage video { width: 100%; height: 100%; display: block; object-fit: contain; background: #0f1512; }
+  .pg-film-play {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: 24px; border: 0; border-radius: 0; text-align: center; color: #fff;
+    background: linear-gradient(180deg, rgba(14, 20, 16, .18), rgba(14, 20, 16, .64));
+    transition: opacity .25s ease;
+  }
+  .pg-film-play:hover .pg-film-play-icon { transform: scale(1.05); }
+  .pg-film-play.is-hidden { opacity: 0; pointer-events: none; }
+  .pg-film-play-icon {
+    width: 74px; height: 74px; display: grid; place-items: center; border-radius: 50%;
+    background: #f7f6f1; color: var(--accent); box-shadow: 0 8px 32px rgba(0, 0, 0, .24);
+    transition: transform .2s ease;
+  }
+  .pg-film-play-icon svg { width: 28px; height: 28px; margin-left: 4px; }
+  .pg-film-play b { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+  .pg-film-play small { color: rgba(255, 255, 255, .7); font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; }
+  .pg-film-side { display: flex; flex-direction: column; min-width: 0; padding: 18px 16px 16px; border-left: 1px solid var(--line); background: var(--bg-soft); }
+  .pg-film-side-label { color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; }
+  .pg-film-chapters { display: flex; flex-direction: column; margin-top: 10px; }
+  .pg-film-chapter {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%;
+    padding: 11px 8px; border: 0; border-top: 1px solid var(--line-2); border-radius: 0;
+    background: transparent; color: var(--ink-2); text-align: left; font-family: var(--font-sans);
+    font-size: 13px; line-height: 1.35; transition: background .15s ease, color .15s ease;
+  }
+  .pg-film-chapter:hover { background: rgba(255, 255, 255, .78); color: var(--ink); }
+  .pg-film-chapter.is-active { background: var(--accent-soft); color: var(--accent); }
+  .pg-film-chapter .time { flex: none; color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .02em; }
+  .pg-film-chapter.is-active .time { color: var(--accent); }
+  .pg-film-side-note { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.65; }
+  .pg-film-side-note b { color: var(--ink); font-weight: 500; }
+
+  /* ---------- workspace ---------- */
+  .pg-workspace { margin-top: 24px; }
+  .pg-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .pg-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pg-segmented { display: inline-flex; padding: 0; border: 1px solid var(--line); border-radius: 0; background: var(--bg); overflow: hidden; }
+  .pg-seg-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0;
+    background: transparent; color: var(--muted); font-size: 12px; transition: background .15s, color .15s;
+  }
+  .pg-seg-btn:last-child { border-right: 0; }
+  .pg-seg-btn svg { width: 14px; height: 14px; }
+  .pg-seg-btn:hover { color: var(--ink); background: var(--bg-soft); }
+  .pg-seg-btn.is-active { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+  .pg-tool-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 0;
+    background: var(--bg); color: var(--ink-2); font-size: 12px; transition: border-color .2s, color .2s, background .2s;
+  }
+  .pg-tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .pg-tool-btn svg { width: 14px; height: 14px; }
+
+  .pg-grid { display: grid; gap: 16px; }
+  .pg-grid[data-layout="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pg-grid[data-layout="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pg-grid[data-layout="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pg-grid[data-layout="2"] .pg-slot:nth-child(n+3),
+  .pg-grid[data-layout="3"] .pg-slot:nth-child(4) { display: none; }
+
+  .pg-slot {
+    display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line);
+    border-radius: 0; background: var(--bg); box-shadow: inset 0 2px 0 0 var(--brand);
+  }
+  .pg-slot-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 46px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .pg-slot-model { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .pg-slot-logo {
+    width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 0; color: var(--brand);
+    background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent);
+  }
+  .pg-slot-logo svg { width: 15px; height: 15px; }
+  .pg-slot select {
+    width: 100%; appearance: none; -webkit-appearance: none; min-width: 0; padding: 6px 24px 6px 8px; border: 1px solid transparent;
+    border-radius: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 500; text-overflow: ellipsis; cursor: pointer;
+  }
+  .pg-slot select:hover { border-color: var(--line); background: var(--bg-soft); }
+  .pg-slot select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pg-slot select option { background: var(--bg); color: var(--ink); }
+  .pg-select-wrap { position: relative; flex: 1; min-width: 0; max-width: 310px; }
+  .pg-select-caret { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; pointer-events: none; color: var(--muted); }
+  .pg-slot-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+  .pg-icon-btn { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--muted); transition: color .15s, border-color .15s, background .15s; }
+  .pg-icon-btn:hover { border-color: var(--line); background: var(--bg-soft); color: var(--accent); }
+  .pg-icon-btn svg { width: 15px; height: 15px; }
+  .pg-slot-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--stage); cursor: zoom-in; }
+  .pg-slot-img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--stage); filter: saturate(.82) contrast(1.02); transition: filter .35s ease; }
+  .pg-slot-stage:hover .pg-slot-img { filter: saturate(1) contrast(1.02); }
+  .pg-grid.fit-cover .pg-slot-img { object-fit: cover; }
+  .pg-workspace-note { margin: 12px 0 0; color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .03em; }
+
+  /* ---------- lightbox ---------- */
+  .lightbox { position: fixed; inset: 0; z-index: 110; background: rgba(14,15,16,.92); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center; padding: 26px; }
+  .lightbox-inner { max-width: min(1500px, 94vw); width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #c9c8c2; font-family: var(--font-mono); font-size: 11px; }
+  .lightbox-bar b { color: #ffffff; font-weight: 500; }
+  .lightbox-close { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.28); border-radius: 0; background: rgba(255,255,255,.05); color: #ffffff; }
+  .lightbox-close:hover { border-color: var(--accent); background: rgba(255,255,255,.12); }
+  .lightbox-close svg { width: 15px; height: 15px; }
+  .lightbox-img { width: 100%; max-height: 82vh; object-fit: contain; border: 1px solid rgba(255,255,255,.22); border-radius: 0; background: #0b0c0d; }
+
+  /* ---------- icons ---------- */
+  .ico-stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .topbar-inner { width: calc(100% - 32px); }
+    .nav { display: none; }
+    .page { width: calc(100% - 32px); padding-top: 86px; }
+    .pg-case-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pg-case-summary { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .pg-case-summary-actions { flex-wrap: wrap; }
+    .pg-grid[data-layout="2"], .pg-grid[data-layout="3"], .pg-grid[data-layout="4"] { grid-template-columns: 1fr; }
+    .pg-film-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .pg-film-layout { grid-template-columns: 1fr; }
+    .pg-film-side { border-left: 0; border-top: 1px solid var(--line); }
+    .pg-film-chapters { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .topbar-cta { display: none; }
+    .brand-sub, .brand-slash { display: none; }
+    .pg-hero h1 { font-size: 40px; }
+    .pg-case-tabs { grid-template-columns: 1fr; }
+    .pg-film-head h3 { font-size: 20px; }
+    .pg-film-chapters { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="playground.html" class="is-active">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="#playground">查看案例</a>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="top">
+  <section class="pg-hero" aria-labelledby="heroTitle">
+    <div>
+      <div class="pg-eyebrow">AI-NATIVE TEAM · PLAYGROUND</div>
+      <h1 id="heroTitle">把 AI 原生团队，<br><span class="muted">摆在一起看。</span></h1>
+      <p class="pg-hero-lead">两段未来演示：第一张卡片从产品立项讨论会开始；第二张卡片从客户场景与需求讨论，走到 Agents 并行交付。另外两张卡片继续用六层同屏，拆解团队记忆与交付质检。</p>
+    </div>
+  </section>
+
+  <section class="pg-app" id="playground" aria-label="AI 原生团队 Playground">
+    <div class="pg-case-tabs" id="caseTabs" role="tablist" aria-label="案例"></div>
+
+    <div class="pg-case-summary">
+      <div class="pg-case-summary-copy">
+        <div class="pg-case-heading-row">
+          <h2 id="caseHeading">产品立项讨论会：人和人、人和 AI，怎么一起把产品想清楚</h2>
+          <div class="pg-tags" id="caseTags"></div>
+        </div>
+        <p id="caseCopy"></p>
+      </div>
+      <div class="pg-case-summary-actions">
+        <button class="pg-btn pg-btn-primary" id="watchFilm" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <span>播放未来演示</span>
+        </button>
+        <button class="pg-btn" id="copyPrompt" type="button">
+          <svg class="ico-stroke" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>
+          <span>复制案例设定</span>
+        </button>
+        <button class="pg-btn js-open-case" id="summaryOpenCase" type="button">
+          <svg class="ico-stroke" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          <span>打开六层全景</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="pg-film" id="filmSection" hidden aria-label="案例视频演示">
+      <div class="pg-film-head">
+        <div>
+          <div class="pg-film-eyebrow" id="filmEyebrow">FUTURE FILM / 01</div>
+          <h3 id="filmTitle">人和人讨论方向，人和 AI 推演后果。</h3>
+        </div>
+        <div class="pg-film-meta" id="filmMeta">
+          <div class="pg-film-stat"><b>01:40</b><span>完整演示</span></div>
+          <div class="pg-film-stat"><b>6 个章节</b><span>会前 → 会后</span></div>
+          <div class="pg-film-stat"><b>1080P</b><span>中文解说</span></div>
+        </div>
+      </div>
+      <div class="pg-film-layout">
+        <div class="pg-film-stage">
+          <video id="filmVideo" controls playsinline preload="metadata" poster="assets/video/product-initiation-poster.jpg" aria-label="产品立项讨论会未来演示">
+            <source id="filmSource" src="assets/video/product-initiation.mp4" type="video/mp4">
+            你的浏览器不支持 HTML5 视频播放，请直接打开 assets/video/ 下的视频文件。
+          </video>
+          <button class="pg-film-play" id="filmPlay" type="button" aria-label="播放未来演示">
+            <span class="pg-film-play-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            <b id="filmPlayLabel">播放未来演示</b>
+            <small id="filmPlayMeta">01:40 · 人 × 人 × AI · 产品立项讨论会</small>
+          </button>
+        </div>
+        <aside class="pg-film-side" aria-label="视频章节">
+          <div class="pg-film-side-label">章节 / CHAPTERS</div>
+          <div class="pg-film-chapters" id="filmChapters"></div>
+          <p class="pg-film-side-note" id="filmSideNote"><b>建议全屏观看。</b>会前一起想，会中一起推演，最后由人拍板，AI 把决定变成行动和记忆。视频里的每个阶段，都能在 Playground 六层视角里找到对应：入口、运行、上下文、连接、模型与治理。</p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="pg-workspace" id="workspace">
+      <div class="pg-toolbar">
+        <div class="pg-toolbar-group">
+          <div class="pg-segmented" role="group" aria-label="分屏数量">
+            <button class="pg-seg-btn" type="button" data-layout="2">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg><span>2 屏</span>
+            </button>
+            <button class="pg-seg-btn" type="button" data-layout="3">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4" width="5.5" height="16" rx="1.3"/><rect x="9.25" y="4" width="5.5" height="16" rx="1.3"/><rect x="16.5" y="4" width="5.5" height="16" rx="1.3"/></svg><span>3 屏</span>
+            </button>
+            <button class="pg-seg-btn" type="button" data-layout="4">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>4 屏</span>
+            </button>
+          </div>
+          <div class="pg-segmented" role="group" aria-label="画面适配">
+            <button class="pg-seg-btn" type="button" data-fit="contain" title="完整显示画面">
+              <svg class="ico-stroke" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10H6v4M16 10h2v4"/></svg><span>完整画面</span>
+            </button>
+            <button class="pg-seg-btn" type="button" data-fit="cover" title="铺满卡片，可能裁剪边缘">
+              <svg class="ico-stroke" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>铺满卡片</span>
+            </button>
+          </div>
+        </div>
+        <div class="pg-toolbar-group">
+          <button class="pg-tool-btn" type="button" id="shuffleBtn" title="随机换一屏">
+            <svg class="ico-stroke" viewBox="0 0 24 24"><path d="M4 7h3c4 0 6 10 10 10h3M17 4l3 3-3 3M20 17l-3 3 3 3M4 17h3c1.3 0 2.4-1 3.4-2.3M13.6 9.3C14.6 8 15.7 7 17 7h3"/></svg><span>随机换一屏</span>
+          </button>
+          <button class="pg-tool-btn" type="button" id="resetBtn" title="回到当前案例的推荐视图">
+            <svg class="ico-stroke" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2.2 8.2"/></svg><span>重置推荐</span>
+          </button>
+          <button class="pg-tool-btn js-open-case" type="button" title="打开六层全景">
+            <svg class="ico-stroke" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>案例全景</span>
+          </button>
+        </div>
+      </div>
+      <div class="pg-grid" id="grid" data-layout="2" aria-live="polite"></div>
+      <p class="pg-workspace-note">点击画面可放大 · 每屏可选择不同层 · 状态会同步到地址栏，方便分享同一组视角。</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar"><b id="lightboxTitle">案例全景</b><button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭"><svg class="ico-stroke" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <img class="lightbox-img" id="lightboxImg" alt="">
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const icons = {
+    entry: '<svg class="ico-stroke" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+    runtime: '<svg class="ico-stroke" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.7 6.7l3.2 3.2M17.3 6.7L14.2 9.9M6.7 17.3l3.2-3.2M17.3 17.3l-3.2-3.2"/></svg>',
+    context: '<svg class="ico-stroke" viewBox="0 0 24 24"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/></svg>',
+    connector: '<svg class="ico-stroke" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>',
+    model: '<svg class="ico-stroke" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/><circle cx="12" cy="12" r="2"/></svg>',
+    governance: '<svg class="ico-stroke" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+    caseflow: '<svg class="ico-stroke" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="6" rx="1.5"/><rect x="13" y="4" width="8" height="6" rx="1.5"/><rect x="3" y="14" width="8" height="6" rx="1.5"/><rect x="13" y="14" width="8" height="6" rx="1.5"/></svg>'
+  };
+
+  const layers = {
+    entry: { name: '协作入口层', img: 'assets/scenes/entry.jpg', color: '#2b5945' },
+    runtime: { name: 'Agent 运行时层', img: 'assets/scenes/runtime.jpg', color: '#3f6d59' },
+    context: { name: '上下文与记忆层', img: 'assets/scenes/context.jpg', color: '#5b6b5e' },
+    connector: { name: '连接与执行层', img: 'assets/scenes/connector.jpg', color: '#4f6574' },
+    model: { name: '模型与推理层', img: 'assets/scenes/model.jpg', color: '#3f566d' },
+    governance: { name: '治理与评测层', img: 'assets/scenes/governance.jpg', color: '#75534d' },
+    caseflow: { name: '案例全景', img: 'assets/scenes/caseflow.jpg', color: '#1e2124' }
+  };
+  const layerIds = Object.keys(layers);
+  const DEFAULT_CASE = 'kickoff';
+
+  const cases = {
+    kickoff: {
+      badge: '未来演示', badgeAccent: true, count: '1 分 40 秒', title: '产品立项讨论会', layout: 2,
+      heading: '产品立项讨论会：人和人、人和 AI，怎么一起把产品想清楚',
+      tags: ['未来协作', '人 × 人', '人 × AI', '从讨论到行动'],
+      copy: '一段 1 分 40 秒的未来演示：会前，人和 AI 各自把问题想一遍；会中，人和人讨论方向、人和 AI 推演后果；会后，决定变成任务，共识沉淀为团队记忆。',
+      prompt: '模拟一场未来的产品立项讨论会：产品负责人林岚、业务负责人周航、研发负责人陈工，与 AI 同事小艾、小析、小模同席。会前由 AI 汇总 18 份用户访谈、3 次失败复盘和上季度经营数据；会中人讨论方向、AI 提供证据并现场推演价值、成本与风险；最终由人拍板，AI 输出决策记录、行动项与复盘条件。原则：人做判断，AI 提供证据，AI 不替代签核。',
+      video: {
+        src: 'assets/video/product-initiation.mp4',
+        poster: 'assets/video/product-initiation-poster.jpg',
+        eyebrow: 'FUTURE FILM / 01',
+        title: '人和人讨论方向，人和 AI 推演后果。',
+        meta: [
+          { value: '01:40', label: '完整演示' },
+          { value: '6 个章节', label: '会前 → 会后' },
+          { value: '1080P', label: '中文解说' }
+        ],
+        overlayLabel: '播放未来演示',
+        overlayMeta: '01:40 · 人 × 人 × AI · 产品立项讨论会',
+        sideNote: '<b>建议全屏观看。</b>会前一起想，会中一起推演，最后由人拍板，AI 把决定变成行动和记忆。视频里的每个阶段，都能在 Playground 六层视角里找到对应：入口、运行、上下文、连接、模型与治理。',
+        chapters: [
+          { time: 10.5, label: '会前 · 带着 Context 来' },
+          { time: 22.9, label: '会中 · 人机同席' },
+          { time: 35.1, label: '推演 · 可比较的选择' },
+          { time: 46.1, label: '现场 · 当条件变了' },
+          { time: 61.5, label: '决策 · 人签字，AI 留痕' },
+          { time: 75.6, label: '会后 · 行动与记忆' }
+        ]
+      },
+      panels: ['entry', 'runtime', 'context', 'governance']
+    },
+    scenario: {
+      badge: '未来演示', badgeAccent: false, count: '1 分 57 秒', title: '客户场景与需求讨论', layout: 2,
+      heading: '客户场景与需求讨论：从一次对话，到 Agents 并行交付',
+      tags: ['客户共创', '产品需求', 'Agents 并行', '异常升级'],
+      copy: '一段 1 分 57 秒的未来演示：客户带着门店高峰排班场景来，人与 AI 一起把场景拆成可测试的产品需求、写进任务包，再分派 5 个 Agents 并行交付，当天验收。',
+      prompt: '模拟一场客户场景与需求讨论会：客户顾宁（区域运营总监）与产品林岚、研发陈工、AI 同事小艾同席，把「周末高峰门店排班」讲清楚；AI 把场景拆成可测试的需求和验收标准；人确认后，把需求拆成任务包，分派设计、前端、后端、数据、测试 5 个 Agents 并行交付；遇到数据缺口时 Agent 升级给人，人确认后继续；当天由客户和团队按验收标准验收。原则：客户定场景与边界，人定验收和取舍，Agents 并行执行，不猜测、不越权。',
+      video: {
+        src: 'assets/video/customer-scenario.mp4',
+        poster: 'assets/video/customer-scenario-poster.jpg',
+        eyebrow: 'FUTURE FILM / 02',
+        title: '客户带着场景来，从讨论到 Agents 并行交付。',
+        meta: [
+          { value: '01:57', label: '完整演示' },
+          { value: '6 个章节', label: '客户场景 → 验收' },
+          { value: '1080P', label: '多角色解说' }
+        ],
+        overlayLabel: '播放未来演示',
+        overlayMeta: '01:57 · 客户 × 团队 × Agents · 客户场景与需求讨论',
+        sideNote: '<b>建议全屏观看。</b>客户把场景讲清楚，人把边界和验收定清楚，Agents 把交付跑起来。视频里的每个阶段，都对应 Playground 六层视角中的协作入口、运行、上下文、连接、模型与治理。',
+        chapters: [
+          { time: 12.15, label: '客户场景 · 把现场讲清楚' },
+          { time: 31.49, label: '需求讨论 · 可测试的需求' },
+          { time: 49.41, label: '任务编排 · 交给 Agents' },
+          { time: 58.91, label: '并行交付 · 五条线同时推进' },
+          { time: 70.21, label: '异常升级 · 人接住' },
+          { time: 85.59, label: '集成验收 · 把交付变成可用' }
+        ]
+      },
+      panels: ['runtime', 'model', 'governance', 'connector']
+    },
+    context: {
+      badge: '上下文层', badgeAccent: false, count: '14 条需求', title: '团队记忆库', layout: 2,
+      heading: '团队记忆库：先取上下文，做完再写回',
+      tags: ['需求池', 'Skills', '引用可追溯'],
+      copy: '需求池 14 条、历史复盘 3 条、接口约束 5 项、PRD 模板 v2 先进入上下文；任务完成后，林岚修正的优先级口径、验收标准写回团队记忆，PRD 模板沉淀为 Skill。',
+      prompt: '任务：为 Q3 迭代 PRD 准备上下文。取需求池 14 条、历史复盘 3 条、接口约束 5 项、PRD 模板 v2；完成后把优先级口径和验收标准写回团队记忆，并沉淀为 Skill。',
+      panels: ['context', 'entry', 'runtime', 'governance']
+    },
+    governance: {
+      badge: '治理层', badgeAccent: false, count: '3 道门', title: '交付质检站', layout: 2,
+      heading: '交付质检站：从「能跑」到「敢用」',
+      tags: ['权限门禁', '评测集', '人审签核', '可回滚'],
+      copy: 'PRD 初稿依次通过权限门禁、评测集打分和陈工人审签核。越权写 Jira 被拦截，每次操作都留审计流水，发布前留快照，随时可以回滚。',
+      prompt: '任务：对 Q3 迭代 PRD 初稿做交付质检。检查权限、评测（PRD 完整性 / 接口一致性 / 验收标准 / 回归测试）、人工签核；越权写 Jira 要拦截，发布前留快照，支持回滚。',
+      panels: ['governance', 'runtime', 'connector', 'model']
+    }
+  };
+
+  const state = {
+    caseId: 'kickoff',
+    layout: 2,
+    panels: ['entry', 'runtime', 'context', 'governance'],
+    fit: 'contain',
+    lightbox: null
+  };
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const grid = $('#grid');
+  const tabsEl = $('#caseTabs');
+  const lightbox = $('#lightbox');
+  const lightboxImg = $('#lightboxImg');
+  const lightboxTitle = $('#lightboxTitle');
+  const workspaceEl = $('#workspace');
+  const filmSection = $('#filmSection');
+  const filmVideo = $('#filmVideo');
+  const filmSource = $('#filmSource');
+  const filmEyebrow = $('#filmEyebrow');
+  const filmTitle = $('#filmTitle');
+  const filmMeta = $('#filmMeta');
+  const filmSideNote = $('#filmSideNote');
+  const filmPlay = $('#filmPlay');
+  const filmPlayLabel = $('#filmPlayLabel');
+  const filmPlayMeta = $('#filmPlayMeta');
+  const filmChapters = $('#filmChapters');
+  const watchFilm = $('#watchFilm');
+  const summaryOpenCase = $('#summaryOpenCase');
+  const CASE_ALIASES = { prd: 'kickoff', runtime: 'scenario' };
+  let activeFilmCaseId = null;
+  let activeFilmVideo = null;
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function formatTime(seconds) {
+    const total = Math.max(0, Math.round(seconds));
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function normalizeCaseId(id) {
+    return CASE_ALIASES[id] || id;
+  }
+
+  function buildFilmChapters(video) {
+    if (!video) return;
+    filmChapters.innerHTML = video.chapters.map((chapter, index) => `
+      <button class="pg-film-chapter" type="button" data-time="${chapter.time}" data-index="${index}">
+        <span>${escapeHtml(chapter.label)}</span>
+        <span class="time">${formatTime(chapter.time)}</span>
+      </button>`).join('');
+  }
+
+  function updateFilmChapters(time, video = activeFilmVideo) {
+    if (!video) return;
+    let activeIndex = -1;
+    video.chapters.forEach((chapter, index) => {
+      if (time + 0.15 >= chapter.time) activeIndex = index;
+    });
+    $$('.pg-film-chapter', filmChapters).forEach((btn, index) => {
+      const active = index === activeIndex;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
+  function showFilmOverlay(label) {
+    filmPlay.classList.remove('is-hidden');
+    filmPlayLabel.textContent = label || '播放未来演示';
+  }
+
+  function hideFilmOverlay() {
+    filmPlay.classList.add('is-hidden');
+  }
+
+  function playFilm() {
+    const result = filmVideo.play();
+    if (result && typeof result.catch === 'function') result.catch(() => {});
+  }
+
+  function prepareFilm(c) {
+    if (!c.video) return;
+    const video = c.video;
+    if (activeFilmCaseId !== state.caseId) {
+      filmVideo.pause();
+      filmEyebrow.textContent = video.eyebrow;
+      filmTitle.textContent = video.title;
+      filmMeta.innerHTML = video.meta.map(item => `
+        <div class="pg-film-stat"><b>${escapeHtml(item.value)}</b><span>${escapeHtml(item.label)}</span></div>`).join('');
+      filmSideNote.innerHTML = video.sideNote;
+      filmPlayLabel.textContent = video.overlayLabel;
+      filmPlayMeta.textContent = video.overlayMeta;
+      filmVideo.setAttribute('aria-label', video.overlayMeta);
+      filmPlay.setAttribute('aria-label', video.overlayLabel);
+      filmSource.src = video.src;
+      filmVideo.poster = video.poster;
+      filmVideo.load();
+      showFilmOverlay(video.overlayLabel);
+      buildFilmChapters(video);
+      updateFilmChapters(0, video);
+      activeFilmCaseId = state.caseId;
+    }
+    activeFilmVideo = video;
+  }
+
+  // ---------------- build tabs ----------------
+  function buildTabs() {
+    tabsEl.innerHTML = Object.entries(cases).map(([id, c]) => `
+      <button class="pg-case-tab" type="button" role="tab" data-case="${id}" aria-selected="false">
+        <span class="pg-case-tab-meta">
+          <span class="pg-pill ${c.badgeAccent ? 'pg-pill-accent' : ''}">${escapeHtml(c.badge)}</span>
+          <span class="pg-case-count">${escapeHtml(c.count)}</span>
+        </span>
+        <span class="pg-case-tab-title">${escapeHtml(c.title)}</span>
+      </button>`).join('');
+  }
+
+  // ---------------- build slots ----------------
+  function buildSlots() {
+    grid.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const slot = document.createElement('article');
+      slot.className = 'pg-slot';
+      slot.dataset.slot = String(i);
+      slot.innerHTML = `
+        <div class="pg-slot-bar">
+          <div class="pg-slot-model">
+            <span class="pg-slot-logo"></span>
+            <div class="pg-select-wrap">
+              <select class="pg-slot-select" aria-label="选择第 ${i + 1} 屏的视图"></select>
+              <svg class="pg-select-caret ico-stroke" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+          <div class="pg-slot-actions">
+            <button class="pg-icon-btn" type="button" data-expand title="放大查看" aria-label="放大查看">
+              <svg class="ico-stroke" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="pg-slot-stage"><img class="pg-slot-img" alt=""></div>`;
+      const select = $('.pg-slot-select', slot);
+      select.innerHTML = layerIds.map(id => `<option value="${id}">${escapeHtml(layers[id].name)}</option>`).join('');
+      select.addEventListener('change', () => {
+        state.panels[i] = select.value;
+        renderSlot(i);
+        updateURL();
+      });
+      $('.pg-slot-stage', slot).addEventListener('click', () => {
+        const id = state.panels[i];
+        openLightbox(id);
+      });
+      $('[data-expand]', slot).addEventListener('click', () => {
+        const id = state.panels[i];
+        openLightbox(id);
+      });
+      grid.appendChild(slot);
+    }
+  }
+
+  function renderSlot(i) {
+    const slot = grid.querySelector(`[data-slot="${i}"]`);
+    if (!slot) return;
+    const id = state.panels[i] || 'entry';
+    const layer = layers[id] || layers.entry;
+    slot.style.setProperty('--brand', layer.color);
+    slot.querySelector('.pg-slot-logo').innerHTML = icons[id] || icons.entry;
+    const select = slot.querySelector('.pg-slot-select');
+    if (select.value !== id) select.value = id;
+    const img = slot.querySelector('.pg-slot-img');
+    if (!img.src.endsWith(layer.img)) {
+      img.src = layer.img;
+    }
+    img.alt = layer.name;
+  }
+
+  function renderSlots() {
+    for (let i = 0; i < 4; i++) renderSlot(i);
+  }
+
+  // ---------------- case summary & tabs ----------------
+  function renderCase() {
+    const c = cases[state.caseId] || cases[DEFAULT_CASE];
+    $$('.pg-case-tab', tabsEl).forEach(btn => {
+      const active = btn.dataset.case === state.caseId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    $('#caseHeading').textContent = c.heading;
+    $('#caseCopy').textContent = c.copy;
+    $('#caseTags').innerHTML = c.tags.map(t => `<span class="pg-tag">${escapeHtml(t)}</span>`).join('');
+    const hasFilm = Boolean(c.video);
+    filmSection.hidden = !hasFilm;
+    workspaceEl.hidden = hasFilm;
+    watchFilm.hidden = !hasFilm;
+    summaryOpenCase.hidden = hasFilm;
+    $('#copyPrompt').classList.toggle('pg-btn-primary', !hasFilm);
+    if (hasFilm) {
+      prepareFilm(c);
+      if (filmVideo.paused) {
+        const label = filmVideo.ended ? '重播演示' : filmVideo.currentTime > 0.1 ? '继续播放' : c.video.overlayLabel;
+        showFilmOverlay(label);
+      }
+    } else {
+      activeFilmVideo = null;
+      filmVideo.pause();
+    }
+  }
+
+  function applyCase(id, opts = {}) {
+    id = normalizeCaseId(id);
+    if (!cases[id]) id = DEFAULT_CASE;
+    state.caseId = id;
+    const c = cases[id];
+    const panels = (c.panels || []).slice(0, 4);
+    state.panels = panels.length === 4 ? panels : ['entry', 'runtime', 'context', 'governance'];
+    if (opts.resetLayout) state.layout = c.layout || 2;
+    renderCase();
+    renderSlots();
+    syncUI();
+    if (opts.url !== false) updateURL();
+  }
+
+  // ---------------- layout / fit / controls ----------------
+  function syncUI() {
+    grid.dataset.layout = String(state.layout);
+    $$('.pg-seg-btn[data-layout]').forEach(b => b.classList.toggle('is-active', Number(b.dataset.layout) === state.layout));
+    $$('.pg-seg-btn[data-fit]').forEach(b => b.classList.toggle('is-active', b.dataset.fit === state.fit));
+    grid.classList.toggle('fit-cover', state.fit === 'cover');
+  }
+
+  function setLayout(n) {
+    if (![2, 3, 4].includes(n)) return;
+    state.layout = n;
+    syncUI();
+    updateURL();
+  }
+
+  function setFit(fit) {
+    state.fit = fit === 'cover' ? 'cover' : 'contain';
+    syncUI();
+    updateURL();
+  }
+
+  function visibleSlotCount() {
+    return state.layout;
+  }
+
+  function shuffle() {
+    const count = visibleSlotCount();
+    const pool = layerIds.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    for (let i = 0; i < count; i++) {
+      state.panels[i] = pool[i];
+    }
+    renderSlots();
+    updateURL();
+  }
+
+  function reset() {
+    const c = cases[state.caseId] || cases[DEFAULT_CASE];
+    state.panels = c.panels.slice(0, 4);
+    state.layout = c.layout || 2;
+    state.fit = 'contain';
+    renderSlots();
+    syncUI();
+    updateURL();
+  }
+
+  // ---------------- URL state ----------------
+  function updateURL() {
+    const params = new URLSearchParams();
+    params.set('case', state.caseId);
+    params.set('layout', String(state.layout));
+    params.set('panels', state.panels.slice(0, 4).join(','));
+    if (state.fit === 'cover') params.set('fit', 'cover');
+    const url = new URL(window.location.href);
+    url.search = params.toString();
+    url.hash = window.location.hash;
+    try {
+      history.replaceState(null, '', url.toString());
+    } catch (e) {
+      /* file:// documents can reject history updates; state still works in-page */
+    }
+  }
+
+  function readURL() {
+    const params = new URLSearchParams(window.location.search);
+    const caseId = params.get('case');
+    const layout = Number(params.get('layout'));
+    const fit = params.get('fit');
+    const panels = params.get('panels');
+    const normalizedId = caseId ? normalizeCaseId(caseId) : null;
+    if (normalizedId && cases[normalizedId]) state.caseId = normalizedId;
+    const hasLayout = [2, 3, 4].includes(layout);
+    if (hasLayout) state.layout = layout;
+    if (fit === 'cover' || fit === 'contain') state.fit = fit;
+    if (panels) {
+      const ids = panels.split(',').slice(0, 4);
+      const valid = ids.map(id => layers[id] ? id : null);
+      while (valid.length < 4) valid.push('entry');
+      if (valid.every(Boolean)) state.panels = valid;
+    } else if (cases[state.caseId]) {
+      state.panels = cases[state.caseId].panels.slice(0, 4);
+      if (!hasLayout) state.layout = cases[state.caseId].layout || state.layout;
+    }
+  }
+
+  // ---------------- lightbox ----------------
+  function openLightbox(id) {
+    const layer = layers[id] || layers.entry;
+    lightboxImg.src = layer.img;
+    lightboxImg.alt = layer.name;
+    lightboxTitle.textContent = layer.name;
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    state.lightbox = id;
+  }
+  function closeLightbox() {
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    state.lightbox = null;
+  }
+
+  // ---------------- copy prompt ----------------
+  async function copyPrompt() {
+    const c = cases[state.caseId] || cases[DEFAULT_CASE];
+    const text = c.prompt;
+    const btn = $('#copyPrompt');
+    const label = btn.querySelector('span');
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+    label.textContent = ok ? '已复制 ✓' : '复制失败';
+    setTimeout(() => { label.textContent = '复制案例设定'; }, 1600);
+  }
+
+  // ---------------- events ----------------
+  tabsEl.addEventListener('click', e => {
+    const btn = e.target.closest('.pg-case-tab');
+    if (!btn) return;
+    applyCase(btn.dataset.case, { url: true });
+  });
+  $$('.pg-seg-btn[data-layout]').forEach(btn => btn.addEventListener('click', () => setLayout(Number(btn.dataset.layout))));
+  $$('.pg-seg-btn[data-fit]').forEach(btn => btn.addEventListener('click', () => setFit(btn.dataset.fit)));
+  $('#shuffleBtn').addEventListener('click', shuffle);
+  $('#resetBtn').addEventListener('click', reset);
+  $('#copyPrompt').addEventListener('click', copyPrompt);
+  $$('.js-open-case').forEach(btn => btn.addEventListener('click', () => openLightbox('caseflow')));
+  watchFilm.addEventListener('click', () => {
+    if (filmSection.hidden) return;
+    filmSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    playFilm();
+  });
+  filmPlay.addEventListener('click', playFilm);
+  filmVideo.addEventListener('play', hideFilmOverlay);
+  filmVideo.addEventListener('ended', () => showFilmOverlay('重播演示'));
+  filmVideo.addEventListener('timeupdate', () => updateFilmChapters(filmVideo.currentTime, activeFilmVideo));
+  filmChapters.addEventListener('click', e => {
+    const btn = e.target.closest('.pg-film-chapter');
+    if (!btn) return;
+    const time = Number(btn.dataset.time);
+    if (Number.isFinite(time)) filmVideo.currentTime = time;
+    updateFilmChapters(time, activeFilmVideo);
+    playFilm();
+  });
+  $('#lightboxClose').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!lightbox.hidden) closeLightbox();
+    }
+  });
+  // ---------------- init ----------------
+  buildTabs();
+  buildSlots();
+  readURL();
+  renderCase();
+  renderSlots();
+  syncUI();
+
+})();
+</script>
+</body>
+</html>

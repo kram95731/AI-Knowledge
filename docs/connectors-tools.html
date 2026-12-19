@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连接与工具 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="Agent 能做什么，取决于它能调用多少系统。这一层把 Jira、Git、飞书、测试平台等异构系统收成统一、可控的工具接口，让 Q3 PRD 的读写、同步和验证有稳定入口。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-governance.html">连接与治理</a><span class="sep">/</span>
+      <span class="current">连接与工具</span>
+    </div>
+    <div class="eyebrow">06 / CONNECT &amp; GOVERN · CAPABILITY</div>
+    <h1>连接与工具</h1>
+    <p class="lede">Agent 能做什么，取决于它能调用多少系统。这一层把 Jira、Git、飞书、测试平台等异构系统收成统一、可控的工具接口，让 Q3 PRD 的读写、同步和验证有稳定入口。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-governance.html">连接与治理</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">MCP</span><span class="tag">API</span><span class="tag">Jira</span><span class="tag">Git</span><span class="tag">飞书</span><span class="tag">测试平台</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>接入方式决定 Agent 的能力上限，也决定维护成本。点对点脚本越多，换模型、换入口、查故障就越难，先把工具接口标准化才有复用。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>点对点集成撑不起多模型</h3>
+          <p>同一个 Jira 动作，如果为每个模型、每个入口各写一套脚本，参数校验、重试和权限策略会各自漂移，换一个客户端就要重做。MCP 在 2025 年 12 月捐给 Agentic AI Foundation 后成为厂商中立标准，ChatGPT、Cursor、Gemini 与 Copilot 均已采用（<a href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Anthropic 公告</a>）。接口收敛到标准 Server，连接资产才可迁移。</p>
+        </li>
+        <li>
+          <h3>工具是新的攻击面</h3>
+          <p>工具返回的内容会被模型当作上下文，也可能夹带指令；权限过宽时，模型一个误判就能创建、关闭或删除真实对象。OWASP 在 LLM 应用风险清单中把提示注入与过度代理列在前列（<a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a>）。因此工具必须声明只读或写入、限定返回字段，写操作要有独立授权与幂等键（<a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener noreferrer">MCP 授权规范</a>）。</p>
+        </li>
+        <li>
+          <h3>没有写回就没有交付</h3>
+          <p>只在对话里生成结论，PRD 不会进入 Jira，缺陷不会变成工单，测试结果也不会回到流水线。连接器的价值是让 Agent 的动作落到研发系统并留下回执：谁发起、改了什么、结果如何。Copilot Studio 接入 MCP 时要求遵守 Power Platform 数据策略，说明企业接入从来不只是技术问题（<a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent" target="_blank" rel="noopener noreferrer">Copilot Studio</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>连接与工具是一种受控的能力出口：把异构系统的动作描述清楚、授权清楚、执行结果记录清楚，让 Agent 只看到被允许的边界。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>一个 Server，三类对象</h3>
+          <p>MCP Server 对外暴露 tools（可执行动作）、resources（可读上下文）和 prompts（可复用模板），并用 schema 描述入参与返回；客户端还可在运行时向人补问信息（<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP 规范</a>）。落到研发四件套，就是查需求、建缺陷、提 MR、发通知、跑用例这些被明确命名的小动作，而不是把整个 API 整体暴露。</p>
+        </li>
+        <li>
+          <h3>工具契约与写操作语义</h3>
+          <p>每个工具需要四样契约：用途与适用场景、入参 Schema 与必填项、只读或写入标记、失败时的返回约定。写操作还要带幂等键，避免超时重试造成重复建单。MuleSoft 把 API 转成 MCP 工具时沿用既有治理策略，Boomi 的网关把审计与可观测作为接入前提（<a href="https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/" target="_blank" rel="noopener noreferrer">Salesforce 公告</a>、<a href="https://boomi.com/platform/ai-gateway/" target="_blank" rel="noopener noreferrer">Boomi AI Gateway</a>）。</p>
+        </li>
+        <li>
+          <h3>交付物与不做的范围</h3>
+          <p>第一版交付 Jira、Git、飞书、测试平台四个 MCP Server，加动作清单、权限矩阵与调用回执规范，REST 适配只作兼容层。我们不做通用 iPaaS，不追求应用数量，也不替业务判断规则；衡量连接器是否合格，看任一动作能否被单独授权、回放、停用。这与 Zapier 以长尾应用覆盖为主的路线不同（<a href="https://docs.zapier.com/mcp/get-started/connect" target="_blank" rel="noopener noreferrer">Zapier MCP</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节说明：如何选协议、如何封装工具、如何控制权限，以及如何把写回做成可追溯的动作。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>把系统动作封装成有边界的工具</h3>
+          <p>不要把整个 API 当成一个工具丢给模型。按“读事实、查状态、发起变更、回写结果”拆成小动作，为每个动作写清用途、入参 Schema 和只读/写入标记，并限制返回字段。MCP 的核心对象就是 tools、resources、prompts 与 elicitation 等客户端能力（<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP 规范</a>）；边界越清楚，后面做审批和审计越容易。</p>
+        </li>
+        <li>
+          <h3>用 MCP 替代点对点脚本</h3>
+          <p>MCP 在 2025 年 12 月被捐给 Linux 基金会下的 Agentic AI Foundation，成为厂商中立的开放标准；官方称已有 10,000+ 活跃公开 Server，ChatGPT、Cursor、Gemini、Microsoft Copilot 等均已采用（<a href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Anthropic 公告</a>）。这意味着我们不必为每个模型写一套适配，优先接 MCP，再把 Jira、Git、飞书和测试平台包成标准 Server。</p>
+        </li>
+        <li>
+          <h3>接入前先过身份与授权</h3>
+          <p>连接器的风险主要在写权限。MCP 规范把授权拆到资源服务器与令牌受众，要求按授权服务器区分凭据；Copilot Studio 的 MCP 接入向导也提供 API Key、OAuth 2.0 动态客户端注册与手工配置，并受 Power Platform 数据策略约束（<a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener noreferrer">MCP 授权规范</a>、<a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent" target="_blank" rel="noopener noreferrer">Copilot Studio</a>）。默认策略应是：读操作按角色授权，写操作按工单临时授权，令牌短时有效。</p>
+        </li>
+        <li>
+          <h3>写回要幂等，也要留痕</h3>
+          <p>工具调用失败重试很常见，写操作必须带幂等键，避免重复建单、重复评论。每次写回同时记录调用者、Agent、模型、参数摘要与结果，供审计和回放；MuleSoft 在把 API 转为 MCP 工具时强调沿用治理策略，Flex Gateway 负责 MCP 通信的安全与标准化，Boomi 的 MCP 网关也把审计与可观测作为核心（<a href="https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/" target="_blank" rel="noopener noreferrer">Salesforce 公告</a>、<a href="https://boomi.com/platform/ai-gateway/" target="_blank" rel="noopener noreferrer">Boomi AI Gateway</a>）。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：围绕“连接器丰富度 + 企业治理”两条轴选取五家 2025–2026 年有明确 MCP/连接器动作的厂商；既含长尾 SaaS 自动化，也含企业集成与云厂商平台，顺序为综合观察，非营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Zapier</h3>
+            <p>Zapier MCP 把 9,000+ 应用、40,000+ 动作以 MCP 暴露给 AI 客户端，支持 OAuth 或 token 接入，客户无需自建 Server 就能让 Agent 发消息、建任务、改记录；长尾 SaaS 覆盖是优势，但企业级策略与审计需依赖自身平台。</p>
+            <div class="vendor-source">来源：<a href="https://docs.zapier.com/mcp/get-started/connect" target="_blank" rel="noopener noreferrer">Zapier MCP: Connect AI clients with OAuth or token auth ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Workato</h3>
+            <p>Workato Enterprise MCP 把已有 API Recipe 与项目资产转成 MCP Server，2026 年 1 月上线首批 MCP 100 预置服务器，支持企业 SSO、Workato Identity、RBAC、策略与审计；它把自动化平台的连接资产直接开放给第三方 Agent。</p>
+            <div class="vendor-source">来源：<a href="https://www.workato.com/product-hub/product-scoop-january-2026/" target="_blank" rel="noopener noreferrer">Product Scoop - January 2026 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>MuleSoft</h3>
+            <p>MuleSoft 以 MCP Connector 把任意应用或 API 转成 Agent 可用工具，Flex Gateway 为 MCP 提供安全与标准化通信，并支持 A2A 让多 Agent 协作；强项是存量 API 资产与治理策略的复用，面向已有 MuleSoft 集成的企业。</p>
+            <div class="vendor-source">来源：<a href="https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/" target="_blank" rel="noopener noreferrer">New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Boomi</h3>
+            <p>Boomi Connect 是托管式 MCP 连接服务，以预置连接器把 Agent 接到数千应用与数据源，IT 侧保留凭证、权限与可见性；配合 AI Gateway 的 MCP 注册表与审计，主张受管控接入而非每个团队自建连接器。</p>
+            <div class="vendor-source">来源：<a href="https://boomi.com/blog/integrate-at-scale-boomi-connect/" target="_blank" rel="noopener noreferrer">Integrate AI Tools With Apps and Data at Scale | Boomi Connect ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Microsoft Power Platform</h3>
+            <p>Power Platform/Copilot Studio 提供 MCP 接入向导，支持 API Key 与 OAuth 2.0（含动态客户端注册），连接受 Power Platform 数据策略约束；MCP Server 还可注册到 Agent 365 由管理员审批并授予 Entra 权限，适合纳入既有 Microsoft 365 治理。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent" target="_blank" rel="noopener noreferrer">Connect your agent to an existing Model Context Protocol (MCP) server ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们的优势不是连接器数量，而是把 Q3 PRD 链路上的关键系统接成可审计、可回放的研发动作。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先做研发四件套，不做通用市场</h3>
+          <p>第一版只做 Jira、Git、飞书、测试平台四个连接器，并且只覆盖 Q3 PRD 需要的动作：查需求、建缺陷、提 MR、发通知、跑用例。与其追求应用数量，不如把每个动作的输入输出、权限和失败恢复打磨到可演示，形成对研发团队的真实黏性。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>用 MCP 做一层，兼容模型与客户端</h3>
+          <p>模型会换、客户端会换，连接器不应绑定某个厂商。我们会把四个连接器暴露成标准 MCP Server，同时保留 REST 适配；这样 Q3 PRD 的同一批工具既能给飞书里的 Agent 用，也能给 IDE、CI 机器人用。接入新模型或新入口时，不用重写连接层。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把连接器变成可审计的动作日志</h3>
+          <p>每个工具调用都记下谁、为何、改了什么、结果如何，并在飞书卡片里给出可点击的回执。对研发负责人，这比“接了多少系统”更有说服力；对团队，失败重试和回滚也有据可查。连接器的价值最终体现在交付可追溯，而不是接口数量。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">Model Context Protocol 规范（2026-07-28）</a><span class="src-meta">Model Context Protocol · 2026-07</span></li>
+        <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener noreferrer">Authorization - Model Context Protocol</a><span class="src-meta">Model Context Protocol · 2026-07</span></li>
+        <li><a href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Donating the Model Context Protocol and establishing the Agentic AI Foundation</a><span class="src-meta">Anthropic · 2025-12</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent" target="_blank" rel="noopener noreferrer">Connect your agent to an existing Model Context Protocol (MCP) server</a><span class="src-meta">Microsoft Learn · 2026-11</span></li>
+        <li><a href="https://www.salesforce.com/news/stories/mulesoft-agent-orchestration-capabilities/" target="_blank" rel="noopener noreferrer">New MuleSoft Innovations from Salesforce Enable Secure, Scalable AI Agent Orchestration for Agentic Transformation</a><span class="src-meta">Salesforce · 2025-06</span></li>
+        <li><a href="https://boomi.com/platform/ai-gateway/" target="_blank" rel="noopener noreferrer">Boomi AI Gateway</a><span class="src-meta">Boomi · n.d.</span></li>
+        <li><a href="https://docs.zapier.com/mcp/get-started/connect" target="_blank" rel="noopener noreferrer">Zapier MCP: Connect AI clients with OAuth or token auth</a><span class="src-meta">Zapier · 2026-08</span></li>
+        <li><a href="https://www.workato.com/product-hub/product-scoop-january-2026/" target="_blank" rel="noopener noreferrer">Product Scoop - January 2026</a><span class="src-meta">Workato · 2026-01</span></li>
+        <li><a href="https://boomi.com/blog/integrate-at-scale-boomi-connect/" target="_blank" rel="noopener noreferrer">Integrate AI Tools With Apps and Data at Scale | Boomi Connect</a><span class="src-meta">Boomi · 2026-05</span></li>
+        <li><a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a><span class="src-meta">OWASP Gen AI Security Project · 2025</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-governance.html">连接与治理</a><a href="ai-governance.html">治理</a><a href="observability.html">可观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

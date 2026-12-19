@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>状态与检查点 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="状态与检查点把任务的进度、中间产物与待决事项持久化，使长流程可以暂停、检查、重试与从中断处恢复。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">状态与检查点</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>状态与检查点</h1>
+    <p class="lede">状态与检查点把任务的进度、中间产物与待决事项持久化，使长流程可以暂停、检查、重试与从中断处恢复。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">持久化</span><span class="tag">恢复</span><span class="tag">人工介入</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>研发任务跨天、跨系统，进程会重启、模型会超时、审批会等待。状态如果只在内存里，一次失败就得从头再来。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>长流程经不起重跑</h3>
+          <p>一条编排流程可能包含多次模型调用、工具执行与人工等待，重跑意味着重复成本与副作用风险。Temporal 把工作流状态持久化，失败后可从中断处恢复，并能处理超时、重试与人工介入；没有这层保障，编排只是一次性脚本，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>中断点要能被检查</h3>
+          <p>长任务不能只在结束时给出结果。LangGraph 用状态图、检查点与持久运行时管理分支、人工介入与恢复，使跨小时的任务可以停在中途，被检查后再继续；这让主管与人都能在关键节点核对状态，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>状态是审计与评估的原料</h3>
+          <p>任务做到哪、为什么停、谁批准了下一步，这些信息构成了回执与审计的基础。Dify 在 2026 年入选 Gartner 首届 AI Agent 管理平台魔力象限，评选把可观测与治理列为维度；没有持久化的状态，观测与追责都无从谈起，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的入选公告</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>状态是任务在某一时刻的完整快照，检查点是可恢复的落盘位置，包含输入、产物、决策、待办与责任归属。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>状态包含什么</h3>
+          <p>一份可恢复的状态至少记录：任务与子任务标识、已完成步骤及产物引用、当前等待对象（模型、工具或人）、已用预算、待办与未决问题、最近一次决策及依据。字段应结构化存储，而不是塞进一段对话历史，便于查询与迁移，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>检查点：何时落盘</h3>
+          <p>检查点在关键边界落盘：步骤开始前、步骤完成后、等待人工之前、升级之前与重试之前。每个检查点带版本与校验信息，确保恢复时加载的是配套的输入与产物版本；无关中间状态可以省略，但不可丢失影响后续决策的内容，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>恢复与幂等</h3>
+          <p>恢复时要判断从哪个检查点继续、哪些动作已产生副作用、重复执行是否安全。工具调用需要幂等键或先查询后执行，人工审批不能因恢复而失效或重复触发；检查点保留审批状态与结果，避免恢复后重复请人签核，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>把状态当成一等对象来设计：明确字段、落盘时机、恢复策略与保留期限，而不是等出问题再补。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先定义任务状态模型</h3>
+          <p>为核心流程写一份状态字段表：身份、阶段、步骤记录、产物引用、预算消耗、等待项、审批状态、失败信息。字段命名与含义统一，才能被看板、回执与恢复逻辑共同使用；不确定的字段先留扩展位，见 <a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>在关键边界写入检查点</h3>
+          <p>在每次模型调用前后、工具执行后、交接与审批前写入检查点，并记录对应版本；写入失败要阻止继续执行，否则恢复点会与真实进度错位。Temporal 的持久工作流在等待外部事件时保存状态，恢复后从原步骤继续，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>设计幂等与恢复流程</h3>
+          <p>为可能产生副作用的动作加幂等键：写文件、发消息、调外部 API 先检查是否已执行；恢复时根据检查点判断已完成步骤并跳过。人工审批与交接需记录确认状态，避免恢复后重复请求；状态与观测层的重试策略要共用同一份记录，避免两套数据互相矛盾，见 <a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Temporal 的 AI 方案</a>。</p>
+        </li>
+        <li>
+          <h3>设保留期与清理规则</h3>
+          <p>检查点会持续累积，需规定保留期限、归档方式与删除权限：对话与中间产物按敏感级别保留，审计所需的签核与回执长期留存但脱敏。保留规则随模板一起发布，避免项目结束后数据无人清理，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的入选公告</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangChain</h3>
+            <p>LangGraph 以状态图、检查点与持久运行时为核心，支持在中途暂停、检查与恢复，并可接入人工介入；LangChain 1.0 的中间件进一步补齐摘要、PII 脱敏与 HITL，适合需要细粒度控制状态与恢复的团队。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft Agent Framework 1.0 与 Foundry 的托管运行时结合，为多 Agent 流程提供追踪与身份，便于定位中断点与恢复执行；其顺序、并行、交接等原语让状态流转更明确，但持久化策略需按应用设计。</p>
+            <div class="vendor-source">来源：<a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>CrewAI</h3>
+            <p>CrewAI 的事件驱动 Flows 可在步骤间保存与传递状态，AMP 平台提供实时追踪、部署与 HITL 管理，适合把长流程的进度与人工等待纳入统一视图；细粒度的断点恢复仍依赖部署与存储方案。</p>
+            <div class="vendor-source">来源：<a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Temporal</h3>
+            <p>Temporal 的核心就是持久执行：工作流状态由引擎保存，进程重启或故障后可从事件历史恢复，重试、超时、补偿与人审都是原语，2026 年提供 OpenAI Agents SDK 集成，适合作为长流程的恢复底座。</p>
+            <div class="vendor-source">来源：<a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Dify</h3>
+            <p>Dify 工作流按节点保存运行记录，可在需要时回看与重跑；人工审核与条件分支支持跨步骤等待。New Agent 让配置可复用，企业版的审计与私有化适合关注数据控制的团队，但检查点的粒度需按流程设计。</p>
+            <div class="vendor-source">来源：<a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先为 PRD 流程画一张状态表，在人工节点前后落检查点，并把保留期写进模板。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>先给 Q3 PRD 流程画状态表</h3>
+          <p>列出 PRD 任务的阶段与字段：需求澄清、范围确认、评审、签核各自的输入、产物、等待项与负责人。明确哪些字段必须落盘、哪些可以临时存放，再决定用现成引擎还是先以数据库表实现。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>在人工节点前后都落检查点</h3>
+          <p>等待签核前保存送审材料版本与审批状态，签核后记录决定与时间；恢复时优先读取已完成的审批，避免重复打扰审批人。失败重试前也先落盘，确保重试不会丢掉已经验证过的结果。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>把保留期写进模板</h3>
+          <p>模板中写明中间产物、对话记录与审计回执的保留期限和脱敏要求；项目结束或超期后自动清理，涉及敏感数据的状态不随流程模板扩散。定期抽查恢复记录，验证能否真的从断点继续。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener noreferrer">LangGraph: Agent Orchestration Framework for Reliable AI Agents</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/blog/langchain-langgraph-1dot0" target="_blank" rel="noopener noreferrer">LangChain and LangGraph Agent Frameworks Reach v1.0 Milestones</a><span class="src-meta">LangChain · 2025-10</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://docs-platform.crewai.com/platform/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI AMP</a><span class="src-meta">CrewAI · 2026</span></li>
+        <li><a href="https://temporal.io/solutions/ai" target="_blank" rel="noopener noreferrer">Build and Run Capable AI Applications &amp; Agents With Temporal</a><span class="src-meta">Temporal · 2026</span></li>
+        <li><a href="https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python" target="_blank" rel="noopener noreferrer">Durable agent with tools using the OpenAI Agents SDK</a><span class="src-meta">Temporal · 2026-11</span></li>
+        <li><a href="https://dify.ai/blog/introducing-new-dify-agent" target="_blank" rel="noopener noreferrer">Introducing New Agent</a><span class="src-meta">Dify · 2026-08</span></li>
+        <li><a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player</a><span class="src-meta">Dify · 2026-10</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-orchestration.html">Agent 编排</a><a href="orchestration-escalation.html">异常升级</a><a href="orchestration-parallel.html">并行执行</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

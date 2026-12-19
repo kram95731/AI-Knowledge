@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>存储 / 网络 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="存储与网络承载 AI 数据流：训练集、模型权重、日志与团队记忆在这里移动。带宽与延迟若不匹配，再强的 GPU 也会空转。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-infra.html">基础设施</a><span class="sep">/</span>
+      <span class="current">存储 / 网络</span>
+    </div>
+    <div class="eyebrow">BASE / INFRA · CAPABILITY</div>
+    <h1>存储 / 网络</h1>
+    <p class="lede">存储与网络承载 AI 数据流：训练集、模型权重、日志与团队记忆在这里移动。带宽与延迟若不匹配，再强的 GPU 也会空转。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-infra.html">基础设施</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">存储</span><span class="tag">网络</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>AI 数据流把存储与网络从后台支撑推到了前台：带宽、延迟与数据驻留任一环不匹配，昂贵的算力就只能空转。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>GPU 等数据，算力就空转</h3>
+          <p>检查点、数据集与 KV 缓存都要经存储网络到显存。GPUDirect Storage 让 GPU 与存储直接 DMA，绕开 CPU 中转，降低延迟与 CPU 负载；AWS P6-B300 把 GPUDirect Storage 与 EFA 做成实例规格。数据路径未验证时，加卡只会提高空转率与 token 成本。<a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html" target="_blank" rel="noopener noreferrer">GPUDirect Storage</a><a href="https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/" target="_blank" rel="noopener noreferrer">P6-B300</a></p>
+        </li>
+        <li>
+          <h3>分层与流量成本同步上升</h3>
+          <p>原始语料、检查点、权重与日志的访问模式差异很大，单一存储层难以同时满足吞吐、延迟与成本。Azure 用 Blob 承担对象层、Managed Lustre 提供并行文件系统，并分层联动；Rapid Storage 主打同区域低延迟随机读。若不在架构阶段区分冷热数据，存储与出口流量账单会随使用量失控。<a href="https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/" target="_blank" rel="noopener noreferrer">Azure Storage</a><a href="https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer" target="_blank" rel="noopener noreferrer">AI Hypercomputer</a></p>
+        </li>
+        <li>
+          <h3>数据主权与退出不能被锁定</h3>
+          <p>模型权重、团队记忆与向量索引一旦分散在多个云和区域，数据驻留、密钥归属与退出迁移就会变成长期风险。NetApp 以 ONTAP 在本地数据中心承载 NVIDIA AI 数据平台，适合无法上公共云的代码与记忆资产；采用托管方案时，则要在合同里写明导出格式、迁移窗口与删除凭证，并定期演练回迁。锁定往往不是技术问题，而是选型时没写进要求。<a href="https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/" target="_blank" rel="noopener noreferrer">NetApp AIPod</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>存储与网络为 AI 提供数据落盘、读取与搬运能力，交付物是带宽、延迟、容量、驻留与可用性，而不是单个存储设备。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>三层存储与数据路径</h3>
+          <p>典型组合是对象存储放原始数据与检查点，并行文件系统承接多节点高吞吐读写，本地 NVMe 或分区桶做近计算缓存。访问路径按 GPU 到存储设计：GPUDirect Storage 让数据直接进入显存，EFA 等低延迟网络负责跨节点搬运。AWS P6-B300 将路径做成实例能力，说明存储与网络要和算力一起选型。<a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html" target="_blank" rel="noopener noreferrer">GPUDirect Storage</a><a href="https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/" target="_blank" rel="noopener noreferrer">P6-B300</a></p>
+        </li>
+        <li>
+          <h3>东西向网络与遥测</h3>
+          <p>训练与推理集群的流量以东西向为主，需要无损以太网、拥塞控制与逐包遥测；推理入口的南北向流量则更关心配额、隔离与灰度。Cisco Nexus One 把实时遥测与 AgenticOps 放进网络设备，说明可运维性已经是网络能力的一部分。评估网络时要看拥塞下的尾延迟与故障定位速度，而不是只看端口速率。<a href="https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html" target="_blank" rel="noopener noreferrer">Cisco N9000</a></p>
+        </li>
+        <li>
+          <h3>边界：不替代上层语义</h3>
+          <p>这一层负责持久化、读写性能、传输安全与驻留，不定义数据资产目录、索引语义与访问策略；权限的业务规则来自治理层，检索与生成逻辑在知识层。边界清晰的好处是能独立演练故障与迁移：NetApp 用 ONTAP 统一文件与对象服务，Azure 用 Blob 与 Lustre 分层，但谁能读哪份数据仍由上层策略决定。<a href="https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/" target="_blank" rel="noopener noreferrer">NetApp AIPod</a><a href="https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/" target="_blank" rel="noopener noreferrer">Azure Storage</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>存储与网络的设计应从数据路径出发，先看数据如何到达 GPU，再决定层级与协议。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先看 GPU 到存储的数据路径</h3>
+          <p>训练与推理的瓶颈常在数据供给。直通存储让数据绕过 CPU 在 GPU 与存储间直传，低延迟网络提供跨节点带宽；AWS P6-B300 把这些做成实例能力，说明选型应从数据路径反推存储与网络规格，而不是先买通用存储。<a href="https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/" target="_blank" rel="noopener noreferrer">AWS P6-B300</a></p>
+        </li>
+        <li>
+          <h3>对象、文件与缓存分层</h3>
+          <p>用对象存储放原始数据与检查点，用并行文件系统承接多节点高吞吐读写，用本地 NVMe 或分区桶做近计算缓存。Azure Managed Lustre 与 Blob 的分层联动、Google Rapid Storage 的同区域部署，都是这条分层原则的产品化，关键在按访问模式而非按部门划分。<a href="https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/" target="_blank" rel="noopener noreferrer">Azure Storage innovations</a></p>
+        </li>
+        <li>
+          <h3>网络要看东西向与运维</h3>
+          <p>AI 集群的网络流量以东西向为主，需要无损以太网、拥塞控制与逐包遥测；推理服务的南北向流量则更关心入口配额与隔离。Cisco Nexus One 把实时遥测与 AgenticOps 放进网络本身，说明可运维性已经是网络能力的一部分，而不只是运维团队的流程。<a href="https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html" target="_blank" rel="noopener noreferrer">Cisco N9000 AI Networking</a></p>
+        </li>
+        <li>
+          <h3>数据主权与供应商退出</h3>
+          <p>把数据驻留、加密密钥归属、跨云复制与退出迁移写进架构决策。NetApp AIPod 以 ONTAP 在本地数据中心承载 NVIDIA AI 数据平台，适合无法上公共云的团队记忆与代码资产；同时要预留把索引与数据迁回自建的接口，避免二次锁定。<a href="https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/" target="_blank" rel="noopener noreferrer">NetApp AIPod</a></p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Amazon Web Services</h3>
+            <p>Amazon EC2 P6-B300 于 2025 年 11 月 GA，配 Blackwell Ultra、EFA 与 GPUDirect Storage，可直连 Lustre 与 S3 Express One Zone，围绕 GPU 到存储的数据通路与网络带宽优化。</p>
+            <div class="vendor-source">来源：<a href="https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/" target="_blank" rel="noopener noreferrer">Accelerate large-scale AI applications with the new Amazon EC2 P6-B300 instances ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Microsoft Azure</h3>
+            <p>Azure Blob 承担对象层，Azure Managed Lustre 提供并行文件系统，20 版预览支持 25 PiB 命名空间与 512 GBps 吞吐，并与 Blob 分层存储联动，覆盖训练与推理数据流。</p>
+            <div class="vendor-source">来源：<a href="https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/" target="_blank" rel="noopener noreferrer">Azure Storage innovations: Unlocking the future of data ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Google</h3>
+            <p>AI Hypercomputer 将 Cloud Storage、Rapid Storage 分区桶与 TPU、GPU 集群组合，Rapid Storage 主打同区域低延迟随机读，官方称随机读最高快 20 倍。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer" target="_blank" rel="noopener noreferrer">Introducing Ironwood TPUs and new innovations in AI Hypercomputer ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>NetApp</h3>
+            <p>以 ONTAP 数据管理为核心，AIPod 参考架构整合 NVIDIA AI Data Platform、NeMo Retriever 与加速节点，面向企业私有 AI 与 Agent 工作负载，强调从边缘到云的数据治理。</p>
+            <div class="vendor-source">来源：<a href="https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/" target="_blank" rel="noopener noreferrer">NetApp Builds AI Infrastructure on NVIDIA AI Data Platform ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Cisco</h3>
+            <p>以 Nexus One 统一硅、系统、光模块与软件，N9000 系列面向 AI 网络，提供 Intelligent Packet Flow 实时遥测与 AgenticOps，主打大规模 AI fabric 的部署速度与可运维性。</p>
+            <div class="vendor-source">来源：<a href="https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html" target="_blank" rel="noopener noreferrer">Cisco N9000 Series Switches with Nexus One for AI Networking At a Glance ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们不卖存储和网络，但可以把数据路径、驻留与审计做成内部平台的默认约束。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>按数据密级分区，按任务移动</h3>
+          <p>把 Q3 PRD 的原始素材、生成中间件与最终交付分层存放：热数据靠近推理服务，冷数据回对象存储；跨区移动需审批，并记录访问者、用途与保留期，到期自动归档或删除。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>网络与存储成本摊到项目</h3>
+          <p>按项目统计数据出口、存储容量与训练读取量，设置预算提醒；对重复下载与冗余副本做治理，避免模型与数据集在多个区域无控制地复制，并把成本纳入任务验收，形成月度成本报告。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>退出与迁移演练</h3>
+          <p>把存储格式、索引导出与模型权重的可迁移性写进选型标准，每半年做一次从托管方案回迁或换云的演练；团队记忆与向量索引必须能完整导出，不能形成新的锁定，并记录演练耗时。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://aws.amazon.com/blogs/aws/accelerate-large-scale-ai-applications-with-the-new-amazon-ec2-p6-b300-instances/" target="_blank" rel="noopener noreferrer">Accelerate large-scale AI applications with the new Amazon EC2 P6-B300 instances</a><span class="src-meta">Amazon Web Services · 2025-11</span></li>
+        <li><a href="https://azure.microsoft.com/en-us/blog/azure-storage-innovations-unlocking-the-future-of-data/" target="_blank" rel="noopener noreferrer">Azure Storage innovations: Unlocking the future of data</a><span class="src-meta">Microsoft Azure · 2025-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/compute/whats-new-with-ai-hypercomputer" target="_blank" rel="noopener noreferrer">Introducing Ironwood TPUs and new innovations in AI Hypercomputer</a><span class="src-meta">Google Cloud · 2025-04</span></li>
+        <li><a href="https://www.netapp.com/newsroom/press-releases/news-rel-20250518-700517/" target="_blank" rel="noopener noreferrer">NetApp Builds AI Infrastructure on NVIDIA AI Data Platform</a><span class="src-meta">NetApp · 2025-05</span></li>
+        <li><a href="https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-aag.html" target="_blank" rel="noopener noreferrer">Cisco N9000 Series Switches with Nexus One for AI Networking At a Glance</a><span class="src-meta">Cisco · 2026-02</span></li>
+        <li><a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html" target="_blank" rel="noopener noreferrer">NVIDIA GPUDirect Storage Overview Guide</a><span class="src-meta">NVIDIA · 2026-11</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-infra.html">基础设施</a><a href="gpu-compute.html">GPU / 算力</a><a href="infra-observability.html">运行观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

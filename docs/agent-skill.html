@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="Skill 是把一类任务的做法、步骤与资源封装起来的可复用单元，让 Agent 在需要时按需装载，而不必把所有知识塞进系统提示。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">Skill</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>Skill</h1>
+    <p class="lede">Skill 是把一类任务的做法、步骤与资源封装起来的可复用单元，让 Agent 在需要时按需装载，而不必把所有知识塞进系统提示。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">Skill</span><span class="tag">技能封装</span><span class="tag">装载</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>团队反复做同类任务，却每次都从零写提示；Skill 要解决的正是经验无法沉淀、上下文又被占满的问题。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>重复做法需要沉淀</h3>
+          <p>同一类任务每次从零写提示，既慢又难保证一致。Anthropic 把 Skills 描述为包含指令、脚本与资源的文件夹，只在任务相关时加载；把成熟做法封装下来，团队才能累积而非重复，见 <a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>。</p>
+        </li>
+        <li>
+          <h3>上下文有限技能不该常驻</h3>
+          <p>把所有操作手册常驻系统提示会挤占注意力预算，且随技能数量增长不可持续。Anthropic 强调 Skill 只加载所需的最小信息与文件，按需装载是控制上下文的关键，见 <a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>。</p>
+        </li>
+        <li>
+          <h3>技能是团队资产</h3>
+          <p>需求评审清单、发布检查步骤、测试数据构造方法都是可复用的经验。Anthropic 把 Agent Skills 作为开放标准发布，让技能格式跨平台可移植；对团队而言，经验因此可以像代码一样被版本化，见 <a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>Skill 是介于系统提示与工具之间的一层：它承载一类任务的做法、步骤、脚本与资源，并按需装载。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>Skill 的组成</h3>
+          <p>一个 Skill 通常包含一份说明何时使用、如何执行的指令，可选的脚本与模板资源，以及触发条件。Anthropic 说明 Skills 可组合、可移植、按需加载，并允许包含可执行代码，见 <a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>。</p>
+        </li>
+        <li>
+          <h3>与工具的分工</h3>
+          <p>工具是 Agent 的动作能力，Skill 是完成一类任务的做法与步骤，二者组合使用。Claude Agent SDK 把工具循环、上下文与权限放在运行时，Skill 负责把步骤组织起来，见 <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Claude Agent SDK</a>。</p>
+        </li>
+        <li>
+          <h3>与提示、子 Agent 的区别</h3>
+          <p>系统提示定义长期角色，Skill 是可插拔的任务技能，子 Agent 是隔离上下文的执行单元。Anthropic 建议按任务特征在压缩、笔记与子 Agent 之间取舍，Skill 应承载可复用流程而非一次性规划，见 <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">上下文工程</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>落地时从一条成熟任务提炼 Skill，写清触发条件与检查点，再把它纳入版本和评审。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>从成熟任务提炼</h3>
+          <p>选一条已经稳定跑通的任务，把它拆成触发条件、步骤、检查点与产出物，再写成 Skill。Anthropic 的 Skill 以文件夹组织指令、脚本与资源，提取时应保留操作细节而不是只写原则，见 <a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>。</p>
+        </li>
+        <li>
+          <h3>控制装载与触发</h3>
+          <p>不要把 Skill 常驻上下文：写清它何时被触发，并让 Agent 先看目录再读细则。Anthropic 指出 Claude 会扫描可用 Skills 并在匹配时只载入最小信息，这要求触发描述准确、彼此不重叠，见 <a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>。</p>
+        </li>
+        <li>
+          <h3>给 Skill 加版本评审</h3>
+          <p>技能涉及组织流程与脚本，应与代码一样评审、版本化并保留变更记录。Anthropic 后续提供组织级技能管理并推进开放标准，团队也应在内部设负责人和复审周期，见 <a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Agent Skills</a>。</p>
+        </li>
+        <li>
+          <h3>把检查点写进 Skill</h3>
+          <p>在步骤中插入可验证的检查点，例如测试通过、评审签核，避免 Agent 一次跑到黑。Agentforce 的 Agent Script 把确定性流程写入定义，可借鉴其把规则显式化的做法，见 <a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Agentforce Builder</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Anthropic 在 2025 年 10 月发布 Agent Skills，以包含指令、脚本与资源的文件夹形式提供，按需加载并跨 Claude 应用、Claude Code 与 API 复用。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>OpenAI 未以「Skill」单独命名这一层，更多通过 AgentKit 的 Agent Builder、工具与 Evals 组合可复用工作流，把成熟做法封装进 Agent 定义与工具。</p>
+            <div class="vendor-source">来源：<a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft 在 Foundry Agent Service 中以工具池与 hosted Agent 承载能力，Agent Framework 支持 MCP 与 A2A，复用更多依赖平台组件而非独立技能包。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service? ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Google 以 ADK 的 Agent、工具与会话组合能力，Gemini Enterprise 统一开发、编排与治理，技能复用更多通过子 Agent 与工具组合实现。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Agentforce Builder 以主题、指令与动作组成 Agent，Atlas 负责推理与动作选择；Agent Script 把确定性流程写进定义，可沉淀为可复用的流程模板。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们先把研发流程里最常重复的三类做法做成 Skill，再建立技能目录和评审机制。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>把三类流程做成技能</h3>
+          <p>先做需求评审清单、接口变更检查、发布前检查三类技能，每类附步骤、检查点与产出模板，供产品、研发与测试 Agent 按需装载，避免每次重写提示。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>建技能目录与负责人</h3>
+          <p>给每个技能登记触发场景、负责人、版本与复审日期；技能过期或流程变更时先停用再更新，避免 Agent 装载过时做法，目录要能被检索与审计，新增技能需先小范围试用。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>让技能与评测联动</h3>
+          <p>每次技能更新都跑一组历史任务，比较任务完成率与人工修正量；质量下降就回滚，不要让技能库成为无人维护的提示词堆积，回滚记录随技能版本保存。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://claude.com/resources/articles/skills" target="_blank" rel="noopener noreferrer">Introducing Agent Skills</a><span class="src-meta">Anthropic · 2025-10</span></li>
+        <li><a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener noreferrer">Building agents with the Claude Agent SDK</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a><span class="src-meta">Anthropic · 2025-09</span></li>
+        <li><a href="https://claude.com/resources/articles/new-in-claude-managed-agents" target="_blank" rel="noopener noreferrer">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a><span class="src-meta">Anthropic · 2026-05</span></li>
+        <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noopener noreferrer">Introducing AgentKit</a><span class="src-meta">OpenAI · 2025-10</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a><a href="agent-tools.html">工具</a><a href="agent-instructions.html">指令与工作协议</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

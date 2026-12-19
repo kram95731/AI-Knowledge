@@ -1,0 +1,748 @@
+[
+  {
+    "slug": "layer-data",
+    "title": "数据底座",
+    "group": "layer-data",
+    "groupLabel": "数据底座",
+    "kicker": "05 / DATA · LAYER",
+    "tags": ["数据来源", "燃料", "治理"],
+    "lede": "数据底座是六层架构的第五层：它把业务库、日志、文档与代码协作记录汇成可计算、可检索、可审计的资产，向上支撑知识与上下文层，向下依赖治理与基础设施，决定 Agent 拿到的数据是否可信。",
+    "why": {
+      "intro": "数据底座常被看成后台工程，但当 Agent 开始替人做判断，数据的质量、口径与权限就直接决定结论是否可信。",
+      "points": [
+        {
+          "title": "数据割裂使回答失真",
+          "body": "需求散落在项目工具、代码仓库、日志与文档里，口径和权限各不相同。若直接把这些原始数据喂给 Agent，模型只能靠猜测补全上下文，同一个问题在不同会话得到不同答案；错误结论还可能被写回团队记忆，在后续决策中反复引用，纠正成本远高于最初接入数据的成本。[Data Mesh](https://martinfowler.com/articles/data-monolith-to-mesh.html)提醒我们，数据要先有域所有者和质量责任，才谈得上被信任。"
+        },
+        {
+          "title": "消费方式转向 Agent 执行",
+          "body": "数据的主要消费者正从分析师变成 Agent。Snowflake 的 [Snowflake Intelligence](https://www.snowflake.com/en/news/press-releases/snowflake-intelligence-brings-agentic-AI-to-the-enterprise/)与 Microsoft Fabric 的 [OneLake 更新](https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/)都把自然语言查询或 AI 检索直接放进数据平台。查询权交给模型后，权限、口径或新鲜度一旦失控，错误会直接进入业务动作，AI 越开放，风险面越大。"
+        },
+        {
+          "title": "可信度决定授权范围",
+          "body": "模型可以更换，检索可以调参，但数据没有版本、没有血缘、没有质量契约时，任何评测都无法定位问题出在哪一层。把指标、权限和新鲜度沉淀为可查询的元数据后，团队才能回答「这个结论依据哪份数据、谁授权、何时更新」，Agent 也才敢进入 PRD 评审和发布决策。[数据契约](https://docs.getdbt.com/docs/mesh/govern/model-contracts)让这些承诺在构建时被校验。收益不是省下几张报表，而是每个结论都有可复核的证据链。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "这一层由数据存储、元数据与语义、向量与评测数据组成，是六层架构中所有「依据」的出处。",
+      "points": [
+        {
+          "title": "湖仓承载一份可信数据",
+          "body": "数据底座向下收敛到对象存储与开放表格式。[Lakehouse 论文](https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf)在对象存储上增加事务、版本与治理，让 BI 与 AI 共用一份数据；2025 年 Databricks 让 Unity Catalog 同时管理 Delta 与 Iceberg 托管表（[Unity Catalog 更新](https://www.databricks.com/company/newsroom/press-releases/databricks-eliminates-table-format-lock-and-adds-capabilities)）。边界是「一份存储、一套权限」，而不是维护只服务 AI 的副本库。"
+        },
+        {
+          "title": "语义层是稳定接口",
+          "body": "层内对象不仅是表和文件，还包括表结构、任务依赖、血缘、指标口径、业务术语与权限标签。语义层把这些定义编译成稳定的查询接口：[MetricFlow](https://www.getdbt.com/blog/open-source-metricflow-governed-metrics)把自然语言请求转成确定的带血缘 SQL，[Open Semantic Interchange](https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/)让口径可以跨工具交换。否则 Agent 只能猜表和字段，同一个指标在不同问题里得到不同解释，也无法说明差异来自数据还是定义。"
+        },
+        {
+          "title": "交付物是可验证数据产品",
+          "body": "数据底座的产出不是「把数据接进来」，而是一份可复用的数据产品：有 owner、质量契约、新鲜度、访问控制，并能被目录检索。质量契约需要在构建时校验、不满足时失败（[dbt model contracts](https://docs.getdbt.com/docs/mesh/govern/model-contracts)），血缘要能追到任务和字段。边界同样明确：这一层不替业务做判断，也不负责知识与上下文的组织方式，它只保证被引用的数据有来源、有版本、有授权。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一层要回答的问题是：数据如何稳定流入，并以统一口径和可追溯的方式服务人和 Agent。",
+      "steps": [
+        {
+          "title": "湖仓一体与开放表格式",
+          "body": "湖仓一体的目标是用一套存储同时服务 BI 与 AI，避免数据仓库和数据湖之间的反复搬运。[Lakehouse 论文](https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf)提出在对象存储上增加事务、版本与治理能力；2025 年 Databricks 在 Data + AI Summit 上宣布 Unity Catalog 完整支持 Apache Iceberg 托管表，说明开放格式与统一治理正在成为厂商共识。判断标准不是用了哪个引擎，而是数据能否被不同计算引擎按同一份权限和血缘访问。"
+        },
+        {
+          "title": "按数据域划分数据所有权",
+          "body": "集中式数据湖容易在源头、加工和消费之间形成瓶颈。[Data Mesh](https://martinfowler.com/articles/data-monolith-to-mesh.html)主张按业务域划分数据所有权，把数据当产品，由最了解数据的团队对质量、语义和访问控制负责，平台只提供自助基础设施。对研发团队而言，这意味着需求、代码、测试与发布数据应各有明确 owner，而不是全部堆给一个数据中台；域边界清晰，Agent 的问题才容易路由到正确的数据集。"
+        },
+        {
+          "title": "指标口径下沉到语义层",
+          "body": "如果每个报表、每个 Prompt 各自计算指标，同一个「活跃需求数」就会出现多个答案。语义层把指标定义、维度、时间口径与 Join 逻辑集中管理，[MetricFlow](https://www.getdbt.com/blog/open-source-metricflow-governed-metrics)把自然语言请求编译为确定的 SQL；Snowflake 等厂商推动的 [Open Semantic Interchange](https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/) 则试图让口径跨工具复用。对 Agent 来说，语义层是比原始表更稳定的接口。"
+        },
+        {
+          "title": "以质量契约守住下游信任",
+          "body": "质量不能只靠事后抽检。数据契约把产出的列名、类型、约束与新鲜度写成可执行承诺，[dbt 的 model contract](https://docs.getdbt.com/docs/mesh/govern/model-contracts)会在构建时校验并在不满足时失败。再叠加行列级血缘与任务状态，团队才能在下游 Agent 引用错误数据之前发现问题。质量规则的粒度应与消费方式匹配：给 BI 用的表强调口径一致，给检索用的数据强调覆盖度与更新时效。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Databricks",
+          "layout": "以湖仓一体（Lakehouse）与 Unity Catalog 为核心，覆盖 ETL、数据仓库、BI 与机器学习。2025 年宣布托管 Iceberg 表与 Delta 表在同一套目录下治理，强调开放格式与细粒度权限，主要面向希望减少平台割裂的大型数据与 AI 团队。",
+          "source": {
+            "title": "Databricks Eliminates Table Format Lock-in and Adds Capabilities for Business Users with Unity Catalog Advancements",
+            "url": "https://www.databricks.com/company/newsroom/press-releases/databricks-eliminates-table-format-lock-and-adds-capabilities"
+          }
+        },
+        {
+          "name": "Snowflake",
+          "layout": "AI Data Cloud 把数据仓库、数据共享与 Cortex AI 放在同一治理边界内；2025 年 Cortex Agents 正式可用，Snowflake Intelligence 让员工用自然语言分析结构化与非结构化数据，并通过托管 MCP Server 把 AI 工具接入受控数据环境。",
+          "source": {
+            "title": "Snowflake Intelligence Brings Agentic AI to the Enterprise",
+            "url": "https://www.snowflake.com/en/news/press-releases/snowflake-intelligence-brings-agentic-AI-to-the-enterprise/"
+          }
+        },
+        {
+          "name": "Microsoft Fabric",
+          "layout": "Fabric 以 OneLake 为统一数据湖，叠加数据工程、实时智能与 Power BI；2025 年 FabCon 上补充 Oracle、BigQuery 镜像、Graph 与 Maps，并把 Azure AI Search 接入 OneLake，强化数据、AI 与 Agent 共用一套底座。",
+          "source": {
+            "title": "Microsoft leads shift beyond data unification to organization, delivering next-gen AI readiness with new Microsoft Fabric capabilities",
+            "url": "https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/"
+          }
+        },
+        {
+          "name": "Google BigQuery",
+          "layout": "BigQuery 以无服务器数仓为核心向 AI 原生数据平台演进：Gemini 辅助 SQL 生成与数据准备，数据工程代理帮助构建管道，并与数据画布结合。其优势是与 Gemini、Vertex AI 共享同一治理与计费体系，面向已在 Google Cloud 上的分析团队。",
+          "source": {
+            "title": "Redefining enterprise data with agents and AI-native foundations",
+            "url": "https://cloud.google.com/blog/products/data-analytics/new-agents-and-ai-foundations-for-data-teams"
+          }
+        },
+        {
+          "name": "AWS",
+          "layout": "AWS 用 S3 Tables、Glue Data Catalog 与 SageMaker Lakehouse 组成开放湖仓：S3 上的 Iceberg 表可被 Athena、Redshift 与 SageMaker 直接访问；2025 年 re:Invent 强调统一数据、AI 与治理。",
+          "source": {
+            "title": "AWS analytics at re:Invent 2025: Unifying Data, AI, and governance at scale",
+            "url": "https://aws.amazon.com/blogs/big-data/aws-analytics-at-reinvent-2025-unifying-data-ai-and-governance-at-scale/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "数据底座不适合一上来就做全公司平台，我们的切入点是研发团队的最小可信数据集。",
+      "items": [
+        {
+          "title": "从小湖仓开始，而非大平台",
+          "body": "先把 Q3 迭代 PRD、需求单、仓库与 CI 日志放进 bronze、silver、gold 三层，用对象存储加开放表格式落地；等 Agent 真的依赖这些数据，再引入调度、血缘与质量门槛。这样验证周期以周计，而不是以季度计，也更容易在迭代中修正分层边界。"
+        },
+        {
+          "title": "把指标纳入团队记忆",
+          "body": "把「需求交付周期」「缺陷逃逸率」等指标的口径写进语义层，并让团队记忆引用同一份定义；这样 Agent 在群里回答进度问题时，不会在不同会话里给出不同数字，人也能一眼看到口径来源与最近一次更新时间。"
+        },
+        {
+          "title": "质量与权限前置到数据入口",
+          "body": "在接入阶段就做列级脱敏、行级权限和新鲜度校验，把结果写进血缘图；PRD 评审时可以直接回答「这个结论基于哪份数据、谁授权、何时更新」，让数据底座成为治理的证据链而不是负担。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics",
+        "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf",
+        "publisher": "CIDR 2021",
+        "date": "2021-01"
+      },
+      {
+        "title": "How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh",
+        "url": "https://martinfowler.com/articles/data-monolith-to-mesh.html",
+        "publisher": "martinfowler.com / Thoughtworks",
+        "date": "2019-05"
+      },
+      {
+        "title": "Announcing open source MetricFlow: Governed metrics to power trustworthy AI and agents",
+        "url": "https://www.getdbt.com/blog/open-source-metricflow-governed-metrics",
+        "publisher": "dbt Labs",
+        "date": "2025-12"
+      },
+      {
+        "title": "Open Semantic Interchange (OSI)",
+        "url": "https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/",
+        "publisher": "Snowflake",
+        "date": "2025-09"
+      },
+      {
+        "title": "Model contracts",
+        "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts",
+        "publisher": "dbt Docs",
+        "date": "n.d."
+      },
+      {
+        "title": "Databricks Eliminates Table Format Lock-in and Adds Capabilities for Business Users with Unity Catalog Advancements",
+        "url": "https://www.databricks.com/company/newsroom/press-releases/databricks-eliminates-table-format-lock-and-adds-capabilities",
+        "publisher": "Databricks",
+        "date": "2025-06-11"
+      },
+      {
+        "title": "Snowflake Intelligence Brings Agentic AI to the Enterprise",
+        "url": "https://www.snowflake.com/en/news/press-releases/snowflake-intelligence-brings-agentic-AI-to-the-enterprise/",
+        "publisher": "Snowflake",
+        "date": "2025-11-04"
+      },
+      {
+        "title": "Microsoft leads shift beyond data unification to organization, delivering next-gen AI readiness with new Microsoft Fabric capabilities",
+        "url": "https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/",
+        "publisher": "Microsoft",
+        "date": "2025-09-16"
+      },
+      {
+        "title": "Redefining enterprise data with agents and AI-native foundations",
+        "url": "https://cloud.google.com/blog/products/data-analytics/new-agents-and-ai-foundations-for-data-teams",
+        "publisher": "Google Cloud Blog",
+        "date": "2025-08-06"
+      },
+      {
+        "title": "AWS analytics at re:Invent 2025: Unifying Data, AI, and governance at scale",
+        "url": "https://aws.amazon.com/blogs/big-data/aws-analytics-at-reinvent-2025-unifying-data-ai-and-governance-at-scale/",
+        "publisher": "AWS Big Data Blog",
+        "date": "2025-12"
+      }
+    ],
+    "related": ["data-foundation", "metadata-lineage", "vector-db-datasets"]
+  },
+  {
+    "slug": "data-foundation",
+    "title": "数据底座",
+    "group": "layer-data",
+    "groupLabel": "数据底座",
+    "kicker": "05 / DATA · CAPABILITY",
+    "tags": ["数据源", "集成", "湖仓", "指标", "质量"],
+    "lede": "数据底座能力负责把分散的业务系统、文档与研发工具数据接入并整理成可信资产，覆盖数据源、集成、湖仓、指标与质量五个环节，是 RAG、Agent 与经营分析共同的上游。",
+    "why": {
+      "intro": "研发团队并不缺数据，缺的是一条把需求、代码与 CI 记录变成可信资产的轻量管线，它决定 Agent 的事实基础。",
+      "points": [
+        {
+          "title": "研发事实分散在多个系统",
+          "body": "一次迭代的事实散落在需求单、PR、评审评论、CI 日志与文档里，每套系统都有自己的 ID、字段和更新节奏。Agent 想回答「Q3 迭代卡在哪」，必须跨系统拼接并判断哪条是当前版本；若没有统一接入与分层，回答要么缺证据，要么把过时状态当现状。把接入、清洗和指标建模按 [medallion 架构](https://docs.databricks.com/aws/en/lakehouse/medallion)收进一条小管线，比在每个 Prompt 里写拼接逻辑更可控。"
+        },
+        {
+          "title": "口径不一持续消耗信任",
+          "body": "同一句「交付周期」在项目周报、看板与 Agent 回答里可能有三种算法。模型不会指出口径差异，反而会用流畅语气把数字说圆，让团队在评审里反复争论。把核心指标定义在语义层，并让团队记忆只引用指标 ID（[MetricFlow](https://www.getdbt.com/blog/open-source-metricflow-governed-metrics)、[Open Semantic Interchange](https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/)），才能做到调整一次、所有入口同步生效，比给每个报表加备注更能减少同一个问题的多个答案。"
+        },
+        {
+          "title": "静默失败比报错更危险",
+          "body": "研发管线最怕的不是报错，而是没有报错：日志字段改名、迟到数据、重复事件都会让下游看起来一切正常。没有契约与血缘时，模型无法区分「没有缺陷」和「缺陷数据没进来」。[dbt model contracts](https://docs.getdbt.com/docs/mesh/govern/model-contracts)在构建时校验 schema，[OpenLineage](https://github.com/OpenLineage/OpenLineage)记录作业与字段依赖；两者结合，才能在错误进入 Agent 前定位问题，而不是等评审会上才发现。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "这项能力是一条从数据源到可信资产的流水线，覆盖接入、分层、建模、质量与权限，交付可查询的数据与指标接口。",
+      "points": [
+        {
+          "title": "五个环节各有交付物",
+          "body": "数据源环节登记系统、频率与责任人；集成环节处理批量、CDC 与事件接入；湖仓环节分层存放原始与加工数据；语义建模环节定义指标、维度与口径；质量与权限环节负责契约、测试、脱敏与访问控制，可参考 [dbt model contracts](https://docs.getdbt.com/docs/mesh/govern/model-contracts)。交付物是数据源清单、管道、分层表、指标定义与质量报告。任缺一项，Agent 都无法确认数据是否可用，也无法在出错时判断找谁。"
+        },
+        {
+          "title": "分层切分质量责任",
+          "body": "Bronze 保存原始格式与来源，不做业务解释；Silver 做清洗、去重与标准化；Gold 面向指标与语义模型，直接服务报表和 Agent。分层边界应按质量责任而不是按团队组织划分，每层写明输入、输出与校验规则。[medallion 架构](https://docs.databricks.com/aws/en/lakehouse/medallion)的价值也在于此：原始数据可重放、加工逻辑可重算，Gold 出错时能回到更早一层定位，而不必重跑全链路。"
+        },
+        {
+          "title": "交付物是带契约的数据集",
+          "body": "交付的不是一次性查询结果，而是带 SLA 的数据集和指标端点：包含字段说明、owner、更新频率、质量测试和血缘入口。AWS 把 S3 Tables 与 SageMaker Lakehouse 的集成做到一般可用，让 Iceberg 表可被多种引擎读取（[AWS 公告](https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-sagemaker-lakehouse-integration-s3-tables-generally-available/)），说明交付格式应开放，避免绑定单一引擎。边界上，它不做业务解读，只保证可用、可查、可追溯。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节给出一套可落地的最小实现：从哪些源接入、怎么分层、如何定义指标、怎样保证质量。",
+      "steps": [
+        {
+          "title": "分层接入，先原始后加工",
+          "body": "以 [medallion 架构](https://docs.databricks.com/aws/en/lakehouse/medallion)组织数据：Bronze 保留原始格式与来源，Silver 清洗去重，Gold 面向聚合与语义建模。接入层尽量覆盖批量、CDC 与 zero-ETL；AWS 把 S3 Tables 与 SageMaker Lakehouse 的集成做成一般可用，让 Iceberg 表可被 Redshift、Athena 与 SageMaker 直接读写。分层的目的不是让表变多，而是让每一层只承担一种质量责任。"
+        },
+        {
+          "title": "指标定义一次，多处复用",
+          "body": "指标应在语义层定义，而不是散落在 SQL 与 Prompt 中。[dbt 开源 MetricFlow](https://www.getdbt.com/blog/open-source-metricflow-governed-metrics)将业务指标编译为确定的、带血缘的 SQL，并推动与 [Open Semantic Interchange](https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/) 对齐；对团队来说，先把少量核心指标（交付周期、缺陷率、需求吞吐）固化，比铺开几百个报表更有效，也更利于 Agent 复用。"
+        },
+        {
+          "title": "用契约与测试守住数据质量",
+          "body": "质量规则要前移到产出端。[dbt model contracts](https://docs.getdbt.com/docs/mesh/govern/model-contracts)把列名、类型与约束变成构建时校验，失败即阻断发布；辅以唯一性、非空、新鲜度等测试以及 [OpenLineage](https://github.com/OpenLineage/OpenLineage) 的任务级血缘，才能在下游发现异常前定位源头。研发数据最容易被忽略的是日志 schema 漂移与迟到数据，需要单独设阈值和告警。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Databricks",
+          "layout": "Unity Catalog 同时管理表、视图、模型与文件，并支持跨云与跨引擎访问；2025 年 Data + AI Summit 上更新了数据与 AI 资产的统一发现、权限与血缘能力，使湖仓、BI 与机器学习共享同一套治理。适合已经把数据工程与模型训练放在同一平台的团队。",
+          "source": {
+            "title": "What's new in Databricks Unity Catalog at Data + AI Summit 2025",
+            "url": "https://www.databricks.com/blog/whats-new-databricks-unity-catalog-data-ai-summit-2025"
+          }
+        },
+        {
+          "name": "Snowflake",
+          "layout": "在 Snowflake Summit 2025 上，Snowflake 把 Cortex AI、数据工程与数据共享进一步整合为 AI 数据云；Cortex 系列让团队在受治理的数据环境内构建 AI 能力，无需把数据复制到外部系统，适合以 SQL 和数仓为中心的团队。",
+          "source": {
+            "title": "Snowflake Summit 2025 Highlights: Building the Future of AI and Apps",
+            "url": "https://www.snowflake.com/en/blog/announcements-snowflake-summit-2025/"
+          }
+        },
+        {
+          "name": "Microsoft Fabric",
+          "layout": "Fabric 把 OneLake、数据工程、实时智能与 Power BI 统一在一个租户；2025 年新增 Graph、Maps、OneLake 镜像与 MCP 预览，并接入 Azure AI Search，目标是让数据一次接入即可被分析、应用与 Agent 复用。",
+          "source": {
+            "title": "Microsoft leads shift beyond data unification to organization, delivering next-gen AI readiness with new Microsoft Fabric capabilities",
+            "url": "https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/"
+          }
+        },
+        {
+          "name": "Google BigQuery",
+          "layout": "BigQuery 通过 Gemini 提供 SQL 生成、数据准备与数据工程代理，数据画布支持用自然语言构建分析流程；其无服务器架构与 BigQuery ML 让分析、建模与 Agent 查询在同一个项目中完成，减少数据搬运与权限割裂。",
+          "source": {
+            "title": "BigQuery release notes",
+            "url": "https://docs.cloud.google.com/bigquery/docs/release-notes"
+          }
+        },
+        {
+          "name": "AWS",
+          "layout": "AWS 的数据底座由 S3 Tables、Glue Data Catalog 与 SageMaker Lakehouse 构成；2025 年两者的集成一般可用，Iceberg 表可被 Athena、Redshift 与 SageMaker 访问。",
+          "source": {
+            "title": "Amazon S3 Tables integration with SageMaker Lakehouse is now generally available",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-sagemaker-lakehouse-integration-s3-tables-generally-available/"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对我们来说，数据底座不是自建数仓，而是围绕研发任务的「小而可信」的数据管线。",
+      "items": [
+        {
+          "title": "接入研发工具而非全业务系统",
+          "body": "优先接入需求单、PR、CI、缺陷与 PRD 文档，这些数据量小、语义清晰，却能直接支撑 Agent 回答「Q3 迭代现在卡在哪」。用 Bronze 保留原文、Gold 产出指标，避免一开始就背上全公司数据治理的包袱。"
+        },
+        {
+          "title": "指标口径与团队记忆同源",
+          "body": "将交付周期、评审通过率等指标写进语义层，团队记忆只引用指标 ID 而非复制结论；指标调整时，历史回答与新回答都能回溯到同一版本定义，减少「同一个问题两个答案」的信任损耗。"
+        },
+        {
+          "title": "质量门禁与权限随数据走",
+          "body": "把数据契约、行列权限与血缘随数据集一起交付；接入审批、列级脱敏结果与新鲜度状态都能被 Agent 查询，让「这份数据能不能用」在检索阶段就被判断，而不是等生成后再人工核对。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "What is the medallion lakehouse architecture?",
+        "url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+        "publisher": "Databricks Docs",
+        "date": "2026-11"
+      },
+      {
+        "title": "Amazon S3 Tables integration with SageMaker Lakehouse is now generally available",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-sagemaker-lakehouse-integration-s3-tables-generally-available/",
+        "publisher": "AWS",
+        "date": "2025-03-13"
+      },
+      {
+        "title": "Announcing open source MetricFlow: Governed metrics to power trustworthy AI and agents",
+        "url": "https://www.getdbt.com/blog/open-source-metricflow-governed-metrics",
+        "publisher": "dbt Labs",
+        "date": "2025-12"
+      },
+      {
+        "title": "Open Semantic Interchange (OSI)",
+        "url": "https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/",
+        "publisher": "Snowflake",
+        "date": "2025-09"
+      },
+      {
+        "title": "Model contracts",
+        "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts",
+        "publisher": "dbt Docs",
+        "date": "n.d."
+      },
+      {
+        "title": "OpenLineage: An Open Standard for lineage metadata collection",
+        "url": "https://github.com/OpenLineage/OpenLineage",
+        "publisher": "GitHub",
+        "date": "n.d."
+      },
+      {
+        "title": "What's new in Databricks Unity Catalog at Data + AI Summit 2025",
+        "url": "https://www.databricks.com/blog/whats-new-databricks-unity-catalog-data-ai-summit-2025",
+        "publisher": "Databricks",
+        "date": "2025-06"
+      },
+      {
+        "title": "Snowflake Summit 2025 Highlights: Building the Future of AI and Apps",
+        "url": "https://www.snowflake.com/en/blog/announcements-snowflake-summit-2025/",
+        "publisher": "Snowflake",
+        "date": "2025-06"
+      },
+      {
+        "title": "Microsoft leads shift beyond data unification to organization, delivering next-gen AI readiness with new Microsoft Fabric capabilities",
+        "url": "https://blogs.microsoft.com/blog/2025/09/16/microsoft-leads-shift-beyond-data-unification-to-organization-delivering-next-gen-ai-readiness-with-new-microsoft-fabric-capabilities/",
+        "publisher": "Microsoft",
+        "date": "2025-09-16"
+      },
+      {
+        "title": "BigQuery release notes",
+        "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
+        "publisher": "Google Cloud",
+        "date": "n.d."
+      }
+    ],
+    "related": ["layer-data", "metadata-lineage", "vector-db-datasets"]
+  },
+  {
+    "slug": "metadata-lineage",
+    "title": "元数据与血缘",
+    "group": "layer-data",
+    "groupLabel": "数据底座",
+    "kicker": "05 / DATA · CAPABILITY",
+    "tags": ["目录", "口径", "权限", "追溯"],
+    "lede": "元数据与血缘是数据的病历：它记录资产从哪里来、经过哪些加工、由谁定义口径、被哪些报表和 Agent 引用、谁有权访问，决定了团队能否信任一条由 AI 生成的结论。",
+    "why": {
+      "intro": "AI 生成结论的速度远超人工核对，元数据与血缘是把「模型说了」变成「有据可查」的最低成本机制。",
+      "points": [
+        {
+          "title": "没有出处的结论无法签字",
+          "body": "PRD 评审、发布决策和缺陷复盘都要求回答「这个数字从哪来」。如果目录里只有一个表名，Agent 的结论就无法对应到具体字段、加工任务和版本，人只能重新查库，AI 省下的时间被核对吃掉。把来源、口径、所有者与引用关系记进元数据，结论才能附上证据链；[OpenLineage](https://github.com/OpenLineage/OpenLineage)这类标准让任务与数据集依赖可以被程序读取，评审者才能判断结论是否适用于当前迭代。"
+        },
+        {
+          "title": "资产变多后人工盘点失效",
+          "body": "研发团队的表、指标、文档与 Prompt 模板增长很快，靠表格维护清单必然过期。更麻烦的是权限：同一份数据在数据库、目录和检索索引里各有一份授权，变更时总有一处漏掉。元数据平台把发现、血缘、权限与 AI 上下文收敛到同一事实源（[DataHub 1.0](https://datahub.com/blog/datahub-1-0-is-here/)、[Atlan Activate 2025](https://atlan.com/know/activate-2025-recap/)），人工盘点才可能变成系统性校验；否则目录很快变成另一份过时文档。"
+        },
+        {
+          "title": "AI 治理把元数据变成入口",
+          "body": "模型开始替人检索、生成和调用工具后，治理对象从「表」扩展到上下文：哪些文档能被召回、哪些字段需要脱敏、哪个 Agent 在何时访问了什么。[Microsoft Purview](https://learn.microsoft.com/en-us/purview/data-governance-overview)正把数据治理能力收敛到 Fabric，并给出维护时间表，说明治理入口正在与数据平台、AI 平台合流。谁掌握元数据事实源，谁就掌握策略入口；这一步比在模型侧加护栏更能覆盖查找与引用环节。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "这项能力由目录、语义、血缘与权限审计四部分组成，交付的是每项资产可被查询、解释和追责的记录。",
+      "points": [
+        {
+          "title": "目录记录活的数据状态",
+          "body": "目录不是一次性登记的资产清单，而是持续更新的状态记录：schema、owner、使用频率、质量状态、下游引用与最近变更。它要区分活跃资产与长期无人使用的资产，并把业务术语挂到具体字段。[DataHub 1.0](https://datahub.com/blog/datahub-1-0-is-here/)把目录、血缘与 AI 管理放到同一平台，[Atlan](https://atlan.com/know/activate-2025-recap/)把元数据扩展为 AI 上下文；判断标准是元数据能否随数据运行自动更新，而不是录入是否完整。"
+        },
+        {
+          "title": "血缘要细到任务与字段",
+          "body": "血缘的最小单元是任务与数据集，再进一步细到字段级。[OpenLineage](https://github.com/OpenLineage/OpenLineage)用统一的 run、job、dataset 模型收集作业级血缘，并允许用 facet 扩展列级、质量与所有权信息；上游字段改名或迟到时，团队可以反查受影响的下游模型、报表与检索索引。边界是：血缘记录事实依赖，不自动判断业务影响，影响评级仍需要人、规则和业务上下文，不能用一张图替代决策。"
+        },
+        {
+          "title": "权限与审计共用元数据",
+          "body": "谁能看哪一行、谁能改口径、谁批准访问，这些策略应基于目录中的同一对象与标签，而不是在三套系统里各配一遍。审核记录也要落到元数据：谁在何时、以什么理由访问了哪份资产。这样 Agent 的每次检索都能带出执行主体与授权依据，事后审计可以复现当时上下文；[Purview](https://learn.microsoft.com/en-us/purview/data-governance-overview)的目录与角色绑定思路即是一例。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节讨论目录、口径、权限与追溯四件事如何在同一套元数据里闭环，而不是四套彼此割裂的系统。",
+      "steps": [
+        {
+          "title": "目录收录活元数据而非静态清单",
+          "body": "目录要描述使用行为、所有者、质量状态与业务含义，而不只是表名和字段。[DataHub 1.0](https://datahub.com/blog/datahub-1-0-is-here/)把数据目录、血缘与 AI 管理放到同一平台；[Atlan 的 Activate 2025](https://atlan.com/know/activate-2025-recap/)则提出以元数据湖仓承载上下文。Gartner 也在 2026 年 11 月发布新一期[元数据管理魔力象限](https://www.ibm.com/forms/mkt-report-0d5370)，说明该品类在 AI 时代重新受到重视。判断标准很简单：元数据是否随数据实时更新，是否能回答「谁在用、用得对不对」。"
+        },
+        {
+          "title": "口径、术语与指标写在一处",
+          "body": "同一个「有效缺陷」在研发、产品和财务那边可能有三种算法。把业务术语、指标定义与维度写进统一语义层，[MetricFlow](https://www.getdbt.com/blog/open-source-metricflow-governed-metrics)负责把定义编译成 SQL，[Open Semantic Interchange](https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/)负责跨工具交换。口径变更要走评审和版本，而不是在某个报表里悄悄改。"
+        },
+        {
+          "title": "血缘要细到列级与任务级",
+          "body": "血缘的价值在于定位与追责。[OpenLineage](https://github.com/OpenLineage/OpenLineage)用统一的 run、job、dataset 模型收集作业级血缘，并允许用 facet 扩展列级、质量与所有权信息；当上游字段改名或迟到，团队可以反查受影响的下游模型、报表和检索索引，而不是靠人肉排查。血缘的价值还在于它能被 Agent 直接查询，成为解释数据来源的证据。"
+        },
+        {
+          "title": "权限与审计基于同一元数据",
+          "body": "权限不该只在数据库里配一遍、在目录里再抄一遍。[Microsoft Purview 数据治理](https://learn.microsoft.com/en-us/purview/data-governance-overview)把 Data Map 的扫描结果与 Unified Catalog 的角色、数据产品和血缘绑定，读者与所有者权限可直接在目录中申请和审批。需要注意的是，微软已宣布将 Purview 的数据治理能力并入 Fabric，现有能力进入维护期，选型时要看清迁移路径。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Collibra",
+          "layout": "定位为统一数据治理平台，覆盖数据目录、质量、隐私与 AI 治理；2025 年收购 Deasy Labs，补上对文档、合同、会议记录等非结构化文件的分类、标注与富化能力，试图把治理范围从表扩展到企业内容。主要面向受监管行业和需要统一治理体系的大型组织。",
+          "source": {
+            "title": "Collibra acquires Deasy Labs to extend unified governance platform to unstructured data",
+            "url": "https://collibra.ai/company/newsroom/press-releases/collibra-acquires-deasy-labs"
+          }
+        },
+        {
+          "name": "Alation",
+          "layout": "以数据目录起家，近年转向智能体平台：用 Agent 自动完成治理策略应用、权限审批与元数据维护，并开放 AI Agent SDK，让外部 AI 应用直接读取目录中的上下文。2025 年被 Forrester 数据治理评估列为领导者，优势在协作式治理与目录使用体验。",
+          "source": {
+            "title": "Alation Named a Leader in 2025 Data Governance Solutions Report by Independent Global Research Firm",
+            "url": "https://www.alation.com/news-and-press/alation-named-leader-2025-forrester-data-governance-solutions-report/"
+          }
+        },
+        {
+          "name": "Atlan",
+          "layout": "以 AI 上下文平台为定位，2025 年 Activate 发布元数据湖仓、AI Context Layer 与应用框架，允许伙伴在元数据之上构建应用；产品强调与 Snowflake、Databricks 的深度集成，面向数据团队和增长较快的 AI 使用场景。",
+          "source": {
+            "title": "Atlan Activate 2025 Recap: All Announcements Explained",
+            "url": "https://atlan.com/know/activate-2025-recap/"
+          }
+        },
+        {
+          "name": "Informatica",
+          "layout": "IDMC 平台把数据目录、集成、质量、主数据与血缘放在同一云平台，元数据管理是其核心组件；2025 年入选 Gartner 元数据管理魔力象限领导者，该品类上次评估是 2020 年。品牌现以 Informatica from Salesforce 出现，适合已有 Salesforce 生态的企业。",
+          "source": {
+            "title": "Informatica Named a Leader in the 2025 Gartner Magic Quadrant for Metadata Management Solutions report",
+            "url": "https://www.informatica.com/about-us/news/news-releases/2025/11/20251121-informatica-named-a-leader-in-the-2025-gartner-magic-quadrant-for-metadata-management-solutions-report.html"
+          }
+        },
+        {
+          "name": "Microsoft Purview",
+          "layout": "Purview 以 Data Map 扫描多云与本地资产，以 Unified Catalog 提供数据产品、术语表、质量与血缘，并借 Security Copilot 支持自然语言检索。2026 年微软宣布将数据治理能力收敛到 Fabric，现有治理能力维护至 2027 年 11 月。",
+          "source": {
+            "title": "Data governance with Microsoft Purview",
+            "url": "https://learn.microsoft.com/en-us/purview/data-governance-overview"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "研发团队的元数据需求与大企业不同：资产少、变化快、与人和任务绑定紧，适合做轻量但可追溯的目录。",
+      "items": [
+        {
+          "title": "面向研发协作的轻目录",
+          "body": "目录对象不只是表，还包括 PRD、ADR、接口文档、指标定义与 Prompt 模板；每条记录绑定 owner、版本与来源链接，并用统一 ID 与需求单、PR 关联。这样 Agent 引用任何结论时，都能回到人可读的原始任务。"
+        },
+        {
+          "title": "血缘进入 Agent 的回答",
+          "body": "在检索结果与生成答案中附带来源片段、文档版本与加工链路；用户点击即可看到「这个结论来自哪份 PRD、哪个指标、哪次构建」。血缘不必一开始就做到全链路，但至少要覆盖从原始文档到向量索引这一段。"
+        },
+        {
+          "title": "用权限标签过滤上下文",
+          "body": "把项目、密级、角色与数据域做成元数据标签，检索时先做权限过滤再做语义召回；Agent 的每次访问都记录执行主体、时间和资源。对研发团队而言，这比事后审计更有用，因为它同时解决了「不该看的看不到」与「该看的人找得到」。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "DataHub 1.0 Is Here",
+        "url": "https://datahub.com/blog/datahub-1-0-is-here/",
+        "publisher": "DataHub",
+        "date": "2025-02"
+      },
+      {
+        "title": "Atlan Activate 2025 Recap: All Announcements Explained",
+        "url": "https://atlan.com/know/activate-2025-recap/",
+        "publisher": "Atlan",
+        "date": "2025"
+      },
+      {
+        "title": "Announcing open source MetricFlow: Governed metrics to power trustworthy AI and agents",
+        "url": "https://www.getdbt.com/blog/open-source-metricflow-governed-metrics",
+        "publisher": "dbt Labs",
+        "date": "2025-12"
+      },
+      {
+        "title": "Open Semantic Interchange (OSI)",
+        "url": "https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/",
+        "publisher": "Snowflake",
+        "date": "2025-09"
+      },
+      {
+        "title": "OpenLineage: An Open Standard for lineage metadata collection",
+        "url": "https://github.com/OpenLineage/OpenLineage",
+        "publisher": "GitHub",
+        "date": "n.d."
+      },
+      {
+        "title": "Data governance with Microsoft Purview",
+        "url": "https://learn.microsoft.com/en-us/purview/data-governance-overview",
+        "publisher": "Microsoft Learn",
+        "date": "2026-11"
+      },
+      {
+        "title": "IBM named a Leader in the 2026 Gartner Magic Quadrant for Metadata Management Solutions",
+        "url": "https://www.ibm.com/forms/mkt-report-0d5370",
+        "publisher": "IBM",
+        "date": "2026-11"
+      },
+      {
+        "title": "Collibra acquires Deasy Labs to extend unified governance platform to unstructured data",
+        "url": "https://collibra.ai/company/newsroom/press-releases/collibra-acquires-deasy-labs",
+        "publisher": "Collibra",
+        "date": "2025-07-24"
+      },
+      {
+        "title": "Alation Named a Leader in 2025 Data Governance Solutions Report by Independent Global Research Firm",
+        "url": "https://www.alation.com/news-and-press/alation-named-leader-2025-forrester-data-governance-solutions-report/",
+        "publisher": "Alation",
+        "date": "2025-07-09"
+      },
+      {
+        "title": "Informatica Named a Leader in the 2025 Gartner Magic Quadrant for Metadata Management Solutions report",
+        "url": "https://www.informatica.com/about-us/news/news-releases/2025/11/20251121-informatica-named-a-leader-in-the-2025-gartner-magic-quadrant-for-metadata-management-solutions-report.html",
+        "publisher": "Informatica",
+        "date": "2025-11-21"
+      }
+    ],
+    "related": ["layer-data", "data-foundation", "layer-governance"]
+  },
+  {
+    "slug": "vector-db-datasets",
+    "title": "向量库 / 数据集",
+    "group": "layer-data",
+    "groupLabel": "数据底座",
+    "kicker": "05 / DATA · CAPABILITY",
+    "tags": ["知识切片", "向量索引", "评测数据"],
+    "lede": "向量库与数据集决定知识与上下文如何被存放和找回：文档被切成片段、转成向量并建索引，评测集用来验证召回是否稳定，三者共同决定 Agent 引用依据的准确率。",
+    "why": {
+      "intro": "检索质量是 Agent 引用准确率的直接变量；切片、索引与评测数据不做版本化，模型升级反而会让答案更不可信。",
+      "points": [
+        {
+          "title": "召回错误会被流畅地放大",
+          "body": "RAG 的答案上限由召回决定，模型只能基于拿到的片段作答。切片跨章节、版本混用或权限标签缺失时，Agent 会把旧接口写成当前接口，并用连贯措辞呈现。研发场景里这类错误会直接进入评审和排期。[Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval)展示了补充上下文对检索失败率的改善，也说明切片边界与来源元数据必须先行，否则补得越多越难回溯。"
+        },
+        {
+          "title": "向量成本随规模同步上升",
+          "body": "文档与代码片段进入索引后，向量存储、内存与重建成本会随规模上升。没有量化、分层存储与过期策略，团队很快会在延迟和成本之间被动取舍。[Milvus 2.6](https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md)用 1-bit 量化与分层存储压低内存占用；评测数据则告诉团队哪些索引和量化组合仍满足关键任务的召回要求，避免为省成本牺牲准确率。"
+        },
+        {
+          "title": "权限变更必须同步到索引",
+          "body": "文档权限一变，向量化后的片段不会自动失效；下架资料、离职人员的项目记录仍可能被检索出来。把权限标签写进 payload、检索前过滤，并为删除与版本回滚设计流程，才能避免索引成为权限系统的盲区。向量数据也需要快照与版本（[Milvus 3.0](https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md)），否则重嵌入期间既无法比较质量，也无法证明历史回答依据的是哪一版内容。"
+        }
+      ]
+    },
+    "what": {
+      "intro": "这项能力包含三样东西：可追溯的知识切片、支撑检索的向量索引，以及验证召回质量的数据集。",
+      "points": [
+        {
+          "title": "切片是带结构的引用单元",
+          "body": "切片把文档与代码变成可检索、可引用的小单元，交付物应带标题路径、所属模块、版本、作者、权限标签和内容哈希。[Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval)在嵌入前为片段补充文档级上下文，说明上下文能改善召回；前提是切片边界稳定、来源可回指，否则补进去的上下文无法核对，也无法在文档更新后定位需要重建的片段。"
+        },
+        {
+          "title": "索引组合由查询模式决定",
+          "body": "向量索引不是单点选型：稠密向量负责语义相似，稀疏检索负责关键词与代码符号，元数据过滤负责权限与范围，重排负责最终排序。团队需按查询类型、延迟预算和部署条件组合；已用 PostgreSQL 的团队可从 [pgvector](https://github.com/pgvector/pgvector)起步，专用向量库则在过滤、多租户与规模上更强。交付物应包含索引配置与重建脚本，而不只是一个库。"
+        },
+        {
+          "title": "评测集是检索的回归资产",
+          "body": "评测集由真实任务问题、标准答案和应命中的片段构成，标注要落到文档版本，并记录不应命中的干扰项。它回答的是换切片、换模型、换索引后召回是否退化，而不是泛泛的满意度。[Ragas](https://docs.ragas.io/)提供检索与生成指标的实现，可用于自动化回归。边界上，评测集不是知识库本身，也不能代替线上抽样；它只覆盖被标注的场景，需要随新任务持续补充。"
+        }
+      ]
+    },
+    "how": {
+      "intro": "这一节聚焦三个问题：知识怎么切、索引怎么选、质量怎么用数据集证明。",
+      "steps": [
+        {
+          "title": "切片保留结构与上下文",
+          "body": "切片不是按固定字数机械切分。研发文档应按标题层级、接口与代码符号切，并保留所属模块、版本与权限信息。[Anthropic 的 Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval)在嵌入前为每个片段补一段文档级上下文，报告显示可与 BM25、重排叠加降低检索失败率；其前提是切片边界和元数据设计得足够稳定，否则上下文补得越多越难回溯。"
+        },
+        {
+          "title": "按检索质量选择索引组合",
+          "body": "向量索引的关键取舍是召回、延迟、内存与成本。生产系统通常采用稠密加稀疏的混合检索、元数据过滤与重排：[Milvus 2.6](https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md)用 1-bit 量化与分层存储压低内存和成本；[Qdrant](https://qdrant.tech/blog/2025-recap/)提供过滤、MMR 与分数增强；Weaviate 把量化设为默认并支持多向量检索。若向量与业务数据都在 PostgreSQL，[pgvector](https://github.com/pgvector/pgvector)是成本更低的起点，值得与专用向量库一起评估。"
+        },
+        {
+          "title": "用评测集把召回变成可回归指标",
+          "body": "评测集应来自真实任务：从 Q3 PRD 评审、缺陷定位、接口问答中抽取问题与标准答案，标注应命中的文档与片段，并按版本管理。[Ragas](https://docs.ragas.io/)提供检索与生成指标的实现，团队可以据此在每次切片、换模型或换索引后回归，比较召回率与答案正确率，而不是凭感觉判断「搜得更好了」。"
+        },
+        {
+          "title": "为向量数据建版本与权限",
+          "body": "向量数据同样需要快照、有效期与权限。[Milvus 3.0](https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md)引入快照，以便在重嵌入或换模型前固化输入，并支持直接索引 Iceberg、Parquet 等湖上数据；[Weaviate](https://weaviate.io/blog/weaviate-in-2025)与 Qdrant 则补上 RBAC 与多租户。对团队记忆而言，删除与过期策略和检索质量同样重要。"
+        }
+      ]
+    },
+    "vendors": {
+      "basis": "选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。",
+      "list": [
+        {
+          "name": "Pinecone",
+          "layout": "托管型向量数据库的代表，主打无服务器与零运维；2025 年围绕 Agent 负载支持单索引数百万命名空间、稀疏索引与元数据过滤，并补齐备份恢复 API、Admin API、服务账号与审计日志。适合不想自建索引、对延迟与弹性要求高的团队，不支持自托管是常见取舍。",
+          "source": {
+            "title": "Launch Week: Pinecone for agents, search, recommendations, and more",
+            "url": "https://www.pinecone.io/blog/launch-week-march-2025/"
+          }
+        },
+        {
+          "name": "Weaviate",
+          "layout": "开源向量数据库加托管云，2025 年把默认量化改为旋转量化，BlockMax WAND、多向量与异步复制进入可用状态；Query Agent 正式可用，Cloud 提供嵌入服务与数据导入工具，并支持集群 RBAC、OIDC 组管理与 HIPAA 合规，面向需要混合检索与自托管的团队。",
+          "source": {
+            "title": "Weaviate in 2025: Reliable Foundations for Agentic Systems",
+            "url": "https://weaviate.io/blog/weaviate-in-2025"
+          }
+        },
+        {
+          "name": "Qdrant",
+          "layout": "Rust 实现的向量检索引擎，强调过滤与多租户；2025 年加入分数增强重排、ACORN 过滤、MMR、GPU 加速 HNSW、分层多租户与 SSO/RBAC，并推出边缘版与云推理，把嵌入与检索收敛到同一托管流程。适合高并发、强过滤和私有化部署并存的场景。",
+          "source": {
+            "title": "Qdrant 2025 Recap: Powering the Agentic Era",
+            "url": "https://qdrant.tech/blog/2025-recap/"
+          }
+        },
+        {
+          "name": "Milvus / Zilliz",
+          "layout": "LF AI & Data 下的开源项目，Zilliz Cloud 为托管服务。2026 年 Milvus 3.0 引入湖原生路径，可直接对对象存储上的 Iceberg、Parquet、Lance 数据建索引，并增加快照、StructArray 与 Spark 连接器。",
+          "source": {
+            "title": "Announcing Milvus 3.0: Lake-Native Vector Search and a More Powerful Retrieval Engine",
+            "url": "https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md"
+          }
+        },
+        {
+          "name": "Elasticsearch",
+          "layout": "把向量检索作为搜索平台的一部分，而非独立数据库；2025 年 9.2 版本加入 Agent Builder、DiskBBQ 磁盘向量索引与 Streams，强调在已有全文检索、安全与可观测体系内做混合检索。适合已经把日志、文档放在 Elastic 里的团队，减少一套系统。",
+          "source": {
+            "title": "Elastic 9.2: Agent Builder, DiskBBQ, Streams, Significant Events, and more",
+            "url": "https://www.elastic.co/blog/whats-new-elastic-9-2-0"
+          }
+        }
+      ]
+    },
+    "actions": {
+      "intro": "对研发团队来说，向量库不是越新越好，关键是切片、评测与权限能围绕团队现有文档和任务闭环。",
+      "items": [
+        {
+          "title": "按研发文档结构做切片器",
+          "body": "为 PRD、接口文档、ADR、代码符号分别设计切片规则：保留标题路径、模块、版本与作者，切成既可检索又可引用的片段。宁可多存一层结构元数据，也不要在检索时猜上下文；这直接决定 Agent 回答能否指到具体章节。"
+        },
+        {
+          "title": "把评测集当代码来维护",
+          "body": "从真实评审、缺陷定位与新人提问中积累问题集，标注标准片段与不可用片段，按版本与业务线管理；每次换切片、换模型、换索引都跑同一套回归，记录召回率、延迟与成本。评测集本身也应有版本和失效机制，避免被过时问题绑架。"
+        },
+        {
+          "title": "检索结果必须可回溯",
+          "body": "在向量 payload 中保存来源、版本、权限标签与内容哈希；生成答案时强制附带来源片段，删除与过期通过有效期和快照回滚处理。这样即使换嵌入模型或重建索引，团队仍能验证「答案基于哪一版材料」，也能在权限变更后快速清理上下文。"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "Contextual Retrieval",
+        "url": "https://www.anthropic.com/research/contextual-retrieval",
+        "publisher": "Anthropic",
+        "date": "2024-09"
+      },
+      {
+        "title": "Introducing Milvus 2.6: Affordable Vector Search at Billion Scale",
+        "url": "https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md",
+        "publisher": "Milvus",
+        "date": "2025-06-12"
+      },
+      {
+        "title": "Qdrant 2025 Recap: Powering the Agentic Era",
+        "url": "https://qdrant.tech/blog/2025-recap/",
+        "publisher": "Qdrant",
+        "date": "2025-12-17"
+      },
+      {
+        "title": "Weaviate in 2025: Reliable Foundations for Agentic Systems",
+        "url": "https://weaviate.io/blog/weaviate-in-2025",
+        "publisher": "Weaviate",
+        "date": "2026-01-29"
+      },
+      {
+        "title": "Ragas documentation",
+        "url": "https://docs.ragas.io/",
+        "publisher": "Ragas",
+        "date": "n.d."
+      },
+      {
+        "title": "Announcing Milvus 3.0: Lake-Native Vector Search and a More Powerful Retrieval Engine",
+        "url": "https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md",
+        "publisher": "Milvus",
+        "date": "2026-07-27"
+      },
+      {
+        "title": "Launch Week: Pinecone for agents, search, recommendations, and more",
+        "url": "https://www.pinecone.io/blog/launch-week-march-2025/",
+        "publisher": "Pinecone",
+        "date": "2025-03-17"
+      },
+      {
+        "title": "Elastic 9.2: Agent Builder, DiskBBQ, Streams, Significant Events, and more",
+        "url": "https://www.elastic.co/blog/whats-new-elastic-9-2-0",
+        "publisher": "Elastic",
+        "date": "2025-11"
+      },
+      {
+        "title": "pgvector: Open-source vector similarity search for Postgres",
+        "url": "https://github.com/pgvector/pgvector",
+        "publisher": "GitHub",
+        "date": "n.d."
+      }
+    ],
+    "related": ["layer-data", "layer-knowledge", "rag"]
+  }
+]

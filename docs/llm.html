@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="LLM 是六层架构的推理与生成引擎，把需求、代码与工具调用变成可交付内容。前沿闭源模型与低成本开源权重在 2026 年并行演进，选型因此从谁最强变为哪组模型最适合这类任务。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-model.html">LLM</a><span class="sep">/</span>
+      <span class="current">LLM</span>
+    </div>
+    <div class="eyebrow">03 / MODEL · CAPABILITY</div>
+    <h1>LLM</h1>
+    <p class="lede">LLM 是六层架构的推理与生成引擎，把需求、代码与工具调用变成可交付内容。前沿闭源模型与低成本开源权重在 2026 年并行演进，选型因此从谁最强变为哪组模型最适合这类任务。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-model.html">LLM</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">通用</span><span class="tag">推理</span><span class="tag">代码</span><span class="tag">多模态</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#protocol"><span>01</span>LLM协议解读</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="protocol">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>LLM协议解读</h2>
+          <p>LLM 调用表面是一次 HTTP 请求，实际包含消息封装、流式事件与工具调用三个协议层。下面先给出一次完整的 HTTP 请求（Anthropic Messages API 示例，含请求行、请求头与 JSON 正文），再按行号逐段拆解每个字段，最后说明工具调用如何回到下一轮请求；理解字段语义比记某个 SDK 更重要。</p>
+        </div>
+      </div>
+      <div class="proto-lab" data-proto-lab>
+      <div class="code-head"><span>一次完整的 LLM 调用 HTTP 请求</span><span>POST /v1/messages · Anthropic Messages API</span></div>
+      <pre class="code-block proto-code" aria-label="一次完整的 LLM 调用 HTTP 请求"><code><span class="proto-line" data-proto-line="1">POST /v1/messages HTTP/1.1</span><span class="proto-line" data-proto-line="2">Host: api.anthropic.com</span><span class="proto-line" data-proto-line="3">x-api-key: $ANTHROPIC_API_KEY</span><span class="proto-line" data-proto-line="4">anthropic-version: 2023-06-01</span><span class="proto-line" data-proto-line="5">content-type: application/json</span><span class="proto-line" data-proto-line="6">accept: text/event-stream</span><span class="proto-line" data-proto-line="7"> </span><span class="proto-line" data-proto-line="8">{</span><span class="proto-line" data-proto-line="9">  &quot;model&quot;: &quot;claude-sonnet-4-6&quot;,</span><span class="proto-line" data-proto-line="10">  &quot;max_tokens&quot;: 1024,</span><span class="proto-line" data-proto-line="11">  &quot;system&quot;: &quot;你是一名严谨的研发助手。需要事实或文件内容时先调用工具，不要编造。&quot;,</span><span class="proto-line" data-proto-line="12">  &quot;messages&quot;: [</span><span class="proto-line" data-proto-line="13">    {</span><span class="proto-line" data-proto-line="14">      &quot;role&quot;: &quot;user&quot;,</span><span class="proto-line" data-proto-line="15">      &quot;content&quot;: &quot;读取 package.json，告诉我项目声明了哪个 Node 版本，并给出升级建议。&quot;</span><span class="proto-line" data-proto-line="16">    }</span><span class="proto-line" data-proto-line="17">  ],</span><span class="proto-line" data-proto-line="18">  &quot;tools&quot;: [</span><span class="proto-line" data-proto-line="19">    {</span><span class="proto-line" data-proto-line="20">      &quot;name&quot;: &quot;read_file&quot;,</span><span class="proto-line" data-proto-line="21">      &quot;description&quot;: &quot;读取仓库内指定路径的文本文件&quot;,</span><span class="proto-line" data-proto-line="22">      &quot;input_schema&quot;: {</span><span class="proto-line" data-proto-line="23">        &quot;type&quot;: &quot;object&quot;,</span><span class="proto-line" data-proto-line="24">        &quot;properties&quot;: {</span><span class="proto-line" data-proto-line="25">          &quot;path&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;相对仓库根目录的文件路径&quot; }</span><span class="proto-line" data-proto-line="26">        },</span><span class="proto-line" data-proto-line="27">        &quot;required&quot;: [&quot;path&quot;]</span><span class="proto-line" data-proto-line="28">      }</span><span class="proto-line" data-proto-line="29">    }</span><span class="proto-line" data-proto-line="30">  ],</span><span class="proto-line" data-proto-line="31">  &quot;tool_choice&quot;: { &quot;type&quot;: &quot;auto&quot; },</span><span class="proto-line" data-proto-line="32">  &quot;temperature&quot;: 0.2,</span><span class="proto-line" data-proto-line="33">  &quot;stream&quot;: true</span><span class="proto-line" data-proto-line="34">}</span></code></pre>
+      <p class="proto-hint">下面按行号逐段解读：悬停任意一条会高亮对应行，点击行号标签可固定高亮并回到完整请求。</p>
+      <ol class="steps proto-points">
+        <li class="proto-point" data-proto-point data-lines="1-8">
+          <h3>请求行与请求头：接口、凭据与协议版本 <button type="button" class="proto-ref" data-proto-jump title="在完整请求中高亮这段行">L1–L8</button></h3>
+          <p>第 1 行 <code>POST /v1/messages HTTP/1.1</code> 是请求行：方法决定语义，路径决定调用哪个接口，<code>HTTP/1.1</code> 是协议版本。第 2–6 行是请求头：<code>Host</code> 指定服务地址，<code>x-api-key</code> 携带 API Key（真实环境不要写进代码或日志），<code>anthropic-version</code> 锁定协议版本，<code>content-type</code> 声明正文是 JSON，<code>accept</code> 声明希望收到的响应类型。第 7 行空行分隔头部与正文，第 8 行的 <code>{</code> 开始才是 JSON 请求体；<code>accept: text/event-stream</code> 与第 33 行的 <code>stream: true</code> 呼应，表示这次调用要的是事件流（<a href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener noreferrer">Anthropic Messages API</a>）。</p>
+        </li>
+        <li class="proto-point" data-proto-point data-lines="9-10">
+          <h3>model 与 max_tokens：选权重、限输出 <button type="button" class="proto-ref" data-proto-jump title="在完整请求中高亮这段行">L9–L10</button></h3>
+          <p>第 9 行的 <code>model</code> 决定这次请求落到哪套模型权重和价格档位，线上要把模型 ID 按版本固定，才能复现、灰度和回滚。第 10 行的 <code>max_tokens</code> 限制的是本次<strong>输出</strong>的 token 上限，不是输入上下文窗口：设得太小会在中途截断，返回 <code>stop_reason: max_tokens</code>；设得太大则抬高最坏情况的成本和延迟。输入能否放下取决于模型的上下文窗口，以及 system、messages、tools 定义加在一起的总 token 数（<a href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener noreferrer">Anthropic Messages API</a>、<a href="https://platform.openai.com/docs/api-reference/responses" target="_blank" rel="noopener noreferrer">OpenAI Responses API</a>）。</p>
+        </li>
+        <li class="proto-point" data-proto-point data-lines="11">
+          <h3>system：任务边界与工具使用规则 <button type="button" class="proto-ref" data-proto-jump title="在完整请求中高亮这段行">L11</button></h3>
+          <p>第 11 行的 <code>system</code> 是开发者写的系统指令，规定模型扮演什么角色、能做什么、不能做什么，以及何时调用工具；示例里要求“先调用工具、不要编造”，就是从源头约束回答必须基于文件内容。它和 <code>messages</code> 分开存放：system 属于平台或开发者的约束，user 与 assistant 才属于对话内容，调用方不应把系统指令伪装成用户消息。各家字段位置不同——Anthropic 用顶层 <code>system</code>，OpenAI Responses 用 <code>instructions</code>，Gemini 用 <code>systemInstruction</code>——语义都是本次调用最高优先级的边界（<a href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener noreferrer">Anthropic Messages API</a>、<a href="https://platform.openai.com/docs/api-reference/responses" target="_blank" rel="noopener noreferrer">OpenAI Responses API</a>、<a href="https://ai.google.dev/api/generate-content" target="_blank" rel="noopener noreferrer">Gemini generateContent</a>）。</p>
+        </li>
+        <li class="proto-point" data-proto-point data-lines="12-17">
+          <h3>messages：无状态的有序对话历史 <button type="button" class="proto-ref" data-proto-jump title="在完整请求中高亮这段行">L12–L17</button></h3>
+          <p>第 12–17 行的 <code>messages</code> 是按顺序排列的对话历史，每条包含 <code>role</code> 和 <code>content</code>：常见角色是 <code>user</code> 与 <code>assistant</code>，工具结果在 Anthropic 里是 <code>user</code> 消息中的 <code>tool_result</code> 内容块，在 OpenAI Chat Completions 里则是 <code>role: tool</code> 的消息。API 是<strong>无状态</strong>的，模型不会记住上一次 HTTP 请求，多轮对话必须由调用方把历史（包括旧的 assistant 回复与工具结果）完整带上。<code>content</code> 既可以是字符串，也可以是内容块数组，用来放文本、图片、<code>tool_use</code> 或 <code>tool_result</code>（<a href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener noreferrer">Anthropic Messages API</a>、<a href="https://platform.openai.com/docs/api-reference/chat" target="_blank" rel="noopener noreferrer">OpenAI Chat Completions</a>）。</p>
+        </li>
+        <li class="proto-point" data-proto-point data-lines="18-30">
+          <h3>tools：用 JSON Schema 声明可调用的函数 <button type="button" class="proto-ref" data-proto-jump title="在完整请求中高亮这段行">L18–L30</button></h3>
+          <p>第 18–30 行的 <code>tools</code> 告诉模型有哪些函数可用：<code>name</code> 是调用名，<code>description</code> 说明什么时候该用，<code>input_schema</code> 用 JSON Schema 描述参数的类型、必填项与约束。模型只生成 <code>tool_use</code> 意图（带 <code>id</code>、<code>name</code>、<code>input</code>），不会自己执行；真正的读写发生在调用方，并且要先过权限、护栏与预算检查。<code>description</code> 与 schema 写得是否准确，直接影响模型选不选、参数填得对不对；schema 变更要和执行端代码一起版本化，避免模型按旧签名调用新实现（<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener noreferrer">Anthropic Tool use</a>、<a href="https://platform.openai.com/docs/api-reference/responses" target="_blank" rel="noopener noreferrer">OpenAI Responses API</a>）。</p>
+        </li>
+        <li class="proto-point" data-proto-point data-lines="31-34">
+          <h3>tool_choice、temperature 与 stream：调用策略、随机性与返回方式 <button type="button" class="proto-ref" data-proto-jump title="在完整请求中高亮这段行">L31–L34</button></h3>
+          <p>第 31 行的 <code>tool_choice</code> 控制工具策略，<code>auto</code> 表示由模型自行决定调用工具还是直接回答，也可以强制必须调用某个工具；第 32 行的 <code>temperature: 0.2</code> 压低随机性，适合取数、抽取这类需要稳定结果的任务。第 33 行的 <code>stream: true</code> 把响应从一次性 JSON 改为 SSE 事件流，和请求头里的 <code>accept</code> 对应：服务端依次返回 <code>message_start</code>、<code>content_block_start</code>、<code>content_block_delta</code>、<code>message_delta</code>、<code>message_stop</code>，工具参数也可能分片到达，调用方需要拼接增量并在结束时检查 <code>stop_reason</code>（<a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener noreferrer">Anthropic Streaming</a>、<a href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener noreferrer">Anthropic Messages API</a>）。</p>
+        </li>
+        <li class="proto-point" data-proto-point>
+          <h3>请求之后：tool_use → tool_result 闭环再发一轮</h3>
+          <p>请求发出后，响应包含 <code>content</code>、<code>usage</code> 和 <code>stop_reason</code>。若 <code>stop_reason</code> 是 <code>tool_use</code>，说明模型在等工具结果而不是最终回答：调用方执行工具，把 <code>assistant</code> 的 <code>tool_use</code> 与同一 <code>tool_use_id</code> 的 <code>tool_result</code> 追加进 <code>messages</code>，保持 <code>model</code>、<code>system</code>、<code>tools</code> 等字段不变，再发一次 HTTP 请求。模型读到结果后继续推理，直到 <code>stop_reason</code> 变为 <code>end_turn</code>，或触发步数/预算上限、人工升级。OpenAI 的对应物是 <code>tool_calls</code> 与 <code>role: tool</code> 消息，Responses API 使用 <code>function_call</code> 与 <code>function_call_output</code> 条目（<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener noreferrer">Anthropic Tool use</a>、<a href="https://platform.openai.com/docs/api-reference/responses" target="_blank" rel="noopener noreferrer">OpenAI Responses API</a>）。</p>
+        </li>
+      </ol>
+    </div>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>LLM 是负责推理与生成的模型家族，通过 API 或本地部署提供文本、代码与多模态输出；它是能力组件，不包含记忆、工具执行与权限。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>模型家族与调用接口</h3>
+          <p>一款通用 LLM 通常以家族形式提供：旗舰模型负责高难推理，轻量模型负责批量任务，并配套上下文窗口、推理强度、结构化输出与工具调用等参数。例如 Qwen4-Max 宣称 100 万 token 上下文与原生视觉，OpenAI 则用 GPT-6 系列覆盖不同成本档位（<a href="https://www.alibabagroup.com/en-US/document-2060139246777270272" target="_blank" rel="noopener noreferrer">Qwen4-Max</a>、<a href="https://help.openai.com/en/articles/9624314-model-release-notes" target="_blank" rel="noopener noreferrer">OpenAI 发布说明</a>）。</p>
+        </li>
+        <li>
+          <h3>输出形态与能力边界</h3>
+          <p>LLM 的基本交付是文本或结构化内容，代码改动、文件写回与命令执行都要由外层 Agent 与工具完成；它没有持久记忆，也不能自行校验事实。上下文窗口再长也不等于检索正确，团队仍要配上知识与上下文层，并为高风险输出保留人工确认（<a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1" target="_blank" rel="noopener noreferrer">AA 指数</a>）。</p>
+        </li>
+        <li>
+          <h3>版本、提示与评测是一套</h3>
+          <p>生产中的 LLM 不是孤立权重，而是模型版本、系统提示、工具定义、采样参数与评测基线的组合。交付时应把这些要素一起版本化，记录每个版本在团队任务上的正确性、延迟与成本，并定义回退到旧版本的触发条件（<a href="https://api-docs.deepseek.com/news/news261214/" target="_blank" rel="noopener noreferrer">DeepSeek V4.1-Flash</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节判断前沿 LLM 的能力、成本与更新节奏，并给出面向研发任务的选型顺序。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先看任务分数再看总榜</h3>
+          <p>AA 的 v5.1 指数用 9 项评测覆盖知识工作、编码、科学与通用推理。12 月 Claude Fable 5.2 以 62 分略高于 GPT-6.3 Astra 的 61 分，但后者每任务成本约 8 美元、前者约 33 美元，只看名次会误判（<a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1" target="_blank" rel="noopener noreferrer">AA 指数</a>）。</p>
+        </li>
+        <li>
+          <h3>分清前沿闭源与开源权重</h3>
+          <p>开源权重已承担大量生产流量。Vercel 的 2026 年度数据显示，AI Gateway 上开源权重模型占比从 2025 年 12 月的 7% 升至 2026 年 11 月的 62%，中国实验室一度供应约九成开源权重 token；AA 仍显示头部开源权重与前沿闭源相差约 19 分（<a href="https://vercel.com/blog/the-state-of-production-ai-in-2026" target="_blank" rel="noopener noreferrer">Vercel 报告</a>）。</p>
+        </li>
+        <li>
+          <h3>把模型迭代纳入交付节奏</h3>
+          <p>OpenAI 在 11–12 月更新 GPT-6.2 与 GPT-6.3 Astra，Anthropic 在 9–11 月更新 Opus 5.5 与 Fable 5.2。模型迭代加快意味着升级需伴随回归测试与灰度；把模型版本、提示词与评测结果纳入版本管理，比追新更重要（<a href="https://help.openai.com/en/articles/9624314-model-release-notes" target="_blank" rel="noopener noreferrer">OpenAI 发布说明</a>）。</p>
+        </li>
+        <li>
+          <h3>把偏好榜当作交叉验证</h3>
+          <p>LMArena 的文本竞技场由用户匿名两两投票形成偏好排名，覆盖数百个模型；它反映回答是否讨人喜欢，却不等于正确率或代码可合并率。将它与 Artificial Analysis、企业内部的回归集交叉使用，才能避免被单一指标带偏（<a href="https://lmarena.ai/leaderboard/text" target="_blank" rel="noopener noreferrer">LMArena</a>）。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按 2026 年前沿模型能力、API 与云分发覆盖、企业采用度选五家通用 LLM 厂商，兼顾美国闭源实验室与中国开源权重代表；顺序为综合观察，不是营收或独立评测排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>GPT-6 系列覆盖前沿与成本：GPT-6.3 Astra 12 月进入 API，GPT-6.2 Astra 与 Sol 覆盖推理和速度，GPT-6.1 Terra 定价低至输入 1 美元、输出 5 美元（每百万 token）。模型通过 OpenAI API、Azure 与 Bedrock 交付。</p>
+            <div class="vendor-source">来源：<a href="https://help.openai.com/en/articles/9624314-model-release-notes" target="_blank" rel="noopener noreferrer">Model Release Notes ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Claude 家族分层：Opus 5.5 是官方推荐的日常主力，Fable 5.2 与 Mythos 5.2 面向高难度任务，输入输出每百万 8/40 美元并支持 2.5 倍速 fast mode。Vercel 数据显示 Anthropic 是 2026 年 API 支出最高的实验室。</p>
+            <div class="vendor-source">来源：<a href="https://www.anthropic.com/news/claude-fable-and-mythos-5-2" target="_blank" rel="noopener noreferrer">Introducing Claude Fable 5.2 and Claude Mythos 5.2 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Google</h3>
+            <p>Gemini 4 家族分层：Argon 面向复杂推理与工程，Neon 与 Hydrogen 进入 Google Cloud 企业 agent 场景，Carbon 强调长时程 agent。Gemini API 提供缓存折扣与阶梯价格，Google 也是新团队的首选来源之一。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud" target="_blank" rel="noopener noreferrer">How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>DeepSeek</h3>
+            <p>以开源权重和低价切入：V4-Pro 支持多档推理强度与原生 Responses API，V4.1 Flash 12 月更新到 1214 版并增强长时程 agent 能力。API 引入峰谷定价，闲时价格比忙时低 50%；AA 将其列为可商用开源权重领先模型。</p>
+            <div class="vendor-source">来源：<a href="https://api-docs.deepseek.com/news/news261214/" target="_blank" rel="noopener noreferrer">DeepSeek-V4.1-Flash-1214 Release ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Alibaba Qwen</h3>
+            <p>Qwen4-Max 2026 年 11 月发布，2.4 万亿参数、激活 710 亿，原生视觉与 100 万 token 上下文，已通过 QwenCloud 的 Token Plan 与 API 提供，并接入 QwenWork、QwenStudio。阿里预告将开放更小的 Qwen4 开源模型。</p>
+            <div class="vendor-source">来源：<a href="https://www.alibabagroup.com/en-US/document-2060139246777270272" target="_blank" rel="noopener noreferrer">Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对研发团队而言，LLM 的机会是建立可解释的模型组合与升级机制，而不是押注单一模型。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>为 PRD 任务建立模型梯度</h3>
+          <p>把需求澄清、摘要、验收标准生成等步骤拆开，按难度选择模型：高风险推理用前沿模型，批量改写与结构化抽取用低成本模型，并统计每类任务的成本与返工率。这样既不牺牲关键交付质量，也能让预算可控。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>用团队基准约束模型替换</h3>
+          <p>每次模型升级前，用历史 PRD、评审意见与缺陷单构成回归集，比较正确性、引用可追溯性与延迟；对未通过的任务保留旧模型或降级人工处理。把评测结果写进模型变更记录，形成团队自己的选型证据。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>以开源权重与私有化保留议价权</h3>
+          <p>对代码库、客户需求和内部会议纪要等高敏感数据，优先评估可私有部署的开源权重模型；对一般任务保留前沿 API。双轨方案既降低单点依赖，也让采购与合规谈判更有余地。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1" target="_blank" rel="noopener noreferrer">Announcing Artificial Analysis Intelligence Index v5.1</a><span class="src-meta">Artificial Analysis · 2026-12</span></li>
+        <li><a href="https://vercel.com/blog/the-state-of-production-ai-in-2026" target="_blank" rel="noopener noreferrer">The State of Production AI in 2026</a><span class="src-meta">Vercel · 2026-12</span></li>
+        <li><a href="https://help.openai.com/en/articles/9624314-model-release-notes" target="_blank" rel="noopener noreferrer">Model Release Notes</a><span class="src-meta">OpenAI · 2026-12</span></li>
+        <li><a href="https://lmarena.ai/leaderboard/text" target="_blank" rel="noopener noreferrer">LMArena Text Leaderboard</a><span class="src-meta">LMArena · 2026</span></li>
+        <li><a href="https://www.anthropic.com/news/claude-fable-and-mythos-5-2" target="_blank" rel="noopener noreferrer">Introducing Claude Fable 5.2 and Claude Mythos 5.2</a><span class="src-meta">Anthropic · 2026-11</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud" target="_blank" rel="noopener noreferrer">How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud</a><span class="src-meta">Google Cloud · 2026-12</span></li>
+        <li><a href="https://api-docs.deepseek.com/news/news261214/" target="_blank" rel="noopener noreferrer">DeepSeek-V4.1-Flash-1214 Release</a><span class="src-meta">DeepSeek · 2026-12</span></li>
+        <li><a href="https://www.alibabagroup.com/en-US/document-2060139246777270272" target="_blank" rel="noopener noreferrer">Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery</a><span class="src-meta">Alibaba Group · 2026-11</span></li>
+        <li><a href="https://platform.openai.com/docs/api-reference/responses" target="_blank" rel="noopener noreferrer">Responses API Reference</a><span class="src-meta">OpenAI · 2026</span></li>
+        <li><a href="https://platform.openai.com/docs/api-reference/chat" target="_blank" rel="noopener noreferrer">Chat Completions API Reference</a><span class="src-meta">OpenAI · 2026</span></li>
+        <li><a href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener noreferrer">Messages API</a><span class="src-meta">Anthropic · 2026</span></li>
+        <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener noreferrer">Streaming messages</a><span class="src-meta">Anthropic · 2026</span></li>
+        <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener noreferrer">Tool use with Claude</a><span class="src-meta">Anthropic · 2026</span></li>
+        <li><a href="https://ai.google.dev/api/generate-content" target="_blank" rel="noopener noreferrer">Gemini API: generateContent</a><span class="src-meta">Google · 2026</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-model.html">LLM</a><a href="model-finetuning.html">模型微调</a><a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

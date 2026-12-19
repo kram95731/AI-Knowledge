@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人工标注 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="人工标注为案例补期望、为输出评分并抽查校准自动评估器；本节讲标注手册、盲评复核与质量控制。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-agents.html">Agent 与编排</a><span class="sep">/</span>
+      <span class="current">人工标注</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · SUB-CAPABILITY</div>
+    <h1>人工标注</h1>
+    <p class="lede">人工标注为案例补期望、为输出评分并抽查校准自动评估器；本节讲标注手册、盲评复核与质量控制。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">人工标注</span><span class="tag">评标</span><span class="tag">校准</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>自动评估器的标准来自人，人工标注是校准它与高风险判断的基准。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>自动评估需要人类标准</h3>
+          <p>LLM 评审能批量打分，但它判断「好」的依据来自哪里？需要人工先定义并示范标准，再用标注集校准自动评估器，否则自动化只会放大偏见，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>高风险判断不能全自动</h3>
+          <p>权限变更、对外发送、合规相关任务一旦判断错误代价很高，自动评估器无法承担最终责任。这类场景需要人工评审或抽查，人工标注提供可信的参照，见 <a href="https://www.promptfoo.dev/" target="_blank" rel="noopener noreferrer">Promptfoo 的说明</a>。</p>
+        </li>
+        <li>
+          <h3>标注质量决定评测可信度</h3>
+          <p>如果标注者理解不一致、抽样有偏或标准漂移，评测集与评估器的分数都会失真。需要通过评分卡、交叉复核与一致性检查来管理标注质量，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>人工标注为案例补期望、为输出评分、为版本做偏好比较，需要流程与成本控制。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>人工标注的三种对象</h3>
+          <p>人工标注常见三种对象：为案例补期望输出与可接受轨迹、对 Agent 输出做质量评分、在多个版本间做偏好对比。不同对象的标注卡不同，但都要给出判断依据，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>标注流程与角色分工</h3>
+          <p>典型流程包括任务说明与评分卡、标注者培训、盲评与交叉复核、争议裁决；需要标注负责人维护标准与版本，也负责抽查和回收低质量结果，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>人工标注的边界与成本</h3>
+          <p>人工标注不应覆盖所有样本：高确定性检查交代码，语义质量用 LLM 评审加抽查，人工集中在高风险、争议与校准样本。标注成本要可预算，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>写手册、组织盲评交叉、校准评估器，再定期抽查标注质量。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>编写标注手册与评分卡</h3>
+          <p>为每个评估维度写清定义、分档、正反例与边界情况，统一术语；评分卡要能让不同背景的人做出接近的判断。手册随案例争议持续修订并版本化，见 <a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">LangSmith 评测概念</a>。</p>
+        </li>
+        <li>
+          <h3>采用盲评并做交叉复核</h3>
+          <p>同一批样本分给至少两人独立盲评，比较一致率与分歧；分歧集中的维度回到手册修订。对高风险样本保留第三人裁决，避免少数人的直觉决定标准，见 <a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Braintrust 评测产品页</a>。</p>
+        </li>
+        <li>
+          <h3>用标注集持续校准评估器</h3>
+          <p>把人工标注集作为基准，测 LLM 评审与代码评估器的准确率、召回与一致率；接近阈值才允许自动评分扩大范围，评估器版本更新后要重新校准，见 <a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Langfuse 评估概览</a>。</p>
+        </li>
+        <li>
+          <h3>定期抽查标注质量并复盘</h3>
+          <p>每月抽取已交付标注做复核，统计错误率与标准漂移；把典型分歧写进培训材料并复训，淘汰长期不再参与或质量不达标的标注者，同时保留复核记录，见 <a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Arize AX 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2026 年评测/观测市场声量，从评测优先平台、开源评测与红队、可观测平台内置评估三类中各取代表，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>LangSmith</h3>
+            <p>LangSmith 的评估体系把人工评审与自动评分放在同一流程里，可用于建立标注集、校准 LLM 评审，并在数据集上比较人工与自动结论。</p>
+            <div class="vendor-source">来源：<a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Braintrust</h3>
+            <p>Braintrust 支持人工评分器，与代码评分、LLM-as-judge 并列，可在同一数据集上对照；评分器结果与实验记录保存，便于抽查标注质量。</p>
+            <div class="vendor-source">来源：<a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Arize</h3>
+            <p>Arize AX 用 Agent-as-Judge 从真实行为生成评估信号，适合与人工标注结果对照，发现自动评估的盲区；生产 trace 为标注提供真实样本。</p>
+            <div class="vendor-source">来源：<a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Langfuse</h3>
+            <p>Langfuse 用 score 统一人工评分与自动评估，标注结果可作为数据集案例的期望或评分记录，便于校准评估器并在实验中复用、比较，与团队共享。</p>
+            <div class="vendor-source">来源：<a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Promptfoo</h3>
+            <p>Promptfoo 主要用于自动化断言与红队检查；人工标注的期望可写成测试断言或评分规则，让经过确认的判断进入回归流程，持续执行。</p>
+            <div class="vendor-source">来源：<a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>先选一个高风险任务维度做人工标注，用它校准 LLM 评审。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>写评分卡并试标</h3>
+          <p>为 Q3 PRD 的高风险判断（权限遵守、对外发送、数据使用）写一份评分卡，包含分档定义、正反例与边界说明，先找 3 人试标并统计分歧。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>组织盲评并修订标准</h3>
+          <p>组织 50–100 条样本的盲评，每人独立打分，统计一致率与分歧类型；对分歧大的维度修订评分卡，再复标一轮后定版，作为后续校准的基准集。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>校准自动评估器</h3>
+          <p>用标注集校准 LLM 评审：比较两者的判定差异，达不到一致率要求就调整提示或换评估器，之后每月抽查一次并记录校准结果与版本。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://docs.langchain.com/langsmith/evaluation-concepts" target="_blank" rel="noopener noreferrer">Evaluation concepts</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer">LangSmith Engine</a><span class="src-meta">LangChain · 2026</span></li>
+        <li><a href="https://www.braintrust.dev/product/evaluate" target="_blank" rel="noopener noreferrer">Evaluate: Measure against quality baselines</a><span class="src-meta">Braintrust · 2026</span></li>
+        <li><a href="https://arize.com/blog/building-ai-factory-self-improving-agents-arize-ax" target="_blank" rel="noopener noreferrer">Building the AI factory for self-improving agents: What&#39;s new in Arize AX</a><span class="src-meta">Arize · 2026-06</span></li>
+        <li><a href="https://langfuse.com/docs/evaluation/overview" target="_blank" rel="noopener noreferrer">Evaluation of LLM Applications</a><span class="src-meta">Langfuse · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/" target="_blank" rel="noopener noreferrer">Build Secure AI Applications</a><span class="src-meta">Promptfoo · 2026</span></li>
+        <li><a href="https://www.promptfoo.dev/docs/guides/llm-redteaming/" target="_blank" rel="noopener noreferrer">How to red team LLM applications</a><span class="src-meta">Promptfoo · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-agents.html">Agent 与编排</a><a href="agent-eval.html">Agent 实验与测评</a><a href="eval-evaluators.html">评估器</a><a href="eval-metrics.html">质量指标</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

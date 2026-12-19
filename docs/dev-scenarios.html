@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研发场景 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="研发场景覆盖从需求、PRD、设计到开发、测试与发布的全链路。AI 正从补全代码扩展到承担可验证的任务单元，但流程、审查与度量若不改，产出只会变多而不一定变好。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-entry.html">工作场景</a><span class="sep">/</span>
+      <span class="current">研发场景</span>
+    </div>
+    <div class="eyebrow">01 / APPLICATION · CAPABILITY</div>
+    <h1>研发场景</h1>
+    <p class="lede">研发场景覆盖从需求、PRD、设计到开发、测试与发布的全链路。AI 正从补全代码扩展到承担可验证的任务单元，但流程、审查与度量若不改，产出只会变多而不一定变好。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-entry.html">工作场景</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">需求</span><span class="tag">PRD</span><span class="tag">设计</span><span class="tag">开发</span><span class="tag">测试</span><span class="tag">发布</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>AI 编码工具已进入多数研发团队，但生成代码到交付之间还隔着验证、审查与回滚；体感效率与真实交付的落差，正是现在必须重做研发流程的理由。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>体感提速不等于交付提速</h3>
+          <p>METR 的随机对照试验曾记录：16 名资深开源开发者在自有仓库的 246 个真实任务上使用 AI 工具后，完成时间反而增加 19%，而他们自评提速 20%（<a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer">METR 原研究</a>）。其 2026 年更新表示后期工具可能转为提速，但样本自选择让效应难以准确测量（<a href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener noreferrer">METR 更新</a>）；对团队而言，可靠的结论是用交付数据校准体感。</p>
+        </li>
+        <li>
+          <h3>Agent 采用仍停在少数人</h3>
+          <p>Stack Overflow 2025 年调查显示，84% 的开发者使用或计划使用 AI 工具，但只有 31% 正在使用 AI Agent，38% 明确不打算使用；若 AI 能完成大部分编码任务，75.3% 的 AI 用户仍因不信任答案找同事确认，61.7% 有伦理或安全顾虑（<a href="https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey" target="_blank" rel="noopener noreferrer">2025 开发者调查</a>）。Agent 要走进团队流程，需先解决可信、可验证与可授权。</p>
+        </li>
+        <li>
+          <h3>交付单位变成完成的工作</h3>
+          <p>GitHub 在 Universe 2026 上把目标写成「完成的工作，而不是更多代码」，并指出开发者负责定方向、做决定与对交付负责，Agent 负责实现与验证；更多代码意味着更多 Pull Request 与更大的审查压力（<a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026</a>）。如果我们的流程仍以生成速度计量，就会把压力堆积在审查与验证环节，越提效越堵塞。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>研发场景覆盖需求、PRD、设计、开发、测试与发布；AI 承担边界清晰、可验证的任务单元，交付物是带规格、测试与证据的变更，而不是代码数量。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>六个阶段与阶段交付物</h3>
+          <p>需求阶段留下问题、取舍与验收口径；PRD 阶段形成范围、边界、依赖与验收标准；设计开发阶段把规格转成接口、任务与变更；测试发布阶段产出验证证据、回滚方案与观察项。GitHub 认为 SDLC 已不是从规划到部署的线性路径，代码变更、同事请求或生产指标都可能在任何环节触发工作（<a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026</a>），每个阶段的交付物都要能被单独调用与验证。</p>
+        </li>
+        <li>
+          <h3>任务单元：规格、验证与证据</h3>
+          <p>一个可交给 Agent 的任务单元至少含四件东西：明确的输入与约束、可执行的验收标准、对应的测试与检查、可追溯的证据（测试报告、评审记录、发布检查）。GitHub 的 Spec Kit 把 AI 编码拆成规格、计划、任务与实现，先定义做什么与为什么，再决定怎么做（<a href="https://github.com/github/spec-kit" target="_blank" rel="noopener noreferrer">GitHub Spec Kit</a>）；任务边界越清楚，Agent 越少靠猜意图，审查也越容易。</p>
+        </li>
+        <li>
+          <h3>边界：AI 执行，人签核</h3>
+          <p>研发场景引入 AI 不等于把发布权交出去。开发者设定方向、做出决策并对上线结果负责，Agent 负责实现与验证（<a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026</a>）；审查、批准与事故处理仍是人的责任。DORA 把 AI 的作用定义为放大器，最大回报来自对组织系统的投入（<a href="https://dora.dev/research/2025/dora-report/" target="_blank" rel="noopener noreferrer">DORA 2025</a>），边界不是限制 AI，而是把验证、权限与回滚设计进流程，避免放大器同时放大缺陷。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节回答：研发团队如何按阶段引入 AI，并把「完成」定义为可验证的交付。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先把需求写成可验证规格</h3>
+          <p>Spec Kit 把 AI 编码拆成规格、计划、任务与实现四段，要求先明确做什么与为什么，再决定怎么做（<a href="https://github.com/github/spec-kit" target="_blank" rel="noopener noreferrer">GitHub Spec Kit</a>）。在 Q3 迭代这类任务里，这相当于把口头需求变成可审查的 PRD 与验收条件，减少 Agent 猜意图的空间。</p>
+        </li>
+        <li>
+          <h3>让 Agent 接住完整任务单元</h3>
+          <p>Agent 的价值不在生成更多代码，而在接住端到端任务。GitHub 的 Agent HQ 试图用统一平台编排多厂商 Agent，2026 年的 Copilot app 进一步覆盖从 issue 到 merge（<a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026</a>）。我们要判断的是任务边界是否清晰、验证是否自动、失败能否回滚。</p>
+        </li>
+        <li>
+          <h3>审查与验证才是真正瓶颈</h3>
+          <p>Stack Overflow 2025 年调查显示，84% 的开发者使用或计划使用 AI 工具，但 46% 不信任其准确性，45% 认为调试 AI 生成代码耗时（<a href="https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey" target="_blank" rel="noopener noreferrer">2025 开发者调查</a>）。这解释了为什么提效没有线性传导到交付：审查、复现与验证的成本被低估了。</p>
+        </li>
+        <li>
+          <h3>把 AI 当作团队能力的放大器</h3>
+          <p>DORA 2025 报告把 AI 的首要角色定义为放大器：它会放大组织既有的优势与短板，最大的回报来自对组织系统的投入（<a href="https://dora.dev/research/2025/dora-report/" target="_blank" rel="noopener noreferrer">DORA 2025</a>）。同一套工具在不同团队产出不同，差别在清晰 AI 立场、数据可达性与版本控制等七项能力（<a href="https://dora.dev/ai/capabilities-model/report/" target="_blank" rel="noopener noreferrer">AI Capabilities Model</a>）。</p>
+        </li>
+        <li>
+          <h3>为验证成本与低谷留预算</h3>
+          <p>DORA 2026 年的 ROI 报告提醒，AI 引入初期通常先经历生产力低谷，领导者需要把验证、集成与学习成本算进投资回报（<a href="https://dora.dev/ai/roi/report/" target="_blank" rel="noopener noreferrer">ROI of AI-assisted Software Development</a>）。因此评估 AI 研发不能只看生成速度，而应看交付前置时间、变更失败率与恢复时间等指标。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>GitHub</h3>
+            <p>把 Copilot 从 IDE 助手扩展为平台能力：Agent HQ 统一编排多厂商 Agent，coding agent 可从 issue 接单，2026 年 Copilot app 覆盖 issue 到 merge，并推出代码审查 Max 与 Spec Kit 支撑规格驱动开发。</p>
+            <div class="vendor-source">来源：<a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026: Evolving every layer of the stack ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>Claude Code 于 2025 年 5 月正式 GA，从终端与 IDE 扩展到 GitHub、SDK、网页、桌面与移动端；云端会话在 2026 年 9 月 GA，可在电脑关闭后继续执行，强调长任务交接、多端接力与按权限接入团队。</p>
+            <div class="vendor-source">来源：<a href="https://claude.com/changelog/claude-code-cloud-sessions-generally-available" target="_blank" rel="noopener noreferrer">Claude Code cloud sessions are now generally available ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Cursor（Grok Build）</h3>
+            <p>以 Cursor 2.0 的 Composer 模型与多 Agent 并行界面切入，2026 年 11 月 Projects 支持团队多人协同指挥 Agent 舰队；随后 Cursor 品牌整合进 Grok Build，产品仍主打 Agent 优先的编码工作台与团队上下文共享。</p>
+            <div class="vendor-source">来源：<a href="https://grok.com/news/cursor-is-now-grok-build" target="_blank" rel="noopener noreferrer">Cursor is now Grok Build ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Atlassian</h3>
+            <p>Rovo Dev 从 2025 年 4 月 Team &#39;25 的 beta 走向正式可用，面向软件团队覆盖需求、编码与审查；Jira 可把编码任务直接分配给 Rovo Dev，Software Collection 把 Jira、Confluence 与开发工具串成 AI 原生 SDLC。</p>
+            <div class="vendor-source">来源：<a href="https://www.atlassian.com/blog/developers/team25-europe-software-collection" target="_blank" rel="noopener noreferrer">Introducing Atlassian Software Collection ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>GitLab</h3>
+            <p>以 DevSecOps 一体化为底座，2025 年 7 月推出 Duo Agent Platform 公测，2026 年 1 月正式 GA，用 Agent 编排贯穿规划、构建、验证与部署，强调在既有权限与合规边界内运行，面向强监管与大型研发组织。</p>
+            <div class="vendor-source">来源：<a href="https://about.gitlab.com/blog/gitlab-duo-agent-platform-is-generally-available/" target="_blank" rel="noopener noreferrer">Announcing general availability for GitLab Duo Agent Platform ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>我们不必与 IDE 和代码托管平台正面竞争，而应切入需求到验证之间的团队级协作缺口。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>从需求群到可执行 PRD</h3>
+          <p>在 Q3 迭代需求群里接住原始诉求，自动补齐背景、边界、验收标准与风险，生成可追溯的 PRD 版本；Agent 只能基于已批准的规格工作，变更必须显式确认。这是我们相对通用编码工具最直接的差异点。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把验证做成可复用的团队资产</h3>
+          <p>为每个任务绑定测试用例、审查清单与证据（测试报告、评审记录、发布检查），让 Agent 的产出必须先过验证再进入合并。DORA 提醒 AI 会放大既有流程的强弱，验证资产正是把放大器对准质量的地方。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>发布复盘写回团队记忆</h3>
+          <p>发布后把变更、事故、回滚与客户反馈关联到最初的需求与决策，形成可检索的团队记忆，下一轮迭代的 Agent 才能少犯同样的错。对研发团队而言，这比再多一个会自动补全的编辑器更有复利。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://dora.dev/research/2025/dora-report/" target="_blank" rel="noopener noreferrer">State of AI-assisted Software Development 2025</a><span class="src-meta">Google Cloud DORA · 2025</span></li>
+        <li><a href="https://dora.dev/ai/capabilities-model/report/" target="_blank" rel="noopener noreferrer">DORA AI Capabilities Model report</a><span class="src-meta">Google Cloud DORA · 2025-11</span></li>
+        <li><a href="https://dora.dev/ai/roi/report/" target="_blank" rel="noopener noreferrer">ROI of AI-assisted Software Development report</a><span class="src-meta">Google Cloud DORA · 2026-04</span></li>
+        <li><a href="https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey" target="_blank" rel="noopener noreferrer">Stack Overflow&#39;s 2025 Developer Survey Reveals Trust in AI at an All Time Low</a><span class="src-meta">Stack Overflow · 2025-07</span></li>
+        <li><a href="https://blog.github.com/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/" target="_blank" rel="noopener noreferrer">GitHub Universe 2026: Evolving every layer of the stack</a><span class="src-meta">GitHub Blog · 2026-10</span></li>
+        <li><a href="https://github.com/github/spec-kit" target="_blank" rel="noopener noreferrer">GitHub Spec Kit</a><span class="src-meta">GitHub · 2025</span></li>
+        <li><a href="https://grok.com/news/cursor-is-now-grok-build" target="_blank" rel="noopener noreferrer">Cursor is now Grok Build</a><span class="src-meta">Grok · 2026-12</span></li>
+        <li><a href="https://claude.com/changelog/claude-code-cloud-sessions-generally-available" target="_blank" rel="noopener noreferrer">Claude Code cloud sessions are now generally available</a><span class="src-meta">Anthropic · 2026-09</span></li>
+        <li><a href="https://www.atlassian.com/blog/developers/team25-europe-software-collection" target="_blank" rel="noopener noreferrer">Introducing Atlassian Software Collection</a><span class="src-meta">Atlassian · 2025-10</span></li>
+        <li><a href="https://about.gitlab.com/blog/gitlab-duo-agent-platform-is-generally-available/" target="_blank" rel="noopener noreferrer">Announcing general availability for GitLab Duo Agent Platform</a><span class="src-meta">GitLab · 2026-01</span></li>
+        <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</a><span class="src-meta">METR · 2025-07</span></li>
+        <li><a href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener noreferrer">We are Changing our Developer Productivity Experiment Design</a><span class="src-meta">METR · 2026-02</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-entry.html">工作场景</a><a href="ai-native-team.html">AI 原生团队</a><a href="agent.html">Agent</a><a href="observability.html">可观测</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

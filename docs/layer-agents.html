@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 与编排 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="Agent 与编排是六层架构的执行层：把模型、工具、知识与权限组织成可交付的工作单元，并对结果负责。它向下依赖模型和上下文，向上支撑工作场景，决定了团队能把多少真实任务交给机器。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <span class="current">Agent 与编排</span><span class="sep">/</span>
+      <span class="current">Agent 与编排</span>
+    </div>
+    <div class="eyebrow">02 / AGENTS · LAYER</div>
+    <h1>Agent 与编排</h1>
+    <p class="lede">Agent 与编排是六层架构的执行层：把模型、工具、知识与权限组织成可交付的工作单元，并对结果负责。它向下依赖模型和上下文，向上支撑工作场景，决定了团队能把多少真实任务交给机器。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-agents.html">Agent 与编排</a></span>
+      <span>文档更新：2026-12</span>
+      <span><a href="#breakdown">层内小项 ↓</a></span>
+      <div class="tags"><span class="tag">拆任务</span><span class="tag">调工具</span><span class="tag">结果负责</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>Agent 的演示很多，能按期交付、可审计、可追责的却很少。这一层的成熟度，决定了团队能把多少真实研发任务交给机器。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>交付失败多半不在模型</h3>
+          <p>Agent 进入生产后，失败常来自权限不足、上下文缺失与无法验收，而非模型本身。Salesforce 在 Agentforce 3 中把会话追踪、观测台与实时告警纳入平台，并以 OpenTelemetry 为底座，说明可观测与可恢复正在成为交付前提，见 <a href="https://www.salesforce.com/news/press-releases/2025/06/23/agentforce-3-announcement/" target="_blank" rel="noopener noreferrer">Agentforce 3 发布说明</a>。</p>
+        </li>
+        <li>
+          <h3>管理平台成为独立品类</h3>
+          <p>2026 年，Gartner 发布首届 AI Agent 管理平台魔力象限，把发现、可观测、评估、身份与成本治理列为选型维度，Dify 以开源平台入选。对企业而言，「造 Agent」与「管 Agent」已经是两笔预算，选型必须同时回答这两个问题，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的入选公告</a>。</p>
+        </li>
+        <li>
+          <h3>多 Agent 的代价被低估</h3>
+          <p>多 Agent 能并行处理超出单窗口的任务，但成本与协调复杂度显著上升。Anthropic 披露，其多 Agent 研究系统的 token 消耗约为普通对话的 15 倍，因此只有高价值、可并行的任务才值得采用这种结构，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>六层架构的执行层：把模型、工具、知识与权限组织成可交付的工作单元，向下依赖模型与上下文，向上支撑工作场景，交付的是任务结果及其证据。</p>
+        </div>
+      </div>
+      
+      <div class="breakdown" id="breakdown">
+      <div class="breakdown-head">
+        <div class="breakdown-kicker">LAYER BREAKDOWN</div>
+        <h3>本层能力分解（大项 → 小项）</h3>
+        <p>这一层按四个大项组织：Agent 本体、任务编排、运行观测与实验测评；每个大项再拆成可独立验收、可接入研发流程的小项。</p>
+      </div>
+      <div class="breakdown-groups">
+        <section class="breakdown-group">
+          <div class="breakdown-group-head">
+            <div>
+              <h4><a class="breakdown-title-link" href="agent.html">Agent</a></h4>
+              <p>Agent 是被赋予角色、目标、工具、记忆与权限的执行体；它交付一份可运行、可验收、可追溯的工作协议，并决定团队能把哪些任务交给机器。</p>
+            </div>
+            <a class="breakdown-doc-link" href="agent.html">查看文档 →</a>
+          </div>
+          <ul class="breakdown-items">
+          <li><b><a class="breakdown-item-link" href="agent-role-goal.html">角色与目标</a></b><span>定义 Agent 替谁工作、对什么结果负责以及完成标准。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-instructions.html">指令与工作协议</a></b><span>写清任务边界、输出格式、停止条件与升级规则，并可版本化。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-tools.html">工具</a></b><span>规定可调用的工具、参数约束与调用前后的校验。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-skill.html">Skill</a></b><span>封装可复用的任务能力与操作步骤，供 Agent 按场景装载。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-short-term-memory.html">短期记忆</a></b><span>保存当前会话与任务的上下文、中间产物与待办。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-long-term-memory.html">长期记忆</a></b><span>沉淀跨会话的项目决策、偏好与经验，支持检索与过期。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-permissions.html">权限与凭据</a></b><span>按最小权限授予系统访问，管理身份、密钥与会话级授权。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-budget.html">运行预算</a></b><span>限定步数、token、时长与成本，超限时停止或升级。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-guardrails.html">护栏</a></b><span>在输入输出、工具调用与敏感动作前做过滤、校验和拦截。</span></li>
+          <li><b><a class="breakdown-item-link" href="agent-versioning.html">版本与配置</a></b><span>把提示、模型、工具与权限配置作为可回滚的版本发布。</span></li>
+        </ul>
+        </section>
+        <section class="breakdown-group">
+          <div class="breakdown-group-head">
+            <div>
+              <h4><a class="breakdown-title-link" href="agent-orchestration.html">Agent 编排</a></h4>
+              <p>编排把任务拆成可控步骤，按规则路由、并行、汇合，并在异常时升级给人；交付的是可运行的协作定义，而不是一张架构图，它决定多 Agent 是协作还是内耗。</p>
+            </div>
+            <a class="breakdown-doc-link" href="agent-orchestration.html">查看文档 →</a>
+          </div>
+          <ul class="breakdown-items">
+          <li><b><a class="breakdown-item-link" href="orchestration-task-decomposition.html">任务拆解</a></b><span>把目标拆成有输入输出与验收标准的子任务。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-routing.html">路由</a></b><span>按类型、复杂度或权限把任务分发给合适的 Agent 或流程。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-parallel.html">并行执行</a></b><span>对相互独立的子任务并发运行，并控制并发度。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-merge.html">汇合与冲突裁决</a></b><span>合并并行结果，处理重复、矛盾与缺口。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-supervisor.html">主管 Agent</a></b><span>负责任务分配、进度汇总与对子 Agent 的验收。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-handoff.html">交接</a></b><span>在 Agent 之间或 Agent 与人之间传递目标、上下文与产物。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-human-approval.html">人工审批</a></b><span>在合并、改数据、发布等低可逆动作前等待签核。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-escalation.html">异常升级</a></b><span>定义重试、超时、降级与转人工的条件和责任人。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-checkpoint.html">状态与检查点</a></b><span>持久化任务状态与中间结果，支持中断后恢复。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-patterns.html">协作模式选择</a></b><span>按任务选择提示链、路由、并行或主管-执行者结构。</span></li>
+          <li><b><a class="breakdown-item-link" href="orchestration-templates.html">编排模板</a></b><span>把常见研发流程固化为可版本化的流程定义。</span></li>
+        </ul>
+        </section>
+        <section class="breakdown-group">
+          <div class="breakdown-group-head">
+            <div>
+              <h4><a class="breakdown-title-link" href="agent-observability.html">运行观测</a></h4>
+              <p>运行观测回答 Agent 现在做到哪、为什么停下、结果由谁签核；它交付可回放、可归因、可改进的任务证据，把黑盒自治变成工程过程。</p>
+            </div>
+            <a class="breakdown-doc-link" href="agent-observability.html">查看文档 →</a>
+          </div>
+          <ul class="breakdown-items">
+          <li><b><a class="breakdown-item-link" href="observability-board.html">任务看板</a></b><span>按任务展示进度、阻塞、负责人与等待项。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-trace.html">Trace</a></b><span>串联模型调用、工具调用、交接、重试与审批的完整链路。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-receipt.html">回执</a></b><span>记录谁发起、读了什么、产出了什么、谁签核。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-retry.html">重试与恢复</a></b><span>管理重试预算、退避、超时与断点恢复。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-cost-latency.html">成本与延迟</a></b><span>按任务、模型与工具统计 token、费用与耗时。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-quality-signals.html">质量信号</a></b><span>把评估、用户反馈与异常检测结果写回运行记录。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-alerting.html">告警与归因</a></b><span>在失败、超时或成本异常时定位根因并通知责任人。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-audit-log.html">审计日志</a></b><span>保存不可篡改的操作、权限与签核记录。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-failure-replay.html">失败样本回流</a></b><span>把失败 trace 与人工修正送入评测集与团队记忆。</span></li>
+          <li><b><a class="breakdown-item-link" href="observability-data-retention.html">数据保留与脱敏</a></b><span>按合规要求保留、脱敏和清理观测数据。</span></li>
+        </ul>
+        </section>
+        <section class="breakdown-group">
+          <div class="breakdown-group-head">
+            <div>
+              <h4><a class="breakdown-title-link" href="agent-eval.html">Agent 实验与测评</a></h4>
+              <p>实验与测评用评测集、离线回放与在线实验比较版本、拦截回归；交付的是可复现的实验记录、失败样本库与发布结论，让上线决定有证据。</p>
+            </div>
+            <a class="breakdown-doc-link" href="agent-eval.html">查看文档 →</a>
+          </div>
+          <ul class="breakdown-items">
+          <li><b><a class="breakdown-item-link" href="eval-datasets.html">评测集</a></b><span>管理带输入、期望输出与元数据的案例集合及其版本。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-offline-replay.html">离线回放</a></b><span>在固定环境重跑历史任务，保留每次实验的 trace。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-online-ab.html">在线 A/B 实验</a></b><span>按流量分流比较新旧版本，并保留回滚开关。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-evaluators.html">评估器</a></b><span>用人工、代码与 LLM 评审给出可比较的分数。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-metrics.html">质量指标</a></b><span>定义任务完成率、工具正确率、人工转交率等指标。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-regression.html">回归测试</a></b><span>在每次提示、工具或模型变更后检查关键指标是否退化。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-release-gate.html">发布门禁</a></b><span>把指标阈值、红队结论与人工签核写成发布条件。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-red-team.html">安全与红队</a></b><span>用对抗样本测试提示注入、越狱、泄露与过度代理。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-sample-feedback.html">样本回流</a></b><span>把线上失败与人工修正去重后回填评测集。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-human-labeling.html">人工标注</a></b><span>组织评标与抽查，校准自动评估器的判断。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-experiments.html">实验记录与对比</a></b><span>保存实验配置、分数与成本，支持多版本横向比较。</span></li>
+          <li><b><a class="breakdown-item-link" href="eval-report.html">评测报告</a></b><span>输出面向发布评审的评测结论与风险清单。</span></li>
+        </ul>
+        </section>
+      </div>
+    </div>
+      <ol class="steps">
+        <li>
+          <h3>层内对象与系统边界</h3>
+          <p>本层至少包含四个对象：承担具体任务的 Agent、决定任务拆解与汇合的编排、记录进度与回执的运行观测，以及判断版本能否上线的实验与测评。Microsoft Foundry 把 Agent 运行时、工具池、追踪与身份统一托管，划出了执行层与模型服务、数据底座的边界，见 <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">Foundry Agent Service 概述</a>。</p>
+        </li>
+        <li>
+          <h3>Agent 的五个必备要素</h3>
+          <p>一个可交付的 Agent 要说清角色与边界、目标与完成标准、可用工具、可读写的记忆，以及能触达的系统与数据权限。OpenAI 的实践指南把模型、工具、指令与护栏作为构建基础，并强调护栏要覆盖越狱、相关性与安全分类，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">OpenAI 实践指南</a>。</p>
+        </li>
+        <li>
+          <h3>编排的交付物是什么</h3>
+          <p>编排交付的不是一张架构图，而是一份可运行的协作定义：任务如何拆解、按什么条件路由、哪些步骤并行、失败如何升级、谁在何处签核。Microsoft Agent Framework 1.0 把顺序、并行、交接与群聊等模式做成统一原语，让这份定义可以被版本化与复用，见 <a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Agent Framework 1.0</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>判断这一层是否可用，不看 Agent 数量，而看它能否稳定拆解任务、约束权限并留下可验证的交付。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>先分清工作流与 Agent</h3>
+          <p>先把任务分成两类：路径可预先确定的工作流，以及由模型动态决定步骤与工具调用的 Agent。Anthropic 建议从最简单的方案开始，只有当灵活性确实带来收益时才增加自主性，因为后者要付出延迟与成本上的代价，见 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a>。</p>
+        </li>
+        <li>
+          <h3>用五个要素定义自治边界</h3>
+          <p>一个可交付的 Agent 要说清五件事：角色与边界、目标与完成标准、可用工具、可读写的记忆，以及能触达的系统与数据权限。OpenAI 的实践指南把模型、工具、指令与护栏作为基础，并强调护栏要覆盖越狱、相关性与安全分类等风险，见 <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">实践指南</a>。</p>
+        </li>
+        <li>
+          <h3>用编排模式而不是堆框架</h3>
+          <p>编排的价值在于选择合适的协作结构：提示链、路由、并行、主管-执行者以及评估-优化循环，各有适用边界。多 Agent 并非默认答案，Anthropic 发现它更适合可并行、上下文超出单窗口的任务，而共享上下文多、依赖强的编码任务要谨慎，见 <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">多 Agent 研究系统</a>。</p>
+        </li>
+        <li>
+          <h3>把管理平台纳入选型评估</h3>
+          <p>2026 年起，「构建 Agent」与「管理 Agent」被分开评估。Gartner 在同年 10 月发布首届 AI Agent 管理平台魔力象限，关注发现、可观测、评估、身份与成本治理；Dify 以开源平台进入该象限，见 <a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify 的公告</a>。</p>
+        </li>
+        <li>
+          <h3>用可验证交付定义完成</h3>
+          <p>验收标准不是「跑通了」，而是留下可复核的交付物：计划、工具记录、测试结果与签核。Salesforce 在 Agentforce 3 中把会话追踪、观测台与实时告警纳入平台，并以 OpenTelemetry 为底座，见 <a href="https://www.salesforce.com/news/press-releases/2025/06/23/agentforce-3-announcement/" target="_blank" rel="noopener noreferrer">Salesforce 的说明</a>。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Microsoft</h3>
+            <p>Microsoft 以 Agent 365 作为 Agent 控制面：2026 年 5 月商用，用注册表、Agent Map 与策略模板统一发现、治理和安全信号，并接入 Entra、Purview、Defender 与成本视图；Foundry 与 Agent Framework 负责构建与编排。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/microsoft-agent-365/overview" target="_blank" rel="noopener noreferrer">Overview of Microsoft Agent 365 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>IBM</h3>
+            <p>IBM watsonx Orchestrate 在 2026 年 10 月新增 AI Gateway，可治理跨云 Agent、模型与 MCP 服务，并提供 Trace Inspector、LLM-as-a-Judge 与 AgentOps Agent；配合 Agent Identity 管理权限。</p>
+            <div class="vendor-source">来源：<a href="https://www.ibm.com/new/announcements/ibm-watsonx-orchestrate-advances-enterprise-ai-agent-management-with-new-capabilities-at-techxchange-2026" target="_blank" rel="noopener noreferrer">IBM watsonx Orchestrate advances enterprise AI agent management with new capabilities at TechXchange 2026 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>ServiceNow</h3>
+            <p>ServiceNow 以 AI Control Tower 作为企业 AI 控制面，2026 年 5 月扩展到跨 30 多个企业集成的发现、实时观测、风险合规、身份治理与 AI 支出看板；并以 Action Fabric 通过 MCP 把动作系统开放给任何 Agent。</p>
+            <div class="vendor-source">来源：<a href="https://newsroom.servicenow.com/press-releases/details/2026/ServiceNow-turns-enterprise-AI-chaos-into-control-with-the-platform-for-governed-autonomous-work/default.aspx" target="_blank" rel="noopener noreferrer">ServiceNow turns enterprise AI chaos into control with the platform for governed, autonomous work ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Google</h3>
+            <p>Google 2025 年 10 月推出 Gemini Enterprise，2026 年 4 月扩展为开发、编排与治理一体的平台：以 Agent Platform 承接 Vertex AI，提供 ADK、A2A 与 MCP、Agent Runtime 与最小权限 Agent Identity。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Salesforce</h3>
+            <p>Salesforce 以 Agentforce 360 打包构建、推理、上下文与信任层：2026 年 2 月的新版 Builder 引入 Agent Script，让确定性流程与自然语言推理共存，Atlas 推理引擎改为图谱式可控流程，并由 Einstein Trust Layer 统一防护。</p>
+            <div class="vendor-source">来源：<a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>对我们这样的小团队，机会不在复刻大厂控制面，而在把治理嵌进研发任务的日常入口。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>从 Q3 PRD 场景切出薄控制面</h3>
+          <p>以 Q3 迭代 PRD 为第一条任务链，只做 Agent 注册、任务路由、工具与权限声明、运行回执四件事；模型、沙箱、知识库复用现有设施。控制面足够薄，才能嵌进需求群与研发看板，而不是变成又一个待办系统。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把异常升级与人审做成标准动作</h3>
+          <p>研发任务失败多半来自缺上下文、权限不足或测试未过。把这些情况定义成可升级事件，自动转给人并附上已尝试路径、失败证据与建议选项；人审留在合并代码、改数据、对外发布之前。这比事后看板更能提高 Agent 的实际交付率。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用开源控制面换取部署弹性</h3>
+          <p>Dify 以开源平台进入 2026 年首届 Gartner AI Agent 管理平台魔力象限，说明私有化与开源已是可选项。我们可以借鉴其构建、治理、运营三段划分，但把元数据、审计与团队记忆接进已有研发平台，避免再建一个数据孤岛。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="src-meta">Anthropic · 2024-12</span></li>
+        <li><a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">A practical guide to building agents</a><span class="src-meta">OpenAI · 2025</span></li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system</a><span class="src-meta">Anthropic · 2025-06</span></li>
+        <li><a href="https://dify.ai/blog/dify-gartner-magic-quadrant-ai-agent-management-platforms-2026" target="_blank" rel="noopener noreferrer">Dify Recognized in 2026 Gartner Magic Quadrant for AI Agent Management Platforms as a Niche Player</a><span class="src-meta">Dify · 2026-10</span></li>
+        <li><a href="https://www.salesforce.com/news/press-releases/2025/06/23/agentforce-3-announcement/" target="_blank" rel="noopener noreferrer">Salesforce Announces Agentforce 3</a><span class="src-meta">Salesforce · 2025-06</span></li>
+        <li><a href="https://admin.salesforce.com/blog/2026/build-with-confidence-inside-the-new-agentforce-builder" target="_blank" rel="noopener noreferrer">Build With Confidence: Inside the New Agentforce Builder</a><span class="src-meta">Salesforce · 2026-02</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/overview" target="_blank" rel="noopener noreferrer">Overview of Microsoft Agent 365</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank" rel="noopener noreferrer">What is Microsoft Foundry Agent Service?</a><span class="src-meta">Microsoft Learn · 2026-12</span></li>
+        <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework Version 1.0</a><span class="src-meta">Microsoft · 2026-04</span></li>
+        <li><a href="https://www.ibm.com/new/announcements/ibm-watsonx-orchestrate-advances-enterprise-ai-agent-management-with-new-capabilities-at-techxchange-2026" target="_blank" rel="noopener noreferrer">IBM watsonx Orchestrate advances enterprise AI agent management with new capabilities at TechXchange 2026</a><span class="src-meta">IBM · 2026-10</span></li>
+        <li><a href="https://newsroom.servicenow.com/press-releases/details/2026/ServiceNow-turns-enterprise-AI-chaos-into-control-with-the-platform-for-governed-autonomous-work/default.aspx" target="_blank" rel="noopener noreferrer">ServiceNow turns enterprise AI chaos into control with the platform for governed, autonomous work</a><span class="src-meta">ServiceNow · 2026-05</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development" target="_blank" rel="noopener noreferrer">The new Gemini Enterprise: one platform for agent development, orchestration, and governance</a><span class="src-meta">Google Cloud · 2026-04</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="agent.html">Agent</a><a href="agent-orchestration.html">Agent 编排</a><a href="agent-observability.html">运行观测</a><a href="agent-eval.html">Agent 实验与测评</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>元数据与血缘 · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="元数据与血缘是数据的病历：它记录资产从哪里来、经过哪些加工、由谁定义口径、被哪些报表和 Agent 引用、谁有权访问，决定了团队能否信任一条由 AI 生成的结论。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <a href="layer-data.html">数据底座</a><span class="sep">/</span>
+      <span class="current">元数据与血缘</span>
+    </div>
+    <div class="eyebrow">05 / DATA · CAPABILITY</div>
+    <h1>元数据与血缘</h1>
+    <p class="lede">元数据与血缘是数据的病历：它记录资产从哪里来、经过哪些加工、由谁定义口径、被哪些报表和 Agent 引用、谁有权访问，决定了团队能否信任一条由 AI 生成的结论。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-data.html">数据底座</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">目录</span><span class="tag">口径</span><span class="tag">权限</span><span class="tag">追溯</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#why"><span>01</span>为什么要</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="why">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>为什么要</h2>
+          <p>AI 生成结论的速度远超人工核对，元数据与血缘是把「模型说了」变成「有据可查」的最低成本机制。</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>没有出处的结论无法签字</h3>
+          <p>PRD 评审、发布决策和缺陷复盘都要求回答「这个数字从哪来」。如果目录里只有一个表名，Agent 的结论就无法对应到具体字段、加工任务和版本，人只能重新查库，AI 省下的时间被核对吃掉。把来源、口径、所有者与引用关系记进元数据，结论才能附上证据链；<a href="https://github.com/OpenLineage/OpenLineage" target="_blank" rel="noopener noreferrer">OpenLineage</a>这类标准让任务与数据集依赖可以被程序读取，评审者才能判断结论是否适用于当前迭代。</p>
+        </li>
+        <li>
+          <h3>资产变多后人工盘点失效</h3>
+          <p>研发团队的表、指标、文档与 Prompt 模板增长很快，靠表格维护清单必然过期。更麻烦的是权限：同一份数据在数据库、目录和检索索引里各有一份授权，变更时总有一处漏掉。元数据平台把发现、血缘、权限与 AI 上下文收敛到同一事实源（<a href="https://datahub.com/blog/datahub-1-0-is-here/" target="_blank" rel="noopener noreferrer">DataHub 1.0</a>、<a href="https://atlan.com/know/activate-2025-recap/" target="_blank" rel="noopener noreferrer">Atlan Activate 2025</a>），人工盘点才可能变成系统性校验；否则目录很快变成另一份过时文档。</p>
+        </li>
+        <li>
+          <h3>AI 治理把元数据变成入口</h3>
+          <p>模型开始替人检索、生成和调用工具后，治理对象从「表」扩展到上下文：哪些文档能被召回、哪些字段需要脱敏、哪个 Agent 在何时访问了什么。<a href="https://learn.microsoft.com/en-us/purview/data-governance-overview" target="_blank" rel="noopener noreferrer">Microsoft Purview</a>正把数据治理能力收敛到 Fabric，并给出维护时间表，说明治理入口正在与数据平台、AI 平台合流。谁掌握元数据事实源，谁就掌握策略入口；这一步比在模型侧加护栏更能覆盖查找与引用环节。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>这项能力由目录、语义、血缘与权限审计四部分组成，交付的是每项资产可被查询、解释和追责的记录。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>目录记录活的数据状态</h3>
+          <p>目录不是一次性登记的资产清单，而是持续更新的状态记录：schema、owner、使用频率、质量状态、下游引用与最近变更。它要区分活跃资产与长期无人使用的资产，并把业务术语挂到具体字段。<a href="https://datahub.com/blog/datahub-1-0-is-here/" target="_blank" rel="noopener noreferrer">DataHub 1.0</a>把目录、血缘与 AI 管理放到同一平台，<a href="https://atlan.com/know/activate-2025-recap/" target="_blank" rel="noopener noreferrer">Atlan</a>把元数据扩展为 AI 上下文；判断标准是元数据能否随数据运行自动更新，而不是录入是否完整。</p>
+        </li>
+        <li>
+          <h3>血缘要细到任务与字段</h3>
+          <p>血缘的最小单元是任务与数据集，再进一步细到字段级。<a href="https://github.com/OpenLineage/OpenLineage" target="_blank" rel="noopener noreferrer">OpenLineage</a>用统一的 run、job、dataset 模型收集作业级血缘，并允许用 facet 扩展列级、质量与所有权信息；上游字段改名或迟到时，团队可以反查受影响的下游模型、报表与检索索引。边界是：血缘记录事实依赖，不自动判断业务影响，影响评级仍需要人、规则和业务上下文，不能用一张图替代决策。</p>
+        </li>
+        <li>
+          <h3>权限与审计共用元数据</h3>
+          <p>谁能看哪一行、谁能改口径、谁批准访问，这些策略应基于目录中的同一对象与标签，而不是在三套系统里各配一遍。审核记录也要落到元数据：谁在何时、以什么理由访问了哪份资产。这样 Agent 的每次检索都能带出执行主体与授权依据，事后审计可以复现当时上下文；<a href="https://learn.microsoft.com/en-us/purview/data-governance-overview" target="_blank" rel="noopener noreferrer">Purview</a>的目录与角色绑定思路即是一例。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一节讨论目录、口径、权限与追溯四件事如何在同一套元数据里闭环，而不是四套彼此割裂的系统。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>目录收录活元数据而非静态清单</h3>
+          <p>目录要描述使用行为、所有者、质量状态与业务含义，而不只是表名和字段。<a href="https://datahub.com/blog/datahub-1-0-is-here/" target="_blank" rel="noopener noreferrer">DataHub 1.0</a>把数据目录、血缘与 AI 管理放到同一平台；<a href="https://atlan.com/know/activate-2025-recap/" target="_blank" rel="noopener noreferrer">Atlan 的 Activate 2025</a>则提出以元数据湖仓承载上下文。Gartner 也在 2026 年 11 月发布新一期<a href="https://www.ibm.com/forms/mkt-report-0d5370" target="_blank" rel="noopener noreferrer">元数据管理魔力象限</a>，说明该品类在 AI 时代重新受到重视。判断标准很简单：元数据是否随数据实时更新，是否能回答「谁在用、用得对不对」。</p>
+        </li>
+        <li>
+          <h3>口径、术语与指标写在一处</h3>
+          <p>同一个「有效缺陷」在研发、产品和财务那边可能有三种算法。把业务术语、指标定义与维度写进统一语义层，<a href="https://www.getdbt.com/blog/open-source-metricflow-governed-metrics" target="_blank" rel="noopener noreferrer">MetricFlow</a>负责把定义编译成 SQL，<a href="https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/" target="_blank" rel="noopener noreferrer">Open Semantic Interchange</a>负责跨工具交换。口径变更要走评审和版本，而不是在某个报表里悄悄改。</p>
+        </li>
+        <li>
+          <h3>血缘要细到列级与任务级</h3>
+          <p>血缘的价值在于定位与追责。<a href="https://github.com/OpenLineage/OpenLineage" target="_blank" rel="noopener noreferrer">OpenLineage</a>用统一的 run、job、dataset 模型收集作业级血缘，并允许用 facet 扩展列级、质量与所有权信息；当上游字段改名或迟到，团队可以反查受影响的下游模型、报表和检索索引，而不是靠人肉排查。血缘的价值还在于它能被 Agent 直接查询，成为解释数据来源的证据。</p>
+        </li>
+        <li>
+          <h3>权限与审计基于同一元数据</h3>
+          <p>权限不该只在数据库里配一遍、在目录里再抄一遍。<a href="https://learn.microsoft.com/en-us/purview/data-governance-overview" target="_blank" rel="noopener noreferrer">Microsoft Purview 数据治理</a>把 Data Map 的扫描结果与 Unified Catalog 的角色、数据产品和血缘绑定，读者与所有者权限可直接在目录中申请和审批。需要注意的是，微软已宣布将 Purview 的数据治理能力并入 Fabric，现有能力进入维护期，选型时要看清迁移路径。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：按公开产品能力、客户覆盖与 2025–2026 市场声量选五家代表性厂商，顺序为综合观察，非审计级营收排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>Collibra</h3>
+            <p>定位为统一数据治理平台，覆盖数据目录、质量、隐私与 AI 治理；2025 年收购 Deasy Labs，补上对文档、合同、会议记录等非结构化文件的分类、标注与富化能力，试图把治理范围从表扩展到企业内容。主要面向受监管行业和需要统一治理体系的大型组织。</p>
+            <div class="vendor-source">来源：<a href="https://collibra.ai/company/newsroom/press-releases/collibra-acquires-deasy-labs" target="_blank" rel="noopener noreferrer">Collibra acquires Deasy Labs to extend unified governance platform to unstructured data ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Alation</h3>
+            <p>以数据目录起家，近年转向智能体平台：用 Agent 自动完成治理策略应用、权限审批与元数据维护，并开放 AI Agent SDK，让外部 AI 应用直接读取目录中的上下文。2025 年被 Forrester 数据治理评估列为领导者，优势在协作式治理与目录使用体验。</p>
+            <div class="vendor-source">来源：<a href="https://www.alation.com/news-and-press/alation-named-leader-2025-forrester-data-governance-solutions-report/" target="_blank" rel="noopener noreferrer">Alation Named a Leader in 2025 Data Governance Solutions Report by Independent Global Research Firm ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Atlan</h3>
+            <p>以 AI 上下文平台为定位，2025 年 Activate 发布元数据湖仓、AI Context Layer 与应用框架，允许伙伴在元数据之上构建应用；产品强调与 Snowflake、Databricks 的深度集成，面向数据团队和增长较快的 AI 使用场景。</p>
+            <div class="vendor-source">来源：<a href="https://atlan.com/know/activate-2025-recap/" target="_blank" rel="noopener noreferrer">Atlan Activate 2025 Recap: All Announcements Explained ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>Informatica</h3>
+            <p>IDMC 平台把数据目录、集成、质量、主数据与血缘放在同一云平台，元数据管理是其核心组件；2025 年入选 Gartner 元数据管理魔力象限领导者，该品类上次评估是 2020 年。品牌现以 Informatica from Salesforce 出现，适合已有 Salesforce 生态的企业。</p>
+            <div class="vendor-source">来源：<a href="https://www.informatica.com/about-us/news/news-releases/2025/11/20251121-informatica-named-a-leader-in-the-2025-gartner-magic-quadrant-for-metadata-management-solutions-report.html" target="_blank" rel="noopener noreferrer">Informatica Named a Leader in the 2025 Gartner Magic Quadrant for Metadata Management Solutions report ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Microsoft Purview</h3>
+            <p>Purview 以 Data Map 扫描多云与本地资产，以 Unified Catalog 提供数据产品、术语表、质量与血缘，并借 Security Copilot 支持自然语言检索。2026 年微软宣布将数据治理能力收敛到 Fabric，现有治理能力维护至 2027 年 11 月。</p>
+            <div class="vendor-source">来源：<a href="https://learn.microsoft.com/en-us/purview/data-governance-overview" target="_blank" rel="noopener noreferrer">Data governance with Microsoft Purview ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>研发团队的元数据需求与大企业不同：资产少、变化快、与人和任务绑定紧，适合做轻量但可追溯的目录。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>面向研发协作的轻目录</h3>
+          <p>目录对象不只是表，还包括 PRD、ADR、接口文档、指标定义与 Prompt 模板；每条记录绑定 owner、版本与来源链接，并用统一 ID 与需求单、PR 关联。这样 Agent 引用任何结论时，都能回到人可读的原始任务。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>血缘进入 Agent 的回答</h3>
+          <p>在检索结果与生成答案中附带来源片段、文档版本与加工链路；用户点击即可看到「这个结论来自哪份 PRD、哪个指标、哪次构建」。血缘不必一开始就做到全链路，但至少要覆盖从原始文档到向量索引这一段。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用权限标签过滤上下文</h3>
+          <p>把项目、密级、角色与数据域做成元数据标签，检索时先做权限过滤再做语义召回；Agent 的每次访问都记录执行主体、时间和资源。对研发团队而言，这比事后审计更有用，因为它同时解决了「不该看的看不到」与「该看的人找得到」。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://datahub.com/blog/datahub-1-0-is-here/" target="_blank" rel="noopener noreferrer">DataHub 1.0 Is Here</a><span class="src-meta">DataHub · 2025-02</span></li>
+        <li><a href="https://atlan.com/know/activate-2025-recap/" target="_blank" rel="noopener noreferrer">Atlan Activate 2025 Recap: All Announcements Explained</a><span class="src-meta">Atlan · 2025</span></li>
+        <li><a href="https://www.getdbt.com/blog/open-source-metricflow-governed-metrics" target="_blank" rel="noopener noreferrer">Announcing open source MetricFlow: Governed metrics to power trustworthy AI and agents</a><span class="src-meta">dbt Labs · 2025-12</span></li>
+        <li><a href="https://www.snowflake.com/en/blog/open-semantic-interchange-ai-standard/" target="_blank" rel="noopener noreferrer">Open Semantic Interchange (OSI)</a><span class="src-meta">Snowflake · 2025-09</span></li>
+        <li><a href="https://github.com/OpenLineage/OpenLineage" target="_blank" rel="noopener noreferrer">OpenLineage: An Open Standard for lineage metadata collection</a><span class="src-meta">GitHub · n.d.</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/purview/data-governance-overview" target="_blank" rel="noopener noreferrer">Data governance with Microsoft Purview</a><span class="src-meta">Microsoft Learn · 2026-11</span></li>
+        <li><a href="https://www.ibm.com/forms/mkt-report-0d5370" target="_blank" rel="noopener noreferrer">IBM named a Leader in the 2026 Gartner Magic Quadrant for Metadata Management Solutions</a><span class="src-meta">IBM · 2026-11</span></li>
+        <li><a href="https://collibra.ai/company/newsroom/press-releases/collibra-acquires-deasy-labs" target="_blank" rel="noopener noreferrer">Collibra acquires Deasy Labs to extend unified governance platform to unstructured data</a><span class="src-meta">Collibra · 2025-07-24</span></li>
+        <li><a href="https://www.alation.com/news-and-press/alation-named-leader-2025-forrester-data-governance-solutions-report/" target="_blank" rel="noopener noreferrer">Alation Named a Leader in 2025 Data Governance Solutions Report by Independent Global Research Firm</a><span class="src-meta">Alation · 2025-07-09</span></li>
+        <li><a href="https://www.informatica.com/about-us/news/news-releases/2025/11/20251121-informatica-named-a-leader-in-the-2025-gartner-magic-quadrant-for-metadata-management-solutions-report.html" target="_blank" rel="noopener noreferrer">Informatica Named a Leader in the 2025 Gartner Magic Quadrant for Metadata Management Solutions report</a><span class="src-meta">Informatica · 2025-11-21</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="layer-data.html">数据底座</a><a href="data-foundation.html">数据底座</a><a href="layer-governance.html">连接与治理</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>

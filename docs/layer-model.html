@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM · AI 能力全景文档｜AI 原生团队</title>
+<meta name="description" content="LLM 层决定 AI 同事的智力上限与成本结构：通用模型与微调适配共同支撑理解、生成和知识工作的稳定交付。它上承 Agent 与编排，下接基础设施，是把任务变成可靠产出的核心引擎。">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="doc.css?v=20261219-21">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="AI 原生团队首页">
+      <span class="brand-mark">AI</span>
+      <span class="brand-name">AI 原生团队</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-sub">PLAYGROUND</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../playground.html">Playground</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="topbar-cta" href="../index.html">返回全景图</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+<div class="doc-head">
+    
+    <div class="crumbs">
+      <a href="../index.html">首页</a><span class="sep">/</span>
+      <a href="../index.html#capmapTitle">AI 能力全景</a><span class="sep">/</span>
+      <span class="current">LLM</span><span class="sep">/</span>
+      <span class="current">LLM</span>
+    </div>
+    <div class="eyebrow">03 / MODEL · LAYER</div>
+    <h1>LLM</h1>
+    <p class="lede">LLM 层决定 AI 同事的智力上限与成本结构：通用模型与微调适配共同支撑理解、生成和知识工作的稳定交付。它上承 Agent 与编排，下接基础设施，是把任务变成可靠产出的核心引擎。</p>
+    <div class="doc-meta">
+      <span>所属层：<a href="layer-model.html">LLM</a></span>
+      <span>文档更新：2026-12</span>
+      
+      <div class="tags"><span class="tag">理解</span><span class="tag">生成</span><span class="tag">微调</span></div>
+    </div>
+  </div>
+
+  <nav class="doc-toc" aria-label="本文目录">
+    <a href="#model-overview"><span>01</span>模型全景</a>
+    <a href="#what"><span>02</span>是什么</a>
+    <a href="#how"><span>03</span>如何去实现</a>
+    <a href="#vendors"><span>04</span>前五厂商的布局</a>
+    <a href="#actions"><span>05</span>我们要做的事情</a>
+    <a href="#sources"><span>S</span>参考来源</a>
+  </nav>
+
+  <div class="doc-body">
+    <section class="doc-section" id="model-overview">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>模型产品全景与榜单</h2>
+          <p>用一张产品全景和两张榜单，快速看清 2026 年国内外的模型供给、AA 前沿排名与 BenchLM 开源权重 Top 20。</p>
+        </div>
+      </div>
+      <div class="model-visuals">
+        <div class="model-visual">
+          <div class="model-visual-head">
+            <h3>国内外模型产品全景图</h3>
+            <p>按前沿通用、推理与编码、开源权重、微调与定制四类，列出国内外代表模型与平台；同一模型可出现在多个类别。</p>
+          </div>
+          <div class="agent-table-wrap">
+            <table class="agent-table model-map-table">
+              <thead><tr><th>能力类别</th><th>国外厂商 / 模型</th><th>国内厂商 / 模型</th></tr></thead>
+              <tbody><tr>
+            <th scope="row">前沿通用</th>
+            <td data-label="国外厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>OpenAI</b>GPT-6.3 Astra</span><span class="model-chip"><b>Anthropic</b>Claude Fable 5.2</span><span class="model-chip"><b>Google</b>Gemini 4 Neon</span></div></td>
+            <td data-label="国内厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>DeepSeek</b>V4-Pro</span><span class="model-chip"><b>Alibaba Qwen</b>Qwen4-Max</span></div></td>
+          </tr><tr>
+            <th scope="row">推理与编码</th>
+            <td data-label="国外厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>OpenAI</b>GPT-6.2 Sol</span><span class="model-chip"><b>Anthropic</b>Claude Opus 5.5</span><span class="model-chip"><b>Google</b>Gemini 4 Carbon</span></div></td>
+            <td data-label="国内厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>Moonshot AI</b>Kimi K3.1 Pro</span><span class="model-chip"><b>DeepSeek</b>V4.1 Flash</span><span class="model-chip"><b>Z.ai</b>GLM-5.4</span></div></td>
+          </tr><tr>
+            <th scope="row">开源权重</th>
+            <td data-label="国外厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>Mistral</b>Mistral 5 Flash</span><span class="model-chip"><b>Amazon</b>Ergo</span></div></td>
+            <td data-label="国内厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>DeepSeek</b>V4.1 Flash</span><span class="model-chip"><b>Moonshot AI</b>Kimi K3.1 Pro</span><span class="model-chip"><b>Z.ai</b>GLM-5.4</span></div></td>
+          </tr><tr>
+            <th scope="row">微调与定制</th>
+            <td data-label="国外厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>OpenAI</b>Fine-tuning API</span><span class="model-chip"><b>Google Cloud</b>Gemini tuning</span><span class="model-chip"><b>Together AI</b>Post-training</span></div></td>
+            <td data-label="国内厂商 / 模型"><div class="agent-products model-chips"><span class="model-chip"><b>Alibaba Cloud</b>Model Studio 微调</span></div></td>
+          </tr></tbody>
+            </table>
+          </div>
+          <p class="model-note">选取口径：按 2026 年公开模型与官方页面整理，覆盖生成、微调与私有化部署；不代表市场份额或独立评测排名。</p>
+        </div>
+        <div class="model-visual">
+          <div class="model-visual-head">
+            <h3>排名榜单图</h3>
+            <p>Artificial Analysis Intelligence Index v5.1 前沿模型排名，分数越高越好；同时给出每任务加权成本。</p>
+          </div>
+          <div class="rank-chart">
+          <div class="rank-chart-head"><span>模型 / 厂商</span><span>Intelligence Index v5.1</span><span>分数</span><span>任务成本</span></div>
+          <div class="rank-row is-top">
+              <div class="rank-name"><b>Claude Fable 5.2 (max)</b><span>Anthropic</span></div>
+              <div class="rank-track"><div class="rank-bar" style="width:100.0%"></div></div>
+              <div class="rank-score">62</div>
+              <div class="rank-meta">$32.63 / task</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>GPT-6.3 Astra (max)</b><span>OpenAI</span></div>
+              <div class="rank-track"><div class="rank-bar" style="width:98.4%"></div></div>
+              <div class="rank-score">61</div>
+              <div class="rank-meta">$8.06 / task</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Gemini 4 Neon (xhigh)</b><span>Google</span></div>
+              <div class="rank-track"><div class="rank-bar" style="width:95.2%"></div></div>
+              <div class="rank-score">59</div>
+              <div class="rank-meta">$7.52 / task</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Claude Opus 5.5 (max)</b><span>Anthropic</span></div>
+              <div class="rank-track"><div class="rank-bar" style="width:88.7%"></div></div>
+              <div class="rank-score">55</div>
+              <div class="rank-meta">—</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Gemini 4 Carbon (high)</b><span>Google</span></div>
+              <div class="rank-track"><div class="rank-bar" style="width:88.7%"></div></div>
+              <div class="rank-score">55</div>
+              <div class="rank-meta">—</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>GPT-6.2 Sol (max)</b><span>OpenAI</span></div>
+              <div class="rank-track"><div class="rank-bar" style="width:87.1%"></div></div>
+              <div class="rank-score">54</div>
+              <div class="rank-meta">$1.14 / task</div>
+            </div>
+          <p class="model-note">同分时成本差异显著：Claude Fable 5.2 与 GPT-6.3 Astra 仅差 1 分，但每任务成本相差约 75%（<a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1" target="_blank" rel="noopener noreferrer">AA v5.1</a>）。</p>
+        </div>
+        </div>
+        <div class="model-visual">
+          <div class="model-visual-head">
+            <h3>开源榜单图</h3>
+            <p>BenchLM Open-Source Leaderboard 2026（BenchAlign v6.0）前 20 个开源权重模型，附参数规模、上下文与许可证。</p>
+          </div>
+          <div class="rank-chart rank-chart-open">
+          <div class="rank-chart-head"><span>模型 / 厂商 / 规模</span><span>BenchAlign v6.0</span><span>分数</span><span>许可</span></div>
+          <div class="rank-row is-top">
+              <div class="rank-name"><b>DeepSeek V4.1 Flash 1214</b><span>DeepSeek</span><em class="rank-spec">552B total / 16B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:100.0%"></div></div>
+              <div class="rank-score">78.7</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>DeepSeek V4.1 Flash 1017</b><span>DeepSeek</span><em class="rank-spec">552B total / 16B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:89.8%"></div></div>
+              <div class="rank-score">70.7</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Amazon Ergo</b><span>Amazon</span><em class="rank-spec">1.1T total / 55B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:89.3%"></div></div>
+              <div class="rank-score">70.3</div>
+              <div class="rank-meta">Amazon Ergo Open-Weights License</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Kimi K3.1 Pro</b><span>Moonshot AI</span><em class="rank-spec">2.8T total / 104B active · 1.05M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:89.3%"></div></div>
+              <div class="rank-score">70.3</div>
+              <div class="rank-meta is-warning">修改版 MIT（商用受限）</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Hy4 preview</b><span>Tencent</span><em class="rank-spec">770B total / 49B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:86.5%"></div></div>
+              <div class="rank-score">68.1</div>
+              <div class="rank-meta">Apache 2.0</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>MiniMax M3.1 Flash</b><span>MiniMax</span><em class="rank-spec">428B total / 23B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:85.5%"></div></div>
+              <div class="rank-score">67.3</div>
+              <div class="rank-meta">MiniMax Community License</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Ling 3.1 Flash</b><span>InclusionAI</span><em class="rank-spec">560B total / 25B active · 262K</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:84.6%"></div></div>
+              <div class="rank-score">66.6</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Qwen3.8 Max</b><span>Alibaba</span><em class="rank-spec">2.4T total / 95B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:83.1%"></div></div>
+              <div class="rank-score">65.4</div>
+              <div class="rank-meta">Qwen3.8-Max License</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Kimi K3</b><span>Moonshot AI</span><em class="rank-spec">2.8T total / 104B active · 1.05M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:82.8%"></div></div>
+              <div class="rank-score">65.2</div>
+              <div class="rank-meta is-warning">修改版 MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>GLM-5.3</b><span>Z.ai</span><em class="rank-spec">753.33B total / active 未公布 · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:80.7%"></div></div>
+              <div class="rank-score">63.5</div>
+              <div class="rank-meta">GLM-5.3 License</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Ornith-1.5-397B</b><span>Ornith AI</span><em class="rank-spec">397B total / active 未公布 · 262K</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:80.1%"></div></div>
+              <div class="rank-score">63</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Step 5 Preview</b><span>StepFun</span><em class="rank-spec">600B total / 27B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:79.8%"></div></div>
+              <div class="rank-score">62.8</div>
+              <div class="rank-meta">StepFun Model License 1.0</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>MiMo-V2.6-Pro</b><span>Xiaomi</span><em class="rank-spec">1.02T total / 42B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:79.8%"></div></div>
+              <div class="rank-score">62.8</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>MiMo-V2.6-Flash</b><span>Xiaomi</span><em class="rank-spec">309B total / 15B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:79.4%"></div></div>
+              <div class="rank-score">62.5</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>DeepSeek V4 Pro</b><span>DeepSeek</span><em class="rank-spec">1.6T total / 49B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:77.5%"></div></div>
+              <div class="rank-score">61</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Qwen3.8-Flash-Next</b><span>Alibaba</span><em class="rank-spec">125B + 51B N-gram / 6B active · 262K</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:76.2%"></div></div>
+              <div class="rank-score">60</div>
+              <div class="rank-meta">Qwen Community License 1.0</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>dots3-note Preview</b><span>Dots Studio</span><em class="rank-spec">280B total / 16B active · 512K</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:75.6%"></div></div>
+              <div class="rank-score">59.5</div>
+              <div class="rank-meta">Apache 2.0</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>GLM-5.2</b><span>Z.ai</span><em class="rank-spec">744B total / 40B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:74.3%"></div></div>
+              <div class="rank-score">58.5</div>
+              <div class="rank-meta">GLM-5.2 License</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>GLM-5.3-Flash</b><span>Z.ai</span><em class="rank-spec">320B total / 18B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:73.4%"></div></div>
+              <div class="rank-score">57.8</div>
+              <div class="rank-meta">MIT</div>
+            </div><div class="rank-row">
+              <div class="rank-name"><b>Qwen4-35B-A3B</b><span>Alibaba</span><em class="rank-spec">35B total / 3B active · 1M</em></div>
+              <div class="rank-track"><div class="rank-bar" style="width:73.3%"></div></div>
+              <div class="rank-score">57.7</div>
+              <div class="rank-meta">Apache 2.0</div>
+            </div>
+          <p class="model-note">本图采用 BenchLM Open-Source Leaderboard 2026（BenchAlign v6.0）Top 20；参数规模、上下文与许可证来自 BenchLM 模型目录和官方模型卡。BenchAlign v6.0 与上方 Artificial Analysis Intelligence Index v5.1 口径不同，排名不能直接互比（<a href="https://benchlm.ai/best/open-source" target="_blank" rel="noopener noreferrer">BenchLM Open-Source Leaderboard</a>）。</p>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="what">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>是什么</h2>
+          <p>LLM 层由通用模型与微调适配两类能力组成，向上支撑 Agent 的推理，向下消费算力与模型服务；它不负责编排，也不替代治理。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>通用模型与微调适配两件套</h3>
+          <p>通用模型负责理解与产出，微调用团队任务数据把格式、口径与工具调用习惯固化到权重或适配器中。两者常被混为选模型，实际是不同的数据、成本与运维结构，需要分别选型、分别评测，并按任务判断是否值得微调（<a href="https://platform.openai.com/docs/guides/fine-tuning" target="_blank" rel="noopener noreferrer">OpenAI Fine-tuning</a>、<a href="https://vercel.com/blog/the-state-of-production-ai-in-2026" target="_blank" rel="noopener noreferrer">Vercel 报告</a>）。</p>
+        </li>
+        <li>
+          <h3>能力边界止于模型调用</h3>
+          <p>LLM 层产出的是 token 与结构化内容，不掌握任务状态、团队记忆与权限。谁能调用、调用后写回哪里、失败如何降级，属于 Agent 编排与治理层；LLM 层要用评测证明自身质量，但无法单独保证一次 PRD 交付正确（<a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1" target="_blank" rel="noopener noreferrer">AA 指数</a>）。</p>
+        </li>
+        <li>
+          <h3>交付物是模型清单与评测</h3>
+          <p>对研发团队而言，LLM 层的交付物应包括可用的模型与供应商清单、按任务划分的调用与微调策略、可复现的评测集与结果、成本与延迟记录，以及部署与合规选项。只交付一个 API Key 或一份榜单排名，无法支撑 Q3 PRD 这类需要稳定复现的交付（<a href="https://api-docs.deepseek.com/news/news260813/" target="_blank" rel="noopener noreferrer">DeepSeek V4-Pro</a>）。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="how">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>如何去实现</h2>
+          <p>这一层如何组合通用模型与微调，并在能力、成本、延迟与合规之间做取舍。</p>
+        </div>
+      </div>
+      
+      
+      <ol class="steps">
+        <li>
+          <h3>把通用调用与微调分开评估</h3>
+          <p>LLM 层不是选一个最强模型，而是通用模型调用与必要微调的组合。Vercel 对 2026 年生产 AI 数据的观察显示，月用量最大的 1% 团队中位数使用 24 个不同模型，模型组合已是生产常态；同理，是否需要微调也应回到任务失败样本，而不是先训练再说（<a href="https://vercel.com/blog/the-state-of-production-ai-in-2026" target="_blank" rel="noopener noreferrer">Vercel 报告</a>）。</p>
+        </li>
+        <li>
+          <h3>用任务评测代替总榜排名</h3>
+          <p>榜单只能排序，不能替你验收。AA 的 v5.1 指数用 9 项评测打分：Fable 5.2 与 GPT-6.3 Astra 仅差 1 分，每任务成本约 32.63 与 8.06 美元。要同时看分数、成本与失败代价（<a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1" target="_blank" rel="noopener noreferrer">AA 指数</a>）。</p>
+        </li>
+        <li>
+          <h3>按生产节奏管理模型生命周期</h3>
+          <p>模型迭代速度已超过多数团队的评估速度。Vercel 观察到 2026 年有 421 个新模型进入生产，11 月 65% 的请求流向发布不足三个月的模型；这要求把模型升级、回归评测与回滚写进发布流程，而不是一次性选型（<a href="https://vercel.com/blog/the-state-of-production-ai-in-2026" target="_blank" rel="noopener noreferrer">Vercel 报告</a>）。</p>
+        </li>
+        <li>
+          <h3>把成本与合规前置到模型选型</h3>
+          <p>成本不只是单价。缓存命中、推理强度、峰谷价与数据驻留都会改变总拥有成本；DeepSeek V4 系列提供峰谷价差 50% 的 API 定价，Anthropic 用更低的缓存读取价降低长上下文 Agent 成本。选型时要把这些条款与审计要求一起比较（<a href="https://api-docs.deepseek.com/news/news260813/" target="_blank" rel="noopener noreferrer">DeepSeek V4-Pro</a>）。</p>
+        </li>
+      </ol>
+      
+    </section>
+
+    <section class="doc-section" id="vendors">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <h2>前五厂商的布局</h2>
+          <p>选取口径：以 2026 年公开模型与产品布局为准，覆盖前沿生成与微调（OpenAI、Google、Anthropic、DeepSeek、Alibaba Qwen），共五家；顺序为综合观察，不是营收或算力排名。</p>
+        </div>
+      </div>
+      <ol class="vendors">
+        <li class="vendor">
+          <div class="vendor-rank">#01</div>
+          <div>
+            <h3>OpenAI</h3>
+            <p>以 GPT-6 系列覆盖前沿与成本两端：GPT-6.3 Astra 面向编码、分析与研究，GPT-6.2 Sol 负责日常任务，GPT-6.1 Terra 把 API 价格压到输入每百万 1 美元、输出 5 美元。模型通过 OpenAI API、Azure 与 Bedrock 分发，生态完整。</p>
+            <div class="vendor-source">来源：<a href="https://help.openai.com/en/articles/9624314-model-release-notes" target="_blank" rel="noopener noreferrer">Model Release Notes ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#02</div>
+          <div>
+            <h3>Anthropic</h3>
+            <p>以 Claude 5.5 与 5.2 分层：Opus 5.5 是官方推荐的日常主力，Fable 5.2 与 Mythos 5.2 面向最难的技术任务，输入输出每百万 8/40 美元并支持 2.5 倍速 fast mode。官方建议按任务复杂度在家族内上下切换。</p>
+            <div class="vendor-source">来源：<a href="https://www.anthropic.com/news/claude-fable-and-mythos-5-2" target="_blank" rel="noopener noreferrer">Introducing Claude Fable 5.2 and Claude Mythos 5.2 ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#03</div>
+          <div>
+            <h3>Google</h3>
+            <p>Gemini 4 家族分层：Argon 面向复杂推理与工程，Neon 与 Hydrogen 进入 Google Cloud 的企业 agent 场景，Carbon 强调长时程 agent。模型经 Gemini API、Gemini for business 与 Antigravity 提供。</p>
+            <div class="vendor-source">来源：<a href="https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud" target="_blank" rel="noopener noreferrer">How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#04</div>
+          <div>
+            <h3>DeepSeek</h3>
+            <p>以开源权重和低价切入：V4-Pro 支持多档推理强度与原生 Responses API，V4.1 Flash 在 2026 年 12 月更新到 1214 版并增强长时程 agent 能力。API 引入峰谷定价，闲时价格比忙时低 50%；AA 将其列为可商用开源权重领先者。</p>
+            <div class="vendor-source">来源：<a href="https://api-docs.deepseek.com/news/news260813/" target="_blank" rel="noopener noreferrer">DeepSeek-V4-Pro GA Release ↗</a></div>
+          </div>
+        </li>
+        <li class="vendor">
+          <div class="vendor-rank">#05</div>
+          <div>
+            <h3>Alibaba Qwen</h3>
+            <p>Qwen4-Max 2026 年 11 月发布，2.4 万亿参数、激活 710 亿，原生视觉与 100 万 token 上下文，已通过 QwenCloud 的 Token Plan 与 API 提供；Alibaba Cloud Model Studio 还支持 Qwen 模型的 SFT、CPT 与 DPO 微调，兼顾调用与定制。</p>
+            <div class="vendor-source">来源：<a href="https://www.alibabagroup.com/en-US/document-2060139246777270272" target="_blank" rel="noopener noreferrer">Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery ↗</a></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="actions">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <h2>我们要做的事情</h2>
+          <p>LLM 层的机会不在造基础模型，而在把模型组合、微调与合规做成研发团队可复用的能力。</p>
+        </div>
+      </div>
+      <div class="opps">
+        <article class="opp">
+          <div class="opp-num">ACTION 01</div>
+          <h3>用组合策略兑现模型组合</h3>
+          <p>为 Q3 PRD 这类任务建立明确分工：需求抽取、格式化改写走低成本模型，跨文档推理与代码改动走前沿模型，固定口径与格式的输出再评估是否微调。记录每次选择与成本，团队据此调整组合规则，避免所有任务都用最贵模型。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 02</div>
+          <h3>把评测集做成团队资产</h3>
+          <p>围绕 PRD 评审、接口设计、缺陷定位等真实任务，维护小规模但可复现的回归集，记录质量、延迟与成本；模型升级或微调前都先跑回归再灰度。模型榜单变化太快，内部评测才是可积累的选型依据。</p>
+        </article>
+        <article class="opp">
+          <div class="opp-num">ACTION 03</div>
+          <h3>用开源权重与部署选项守边界</h3>
+          <p>需求文档、客户数据与代码不宜全部外包给闭源 API。对高敏感任务采用开源权重或 VPC 内模型并评估自建微调，对普通任务保留前沿 API，并以统一入口与审计策略收敛调用与预算。DeepSeek、Qwen 等开源权重在 2026 年提供了更多部署与定制弹性。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section sources" id="sources">
+      <div class="section-head">
+        <span class="section-num">S</span>
+        <div>
+          <h2>参考来源</h2>
+          <p>以下链接为本文引用到的公开资料，访问时间 2026-12。厂商能力与市场信息会持续变化，阅读时请以来源页面为准。</p>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://vercel.com/blog/the-state-of-production-ai-in-2026" target="_blank" rel="noopener noreferrer">The State of Production AI in 2026</a><span class="src-meta">Vercel · 2026-12</span></li>
+        <li><a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1" target="_blank" rel="noopener noreferrer">Announcing Artificial Analysis Intelligence Index v5.1</a><span class="src-meta">Artificial Analysis · 2026-12</span></li>
+        <li><a href="https://help.openai.com/en/articles/9624314-model-release-notes" target="_blank" rel="noopener noreferrer">Model Release Notes</a><span class="src-meta">OpenAI · 2026-12</span></li>
+        <li><a href="https://www.anthropic.com/news/claude-fable-and-mythos-5-2" target="_blank" rel="noopener noreferrer">Introducing Claude Fable 5.2 and Claude Mythos 5.2</a><span class="src-meta">Anthropic · 2026-11</span></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud" target="_blank" rel="noopener noreferrer">How enterprises are scaling agentic work with Gemini 4 Hydrogen and Neon on Google Cloud</a><span class="src-meta">Google Cloud · 2026-12</span></li>
+        <li><a href="https://api-docs.deepseek.com/news/news260813/" target="_blank" rel="noopener noreferrer">DeepSeek-V4-Pro GA Release</a><span class="src-meta">DeepSeek · 2026-08</span></li>
+        <li><a href="https://www.alibabagroup.com/en-US/document-2060139246777270272" target="_blank" rel="noopener noreferrer">Alibaba Unveils Qwen4-Max: New AI Teammate for Work, Creativity, and Discovery</a><span class="src-meta">Alibaba Group · 2026-11</span></li>
+        <li><a href="https://platform.openai.com/docs/guides/fine-tuning" target="_blank" rel="noopener noreferrer">Fine-tuning</a><span class="src-meta">OpenAI · 2026</span></li>
+        <li><a href="https://benchlm.ai/best/open-source" target="_blank" rel="noopener noreferrer">Open-Source LLM Leaderboard 2026</a><span class="src-meta">BenchLM.ai · 2026-12</span></li>
+      </ol>
+    </section>
+
+    <div class="doc-foot">
+      <a class="back-link" href="../index.html">← 返回 AI 能力全景</a>
+      <div class="related">
+        <span class="related-label">相关文档</span>
+        <a href="llm.html">LLM</a><a href="model-finetuning.html">模型微调</a><a href="layer-agents.html">Agent 与编排</a><a href="agent.html">Agent</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="f-brand">AI 原生团队 · Playground　/　AI 能力文档</div>
+  <div class="f-links">
+    <a href="../index.html">AI 能力全景</a>
+    <a href="index.html">全部文档</a>
+    <a href="../playground.html">Playground</a>
+  </div>
+</footer>
+<script src="doc-interactive.js?v=20261219-18"></script>
+</body>
+</html>
