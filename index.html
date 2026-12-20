@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 能力全景｜AI 原生团队</title>
-<meta name="description" content="AI 能力全景：LLM、Agent、Agent 编排、知识库、数据底座与连接治理，一张可点击的能力地图。">
+<meta name="description" content="AI 能力全景星图：LLM 在中心，Agent、Agent 编排、知识库、数据底座、连接与治理沿轨道展开，点击星球查看能力文档。">
 <meta name="theme-color" content="#ffffff">
 <style>
   @font-face {
@@ -81,7 +81,7 @@
   .footer a:hover { color: #ffffff; }
   .ico-stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ---------- 可点击 AI 能力全景（页面内真实 DOM，不再用 PNG 展示） ---------- */
+  /* ---------- 可点击 AI 能力星图（页面内实时 SVG，不再用 PNG 展示） ---------- */
   .capmap {
     position: relative; overflow: hidden; display: block; padding: 42px 56px 34px;
     border: 1px solid var(--line); background: var(--paper);
@@ -237,7 +237,16 @@
   @media (max-width: 700px) {
     .doc-pane-bar { flex-wrap: wrap; gap: 6px; }
   }
+
+  /* ---------- 星图模式 ---------- */
+  .capmap-star { margin-top: 4px; }
+  .capmap-star-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+  .capmap-star-scroll .capstar-svg { min-width: 0; }
+  @media (max-width: 960px) {
+    .capmap-star-scroll .capstar-svg { min-width: 1000px; }
+  }
 </style>
+<link rel="stylesheet" href="assets/capstar.css">
 <link rel="stylesheet" href="docs/doc-embed.css?v=20261219-21">
 </head>
 <body>
@@ -292,173 +301,15 @@
       <div>
         <div class="capmap-eyebrow">AI CAPABILITY MAP</div>
         <h1 class="capmap-title" id="capmapTitle">AI 能力全景</h1>
-        <p class="capmap-sub">LLM、Agent、Agent 编排、知识库、数据底座与治理，一张图看完。</p>
+        <p class="capmap-sub">LLM、Agent、Agent 编排、知识库、数据底座与治理，一张星图看完。点击星球进入能力文档。</p>
       </div>
       <div class="capmap-meta">AI-NATIVE TEAM<br>CAPABILITY STACK / 2026</div>
     </header>
 
-    <div class="capmap-stack">
-      <section class="layer" style="--c:#2b5945" aria-labelledby="layer-01">
-        <a class="layer-label" href="docs/layer-entry.html" title="打开「工作场景」文档">
-          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-team"></use></svg></span>
-          <span class="layer-copy">
-            <span class="layer-kicker">01 / APPLICATION</span>
-            <span class="layer-name" id="layer-01">工作场景</span>
-            <span class="layer-desc">人、AI 同事和 Agent 团队的工作现场</span>
-          </span>
-        </a>
-        <div class="layer-cards">
-          <a class="cap-card key" href="docs/ai-native-team.html" title="打开「AI 原生团队」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-team"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">AI 原生团队</span><span class="cap-tags">人 / AI 同事 / Agent 团队</span></span>
-          </a>
-          <a class="cap-card" href="docs/collab-entry.html" title="打开「协作入口」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chat"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">协作入口</span><span class="cap-tags">群聊 / 文档 / 会议 / 手机</span></span>
-          </a>
-          <a class="cap-card" href="docs/dev-scenarios.html" title="打开「研发场景」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-flow"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">研发场景</span><span class="cap-tags">需求 → PRD → 设计 → 开发 → 测试 → 发布</span></span>
-          </a>
-        </div>
-      </section>
-
-      <section class="layer" style="--c:#3f6d59" aria-labelledby="layer-02">
-        <a class="layer-label" href="docs/layer-agents.html" title="打开「Agent 与编排」文档">
-          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-agent"></use></svg></span>
-          <span class="layer-copy">
-            <span class="layer-kicker">02 / AGENTS</span>
-            <span class="layer-name" id="layer-02">Agent 与编排</span>
-            <span class="layer-desc">拆任务、调工具、对结果负责</span>
-          </span>
-        </a>
-        <div class="layer-cards">
-          <div class="cap-stack">
-            <a class="cap-card key" href="docs/agent.html" title="打开「Agent」文档">
-              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-agent"></use></svg></span>
-              <span class="cap-copy"><span class="cap-title">Agent</span></span>
-            </a>
-            <div class="cap-subs" aria-label="Agent 小项"><a class="cap-sub" href="docs/agent-role-goal.html" title="打开「角色与目标」文档">角色与目标</a><a class="cap-sub" href="docs/agent-instructions.html" title="打开「指令与工作协议」文档">指令与工作协议</a><a class="cap-sub" href="docs/agent-tools.html" title="打开「工具」文档">工具</a><a class="cap-sub" href="docs/agent-skill.html" title="打开「Skill」文档">Skill</a><a class="cap-sub" href="docs/agent-short-term-memory.html" title="打开「短期记忆」文档">短期记忆</a><a class="cap-sub" href="docs/agent-long-term-memory.html" title="打开「长期记忆」文档">长期记忆</a><a class="cap-sub" href="docs/agent-permissions.html" title="打开「权限与凭据」文档">权限与凭据</a><a class="cap-sub" href="docs/agent-budget.html" title="打开「运行预算」文档">运行预算</a><a class="cap-sub" href="docs/agent-guardrails.html" title="打开「护栏」文档">护栏</a><a class="cap-sub" href="docs/agent-versioning.html" title="打开「版本与配置」文档">版本与配置</a></div>
-          </div>
-          <div class="cap-stack">
-            <a class="cap-card key" href="docs/agent-orchestration.html" title="打开「Agent 编排」文档">
-              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-orchestrate"></use></svg></span>
-              <span class="cap-copy"><span class="cap-title">Agent 编排</span></span>
-            </a>
-            <div class="cap-subs" aria-label="Agent 编排 小项"><a class="cap-sub" href="docs/orchestration-task-decomposition.html" title="打开「任务拆解」文档">任务拆解</a><a class="cap-sub" href="docs/orchestration-routing.html" title="打开「路由」文档">路由</a><a class="cap-sub" href="docs/orchestration-parallel.html" title="打开「并行执行」文档">并行执行</a><a class="cap-sub" href="docs/orchestration-merge.html" title="打开「汇合与冲突裁决」文档">汇合与冲突裁决</a><a class="cap-sub" href="docs/orchestration-supervisor.html" title="打开「主管 Agent」文档">主管 Agent</a><a class="cap-sub" href="docs/orchestration-handoff.html" title="打开「交接」文档">交接</a><a class="cap-sub" href="docs/orchestration-human-approval.html" title="打开「人工审批」文档">人工审批</a><a class="cap-sub" href="docs/orchestration-escalation.html" title="打开「异常升级」文档">异常升级</a><a class="cap-sub" href="docs/orchestration-checkpoint.html" title="打开「状态与检查点」文档">状态与检查点</a><a class="cap-sub" href="docs/orchestration-patterns.html" title="打开「协作模式选择」文档">协作模式选择</a><a class="cap-sub" href="docs/orchestration-templates.html" title="打开「编排模板」文档">编排模板</a></div>
-          </div>
-          <div class="cap-stack">
-            <a class="cap-card" href="docs/agent-observability.html" title="打开「运行观测」文档">
-              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-board"></use></svg></span>
-              <span class="cap-copy"><span class="cap-title">运行观测</span></span>
-            </a>
-            <div class="cap-subs" aria-label="运行观测 小项"><a class="cap-sub" href="docs/observability-board.html" title="打开「任务看板」文档">任务看板</a><a class="cap-sub" href="docs/observability-trace.html" title="打开「Trace」文档">Trace</a><a class="cap-sub" href="docs/observability-receipt.html" title="打开「回执」文档">回执</a><a class="cap-sub" href="docs/observability-retry.html" title="打开「重试与恢复」文档">重试与恢复</a><a class="cap-sub" href="docs/observability-cost-latency.html" title="打开「成本与延迟」文档">成本与延迟</a><a class="cap-sub" href="docs/observability-quality-signals.html" title="打开「质量信号」文档">质量信号</a><a class="cap-sub" href="docs/observability-alerting.html" title="打开「告警与归因」文档">告警与归因</a><a class="cap-sub" href="docs/observability-audit-log.html" title="打开「审计日志」文档">审计日志</a><a class="cap-sub" href="docs/observability-failure-replay.html" title="打开「失败样本回流」文档">失败样本回流</a><a class="cap-sub" href="docs/observability-data-retention.html" title="打开「数据保留与脱敏」文档">数据保留与脱敏</a></div>
-          </div>
-          <div class="cap-stack">
-            <a class="cap-card" href="docs/agent-eval.html" title="打开「Agent 实验与测评」文档">
-              <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-eval"></use></svg></span>
-              <span class="cap-copy"><span class="cap-title">Agent 实验与测评</span></span>
-            </a>
-            <div class="cap-subs" aria-label="Agent 实验与测评 小项"><a class="cap-sub" href="docs/eval-datasets.html" title="打开「评测集」文档">评测集</a><a class="cap-sub" href="docs/eval-offline-replay.html" title="打开「离线回放」文档">离线回放</a><a class="cap-sub" href="docs/eval-online-ab.html" title="打开「在线 A/B 实验」文档">在线 A/B 实验</a><a class="cap-sub" href="docs/eval-evaluators.html" title="打开「评估器」文档">评估器</a><a class="cap-sub" href="docs/eval-metrics.html" title="打开「质量指标」文档">质量指标</a><a class="cap-sub" href="docs/eval-regression.html" title="打开「回归测试」文档">回归测试</a><a class="cap-sub" href="docs/eval-release-gate.html" title="打开「发布门禁」文档">发布门禁</a><a class="cap-sub" href="docs/eval-red-team.html" title="打开「安全与红队」文档">安全与红队</a><a class="cap-sub" href="docs/eval-sample-feedback.html" title="打开「样本回流」文档">样本回流</a><a class="cap-sub" href="docs/eval-human-labeling.html" title="打开「人工标注」文档">人工标注</a><a class="cap-sub" href="docs/eval-experiments.html" title="打开「实验记录与对比」文档">实验记录与对比</a><a class="cap-sub" href="docs/eval-report.html" title="打开「评测报告」文档">评测报告</a></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="layer" style="--c:#3f566d" aria-labelledby="layer-03">
-        <a class="layer-label" href="docs/layer-model.html" title="打开「LLM」文档">
-          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chip"></use></svg></span>
-          <span class="layer-copy">
-            <span class="layer-kicker">03 / MODEL</span>
-            <span class="layer-name" id="layer-03">LLM</span>
-            <span class="layer-desc">理解、生成与微调</span>
-          </span>
-        </a>
-        <div class="layer-cards">
-          <a class="cap-card key" href="docs/llm.html" title="打开「LLM」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chip"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">LLM</span><span class="cap-tags">通用 / 推理 / 代码 / 多模态</span></span>
-          </a>
-          <a class="cap-card" href="docs/model-finetuning.html" title="打开「模型微调」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-tune"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">模型微调</span><span class="cap-tags">SFT / LoRA / DPO / 私有化</span></span>
-          </a>
-        </div>
-      </section>
-
-      <section class="layer" style="--c:#5b6b5e" aria-labelledby="layer-04">
-        <a class="layer-label" href="docs/layer-knowledge.html" title="打开「知识与上下文」文档">
-          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-book"></use></svg></span>
-          <span class="layer-copy">
-            <span class="layer-kicker">04 / KNOWLEDGE</span>
-            <span class="layer-name" id="layer-04">知识与上下文</span>
-            <span class="layer-desc">把团队知道的东西放进任务</span>
-          </span>
-        </a>
-        <div class="layer-cards">
-          <a class="cap-card key" href="docs/knowledge-base.html" title="打开「知识库」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-book"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">知识库</span><span class="cap-tags">文档 / 代码 / 需求 / 复盘 / 会议</span></span>
-          </a>
-          <a class="cap-card" href="docs/rag.html" title="打开「RAG 检索」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-search"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">RAG 检索</span><span class="cap-tags">切分 / 向量 / 混合检索 / 引用</span></span>
-          </a>
-          <a class="cap-card" href="docs/team-memory-skill.html" title="打开「团队记忆 / Skill」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-memory"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">团队记忆 / Skill</span><span class="cap-tags">经验 / 口径 / 模板 / 评测集</span></span>
-          </a>
-        </div>
-      </section>
-
-      <section class="layer" style="--c:#4f6574" aria-labelledby="layer-05">
-        <a class="layer-label" href="docs/layer-data.html" title="打开「数据底座」文档">
-          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-db"></use></svg></span>
-          <span class="layer-copy">
-            <span class="layer-kicker">05 / DATA</span>
-            <span class="layer-name" id="layer-05">数据底座</span>
-            <span class="layer-desc">AI 的事实来源与燃料</span>
-          </span>
-        </a>
-        <div class="layer-cards">
-          <a class="cap-card key" href="docs/data-foundation.html" title="打开「数据底座」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-db"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">数据底座</span><span class="cap-tags">数据源 / 集成 / 湖仓 / 指标 / 质量</span></span>
-          </a>
-          <a class="cap-card" href="docs/metadata-lineage.html" title="打开「元数据与血缘」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-tag"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">元数据与血缘</span><span class="cap-tags">目录 / 口径 / 权限 / 追溯</span></span>
-          </a>
-          <a class="cap-card" href="docs/vector-db-datasets.html" title="打开「向量库 / 数据集」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-grid"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">向量库 / 数据集</span><span class="cap-tags">知识切片 / 向量索引 / 评测数据</span></span>
-          </a>
-        </div>
-      </section>
-
-      <section class="layer" style="--c:#75534d" aria-labelledby="layer-06">
-        <a class="layer-label" href="docs/layer-governance.html" title="打开「连接与治理」文档">
-          <span class="layer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shield"></use></svg></span>
-          <span class="layer-copy">
-            <span class="layer-kicker">06 / CONNECT &amp; GOVERN</span>
-            <span class="layer-name" id="layer-06">连接与治理</span>
-            <span class="layer-desc">可读、可写、可控、可审计</span>
-          </span>
-        </a>
-        <div class="layer-cards">
-          <a class="cap-card" href="docs/connectors-tools.html" title="打开「连接与工具」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-plug"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">连接与工具</span><span class="cap-tags">MCP / API / Jira / Git / 飞书 / 测试平台</span></span>
-          </a>
-          <a class="cap-card" href="docs/ai-governance.html" title="打开「治理」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shield"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">治理</span><span class="cap-tags">身份权限 / 人审 / 评测 / 审计 / 合规</span></span>
-          </a>
-          <a class="cap-card" href="docs/observability.html" title="打开「可观测」文档">
-            <span class="cap-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-eye"></use></svg></span>
-            <span class="cap-copy"><span class="cap-title">可观测</span><span class="cap-tags">调用链 / 成本 / 延迟 / 质量</span></span>
-          </a>
-        </div>
-      </section>
+    <div class="capmap-star">
+      <div class="capmap-star-scroll">
+        <svg class="capstar-svg" id="capmapStarSvg" viewBox="0 120 1600 840" role="group" aria-label="AI 能力星图：点击星球或轨道标签打开对应能力文档"></svg>
+      </div>
     </div>
 
     <div class="capmap-base">
@@ -682,5 +533,13 @@
   applyHash();
 })();
 </script>
+<script src="assets/capstar.js"></script>
+<script>
+  (() => {
+    const svg = document.getElementById('capmapStarSvg');
+    if (svg && window.AI_CAPSTAR) window.AI_CAPSTAR.render(svg);
+  })();
+</script>
+
 </body>
 </html>

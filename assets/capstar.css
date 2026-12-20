@@ -1,0 +1,64 @@
+/* AI capability star map — shared SVG styles */
+.capstar-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.capstar-svg a { cursor: pointer; text-decoration: none; }
+.capstar-svg .planet-label {
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 12.5px;
+  fill: #3e423e;
+  paint-order: stroke;
+  stroke: var(--paper, #f8f7f3);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  letter-spacing: .01em;
+  transition: fill .18s ease;
+}
+.capstar-svg .planet-sub {
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 9px;
+  fill: #8d8d84;
+  paint-order: stroke;
+  stroke: var(--paper, #f8f7f3);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  letter-spacing: .01em;
+  transition: fill .18s ease;
+}
+.capstar-svg .ring-label {
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 10px;
+  fill: #8e8e84;
+  paint-order: stroke;
+  stroke: var(--paper, #f8f7f3);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  letter-spacing: .07em;
+  transition: fill .18s ease;
+}
+.capstar-svg .sun-label {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 22px;
+  fill: #7f5c1c;
+  letter-spacing: -.02em;
+  pointer-events: none;
+}
+.capstar-svg .sun-sub {
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 9px;
+  fill: #8d7a50;
+  letter-spacing: .02em;
+  pointer-events: none;
+}
+.capstar-svg .planet-circle { transition: fill .18s ease, stroke .18s ease; }
+.capstar-svg a:hover .planet-label,
+.capstar-svg a:focus-visible .planet-label { fill: var(--accent, #b18a38); }
+.capstar-svg a:hover .planet-sub,
+.capstar-svg a:focus-visible .planet-sub { fill: var(--accent, #b18a38); }
+.capstar-svg a:hover .planet-circle,
+.capstar-svg a:focus-visible .planet-circle { fill: var(--accent, #b18a38); }
+.capstar-svg a:hover .ring-label,
+.capstar-svg a:focus-visible .ring-label { fill: var(--accent, #b18a38); }
+.capstar-svg a:focus-visible { outline: none; }
+.capstar-svg a:focus-visible .planet-circle { stroke: var(--accent, #b18a38); stroke-width: 2.5; }
+.capstar-svg .sun-link:hover .sun-label,
+.capstar-svg .sun-link:focus-visible .sun-label { fill: var(--accent, #b18a38); }
