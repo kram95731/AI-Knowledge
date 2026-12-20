@@ -293,7 +293,7 @@
   function setupAnimation(svg) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const speeds = [0.42, 0.36, 0.31, 0.27, 0.23, 0.20]; // degrees per second, inner → outer
+    const speeds = [0.92, 0.79, 0.68, 0.59, 0.51, 0.44]; // degrees per second, inner → outer
     const nodeEls = nodes.map((node, i) => {
       const link = svg.querySelector(`a.capstar-link[data-node="${i}"]`);
       if (!link) return null;
@@ -376,7 +376,7 @@
       });
 
       if (sunRays) {
-        sunRays.setAttribute('transform', `rotate(${(seconds * 0.18).toFixed(2)} ${CX} ${CY})`);
+        sunRays.setAttribute('transform', `rotate(${(seconds * 0.36).toFixed(2)} ${CX} ${CY})`);
       }
     }
 
