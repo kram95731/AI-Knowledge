@@ -55,6 +55,66 @@
     { ring: 5, angle: 300, r: 15, title: '研发场景', sub: '需求 → PRD / 设计 / 开发 / 测试 / 发布', side: 'right', href: 'docs/dev-scenarios.html', halo: false }
   ];
 
+  // The 43 sub-capabilities under the four Agent & orchestration nodes.
+  // They are rendered as tiny clickable satellites; labels appear on hover/focus.
+  const subItems = {
+    'docs/agent.html': [
+      ['agent-role-goal', '角色与目标'],
+      ['agent-instructions', '指令与工作协议'],
+      ['agent-tools', '工具'],
+      ['agent-skill', 'Skill'],
+      ['agent-short-term-memory', '短期记忆'],
+      ['agent-long-term-memory', '长期记忆'],
+      ['agent-permissions', '权限与凭据'],
+      ['agent-budget', '运行预算'],
+      ['agent-guardrails', '护栏'],
+      ['agent-versioning', '版本与配置']
+    ],
+    'docs/agent-orchestration.html': [
+      ['orchestration-task-decomposition', '任务拆解'],
+      ['orchestration-routing', '路由'],
+      ['orchestration-parallel', '并行执行'],
+      ['orchestration-merge', '汇合与冲突裁决'],
+      ['orchestration-supervisor', '主管 Agent'],
+      ['orchestration-handoff', '交接'],
+      ['orchestration-human-approval', '人工审批'],
+      ['orchestration-escalation', '异常升级'],
+      ['orchestration-checkpoint', '状态与检查点'],
+      ['orchestration-patterns', '协作模式选择'],
+      ['orchestration-templates', '编排模板']
+    ],
+    'docs/agent-observability.html': [
+      ['observability-board', '任务看板'],
+      ['observability-trace', 'Trace'],
+      ['observability-receipt', '回执'],
+      ['observability-retry', '重试与恢复'],
+      ['observability-cost-latency', '成本与延迟'],
+      ['observability-quality-signals', '质量信号'],
+      ['observability-alerting', '告警与归因'],
+      ['observability-audit-log', '审计日志'],
+      ['observability-failure-replay', '失败样本回流'],
+      ['observability-data-retention', '数据保留与脱敏']
+    ],
+    'docs/agent-eval.html': [
+      ['eval-datasets', '评测集'],
+      ['eval-offline-replay', '离线回放'],
+      ['eval-online-ab', '在线 A/B 实验'],
+      ['eval-evaluators', '评估器'],
+      ['eval-metrics', '质量指标'],
+      ['eval-regression', '回归测试'],
+      ['eval-release-gate', '发布门禁'],
+      ['eval-red-team', '安全与红队'],
+      ['eval-sample-feedback', '样本回流'],
+      ['eval-human-labeling', '人工标注'],
+      ['eval-experiments', '实验记录与对比'],
+      ['eval-report', '评测报告']
+    ]
+  };
+
+  nodes.forEach((node) => {
+    node.children = subItems[node.href] || [];
+  });
+
   // Deterministic pseudo-random numbers, so the poster is stable.
   let seed = 20261220;
   function rand() {
@@ -102,6 +162,37 @@
     s += `<text class="planet-label" x="${x.toFixed(1)}" y="${(p.y + 1).toFixed(1)}" text-anchor="${anchor}">${node.title}</text>`;
     s += `<text class="planet-sub" x="${x.toFixed(1)}" y="${(p.y + 14).toFixed(1)}" text-anchor="${anchor}">${node.sub}</text>`;
     return `<a class="capstar-link" href="${node.href}" aria-label="${node.title}：${node.sub}" tabindex="0"><title>${node.title} · ${node.sub}</title>${s}</a>`;
+  }
+
+  function satelliteAnchor(parent, parentPoint, slug, title, index, total) {
+    const n = total;
+    // Keep the cluster away from the parent's text label.
+    const start = parent.side === 'right' ? 55 : -125;
+    const end = parent.side === 'right' ? 305 : 125;
+    const angle = n <= 1 ? start : start + (end - start) * (index / (n - 1));
+    const rad = angle * Math.PI / 180;
+    const sx = parent.r + 16 + (n > 11 ? 2 : 0);
+    const sy = sx * 0.62;
+    const jitter = index % 2 === 0 ? 1 : 1.07;
+    const x = parentPoint.x + sx * jitter * Math.cos(rad);
+    const y = parentPoint.y + sy * jitter * Math.sin(rad);
+    const labelRight = Math.cos(rad) >= 0;
+    const lx = x + (labelRight ? 5 : -5);
+    const ly = y + 3;
+    const anchor = labelRight ? 'start' : 'end';
+    const href = `docs/${slug}.html`;
+    const label = `${parent.title} · ${title}`;
+    return `<a class="sat-link" href="${href}" aria-label="${label}" tabindex="0"><title>${label}</title>`
+      + `<circle class="sat-circle" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`
+      + `<text class="sat-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}">${title}</text>`
+      + `</a>`;
+  }
+
+  function satellitesMarkup(node) {
+    const items = node.children || [];
+    if (!items.length) return '';
+    const p = orbitPoint(rings[node.ring], node.angle);
+    return `<g class="sat-cluster">${items.map(([slug, title], i) => satelliteAnchor(node, p, slug, title, i, items.length)).join('')}</g>`;
   }
 
   function render(svg) {
@@ -160,8 +251,9 @@
     // The sun.
     markup += sunAnchor();
 
-    // Capability planets.
+    // Capability planets, followed by their clickable sub-capability satellites.
     markup += `<g>${nodes.map(nodeAnchor).join('')}</g>`;
+    markup += `<g>${nodes.map(satellitesMarkup).join('')}</g>`;
 
     // Decorative small satellites along the rings.
     let dots = '';

@@ -50,6 +50,29 @@
   pointer-events: none;
 }
 .capstar-svg .planet-circle { transition: fill .18s ease, stroke .18s ease; }
+.capstar-svg .sat-circle {
+  fill: #626861;
+  stroke: var(--paper, #f8f7f3);
+  stroke-width: .8;
+  transition: fill .15s ease;
+}
+.capstar-svg .sat-label {
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 8.5px;
+  fill: #363a36;
+  paint-order: stroke;
+  stroke: var(--paper, #f8f7f3);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+}
+.capstar-svg .sat-link:hover .sat-circle,
+.capstar-svg .sat-link:focus-visible .sat-circle { fill: var(--accent, #b18a38); }
+.capstar-svg .sat-link:hover .sat-label,
+.capstar-svg .sat-link:focus-visible .sat-label { opacity: 1; }
+.capstar-svg .sat-link:focus-visible { outline: none; }
 .capstar-svg a:hover .planet-label,
 .capstar-svg a:focus-visible .planet-label { fill: var(--accent, #b18a38); }
 .capstar-svg a:hover .planet-sub,

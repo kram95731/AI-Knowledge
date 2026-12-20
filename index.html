@@ -242,6 +242,7 @@
   .capmap-star { margin-top: 4px; }
   .capmap-star-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
   .capmap-star-scroll .capstar-svg { min-width: 0; }
+  .capmap-hint { margin: 8px 0 0; color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5; letter-spacing: .02em; }
   @media (max-width: 960px) {
     .capmap-star-scroll .capstar-svg { min-width: 1000px; }
   }
@@ -301,7 +302,7 @@
       <div>
         <div class="capmap-eyebrow">AI CAPABILITY MAP</div>
         <h1 class="capmap-title" id="capmapTitle">AI 能力全景</h1>
-        <p class="capmap-sub">LLM、Agent、Agent 编排、知识库、数据底座与治理，一张星图看完。点击星球进入能力文档。</p>
+        <p class="capmap-sub">LLM、Agent、Agent 编排、知识库、数据底座与治理，一张星图看完。点击星球进入能力文档；小星点是可点击的能力小项。</p>
       </div>
       <div class="capmap-meta">AI-NATIVE TEAM<br>CAPABILITY STACK / 2026</div>
     </header>
@@ -310,6 +311,7 @@
       <div class="capmap-star-scroll">
         <svg class="capstar-svg" id="capmapStarSvg" viewBox="0 120 1600 840" role="group" aria-label="AI 能力星图：点击星球或轨道标签打开对应能力文档"></svg>
       </div>
+      <p class="capmap-hint">小星点 = Agent 与编排层的 43 个能力小项 · 悬停显示名称，点击打开文档</p>
     </div>
 
     <div class="capmap-base">
