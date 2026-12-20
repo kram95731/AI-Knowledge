@@ -201,7 +201,7 @@
     const href = `docs/${slug}.html`;
     const label = `${parent.title} · ${title}`;
     return `<a class="sat-link" data-parent="${parentIndex}" data-sat="${index}" href="${href}" aria-label="${label}" tabindex="0"><title>${label}</title>`
-      + `<circle class="sat-circle" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6"/>`
+      + `<circle class="sat-circle" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8"/>`
       + `<text class="sat-label" x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" text-anchor="${anchor}">${title}</text>`
       + `</a>`;
   }
