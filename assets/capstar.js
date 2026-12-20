@@ -138,7 +138,7 @@
       rays += `<line x1="${(CX + Math.cos(t) * r1).toFixed(1)}" y1="${(CY + Math.sin(t) * r1).toFixed(1)}" x2="${(CX + Math.cos(t) * r2).toFixed(1)}" y2="${(CY + Math.sin(t) * r2).toFixed(1)}" stroke="${GOLD}" stroke-width="0.9" opacity=".8"/>`;
     }
     const layer = `<circle cx="${CX}" cy="${CY}" r="99" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".22"/>`
-      + `<g>${rays}</g>`
+      + `<g class="sun-rays">${rays}</g>`
       + `<defs><radialGradient id="capstarSun" cx="38%" cy="32%" r="78%"><stop offset="0%" stop-color="#c49a44"/><stop offset="58%" stop-color="#b28631"/><stop offset="100%" stop-color="#9f7627"/></radialGradient></defs>`
       + `<circle cx="${CX}" cy="${CY}" r="76" fill="url(#capstarSun)" stroke="#d9b66a" stroke-width="1.3"/>`
       + `<circle cx="${CX}" cy="${CY}" r="64" fill="none" stroke="#e2c077" stroke-width="1" opacity=".28"/>`
@@ -147,7 +147,18 @@
     return `<a class="sun-link" href="docs/llm.html" aria-label="LLM：通用 / 推理 / 代码 / 多模态" tabindex="0"><title>LLM · 通用 / 推理 / 代码 / 多模态</title>${layer}</a>`;
   }
 
-  function nodeAnchor(node) {
+  function nodeLabelPosition(node, p) {
+    const gap = node.r + 11;
+    const x = node.side === 'right' ? p.x + gap : p.x - gap;
+    return {
+      x,
+      y: p.y + 1,
+      subY: p.y + 14,
+      anchor: node.side === 'right' ? 'start' : 'end'
+    };
+  }
+
+  function nodeAnchor(node, index) {
     const ring = rings[node.ring];
     const p = orbitPoint(ring, node.angle);
     let s = '';
@@ -155,16 +166,14 @@
       s += `<circle class="node-halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${node.r + 7}" fill="none" stroke="#5d615b" stroke-width="1" opacity=".26"/>`;
     }
     s += `<circle class="planet-circle" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${node.r}" fill="${NODE}" stroke="${PAPER}" stroke-width="1.5"/>`;
-    s += `<circle cx="${(p.x - node.r * 0.35).toFixed(1)}" cy="${(p.y - node.r * 0.38).toFixed(1)}" r="${(node.r * 0.28).toFixed(1)}" fill="#5b5f5a" opacity=".55"/>`;
-    const gap = node.r + 11;
-    const x = node.side === 'right' ? p.x + gap : p.x - gap;
-    const anchor = node.side === 'right' ? 'start' : 'end';
-    s += `<text class="planet-label" x="${x.toFixed(1)}" y="${(p.y + 1).toFixed(1)}" text-anchor="${anchor}">${node.title}</text>`;
-    s += `<text class="planet-sub" x="${x.toFixed(1)}" y="${(p.y + 14).toFixed(1)}" text-anchor="${anchor}">${node.sub}</text>`;
-    return `<a class="capstar-link" href="${node.href}" aria-label="${node.title}：${node.sub}" tabindex="0"><title>${node.title} · ${node.sub}</title>${s}</a>`;
+    s += `<circle class="planet-highlight" cx="${(p.x - node.r * 0.35).toFixed(1)}" cy="${(p.y - node.r * 0.38).toFixed(1)}" r="${(node.r * 0.28).toFixed(1)}" fill="#5b5f5a" opacity=".55"/>`;
+    const label = nodeLabelPosition(node, p);
+    s += `<text class="planet-label" x="${label.x.toFixed(1)}" y="${label.y.toFixed(1)}" text-anchor="${label.anchor}">${node.title}</text>`;
+    s += `<text class="planet-sub" x="${label.x.toFixed(1)}" y="${label.subY.toFixed(1)}" text-anchor="${label.anchor}">${node.sub}</text>`;
+    return `<a class="capstar-link" data-node="${index}" href="${node.href}" aria-label="${node.title}：${node.sub}" tabindex="0"><title>${node.title} · ${node.sub}</title>${s}</a>`;
   }
 
-  function satelliteAnchor(parent, parentPoint, slug, title, index, total) {
+  function satellitePosition(parent, parentPoint, index, total) {
     const n = total;
     // Keep the cluster away from the parent's text label.
     const start = parent.side === 'right' ? 55 : -125;
@@ -177,25 +186,34 @@
     const x = parentPoint.x + sx * jitter * Math.cos(rad);
     const y = parentPoint.y + sy * jitter * Math.sin(rad);
     const labelRight = Math.cos(rad) >= 0;
-    const lx = x + (labelRight ? 5 : -5);
-    const ly = y + 3;
-    const anchor = labelRight ? 'start' : 'end';
+    return {
+      x,
+      y,
+      lx: x + (labelRight ? 5 : -5),
+      ly: y + 3,
+      labelRight
+    };
+  }
+
+  function satelliteAnchor(parent, parentPoint, parentIndex, slug, title, index, total) {
+    const p = satellitePosition(parent, parentPoint, index, total);
+    const anchor = p.labelRight ? 'start' : 'end';
     const href = `docs/${slug}.html`;
     const label = `${parent.title} · ${title}`;
-    return `<a class="sat-link" href="${href}" aria-label="${label}" tabindex="0"><title>${label}</title>`
-      + `<circle class="sat-circle" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`
-      + `<text class="sat-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}">${title}</text>`
+    return `<a class="sat-link" data-parent="${parentIndex}" data-sat="${index}" href="${href}" aria-label="${label}" tabindex="0"><title>${label}</title>`
+      + `<circle class="sat-circle" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6"/>`
+      + `<text class="sat-label" x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" text-anchor="${anchor}">${title}</text>`
       + `</a>`;
   }
 
-  function satellitesMarkup(node) {
+  function satellitesMarkup(node, parentIndex) {
     const items = node.children || [];
     if (!items.length) return '';
     const p = orbitPoint(rings[node.ring], node.angle);
-    return `<g class="sat-cluster">${items.map(([slug, title], i) => satelliteAnchor(node, p, slug, title, i, items.length)).join('')}</g>`;
+    return `<g class="sat-cluster">${items.map(([slug, title], i) => satelliteAnchor(node, p, parentIndex, slug, title, i, items.length)).join('')}</g>`;
   }
 
-  function render(svg) {
+  function render(svg, options = {}) {
     if (!svg) return;
 
     let markup = '';
@@ -267,6 +285,235 @@
     markup += `<g>${dots}</g>`;
 
     svg.innerHTML = markup;
+
+    if (options.animate) setupAnimation(svg);
+    if (options.zoom) setupZoom(svg, options.zoom);
+  }
+
+  function setupAnimation(svg) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const speeds = [0.42, 0.36, 0.31, 0.27, 0.23, 0.20]; // degrees per second, inner → outer
+    const nodeEls = nodes.map((node, i) => {
+      const link = svg.querySelector(`a.capstar-link[data-node="${i}"]`);
+      if (!link) return null;
+      return {
+        node,
+        circle: link.querySelector('.planet-circle'),
+        halo: link.querySelector('.node-halo'),
+        highlight: link.querySelector('.planet-highlight'),
+        label: link.querySelector('.planet-label'),
+        sub: link.querySelector('.planet-sub')
+      };
+    });
+
+    const satEls = [];
+    nodes.forEach((node, i) => {
+      (node.children || []).forEach((child, j) => {
+        const link = svg.querySelector(`a.sat-link[data-parent="${i}"][data-sat="${j}"]`);
+        if (!link) return;
+        satEls.push({
+          parentIndex: i,
+          index: j,
+          total: node.children.length,
+          circle: link.querySelector('.sat-circle'),
+          label: link.querySelector('.sat-label')
+        });
+      });
+    });
+
+    const sunRays = svg.querySelector('.sun-rays');
+    const positions = new Array(nodes.length);
+    let visible = true;
+    let elapsed = 0;
+    let lastTime = null;
+    let lastRender = 0;
+
+    function update(seconds) {
+      nodeEls.forEach((el, i) => {
+        if (!el) return;
+        const node = el.node;
+        const angle = node.angle - speeds[node.ring] * seconds;
+        const p = orbitPoint(rings[node.ring], angle);
+        positions[i] = p;
+
+        if (el.circle) {
+          el.circle.setAttribute('cx', p.x.toFixed(1));
+          el.circle.setAttribute('cy', p.y.toFixed(1));
+        }
+        if (el.halo) {
+          el.halo.setAttribute('cx', p.x.toFixed(1));
+          el.halo.setAttribute('cy', p.y.toFixed(1));
+        }
+        if (el.highlight) {
+          el.highlight.setAttribute('cx', (p.x - node.r * 0.35).toFixed(1));
+          el.highlight.setAttribute('cy', (p.y - node.r * 0.38).toFixed(1));
+        }
+        const label = nodeLabelPosition(node, p);
+        if (el.label) {
+          el.label.setAttribute('x', label.x.toFixed(1));
+          el.label.setAttribute('y', label.y.toFixed(1));
+        }
+        if (el.sub) {
+          el.sub.setAttribute('x', label.x.toFixed(1));
+          el.sub.setAttribute('y', label.subY.toFixed(1));
+        }
+      });
+
+      satEls.forEach((el) => {
+        const parent = nodes[el.parentIndex];
+        const p = positions[el.parentIndex];
+        if (!p) return;
+        const sp = satellitePosition(parent, p, el.index, el.total);
+        if (el.circle) {
+          el.circle.setAttribute('cx', sp.x.toFixed(1));
+          el.circle.setAttribute('cy', sp.y.toFixed(1));
+        }
+        if (el.label) {
+          el.label.setAttribute('x', sp.lx.toFixed(1));
+          el.label.setAttribute('y', sp.ly.toFixed(1));
+        }
+      });
+
+      if (sunRays) {
+        sunRays.setAttribute('transform', `rotate(${(seconds * 0.18).toFixed(2)} ${CX} ${CY})`);
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        lastTime = null;
+      }, { threshold: 0.01 });
+      io.observe(svg);
+    }
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (!visible) {
+        lastTime = null;
+        return;
+      }
+      if (lastTime == null) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.25);
+      lastTime = now;
+      elapsed += dt;
+      if (now - lastRender < 33) return;
+      lastRender = now;
+      update(elapsed);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function parseViewBox(value) {
+    const parts = String(value || '').trim().split(/\s+/).map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
+    return { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
+  }
+
+  function setupZoom(svg, zoom) {
+    const base = parseViewBox(svg.getAttribute('viewBox'));
+    if (!base) return;
+    const min = Number(zoom.min) > 0 ? Number(zoom.min) : 1;
+    const max = Number(zoom.max) > min ? Number(zoom.max) : 3.2;
+    const scroller = svg.closest('.capmap-star-scroll') || svg.parentElement;
+    const inBtn = zoom.inBtn || null;
+    const outBtn = zoom.outBtn || null;
+    const resetBtn = zoom.resetBtn || null;
+    const label = zoom.label || null;
+    let vb = { ...base };
+
+    function clamp(value, lo, hi) {
+      return Math.min(hi, Math.max(lo, value));
+    }
+
+    function apply() {
+      svg.setAttribute('viewBox', `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
+      if (label) label.textContent = `${Math.round(base.w / vb.w * 100)}%`;
+      if (scroller) scroller.classList.toggle('is-zoomed', base.w / vb.w > 1.001);
+    }
+
+    function zoomAt(factor, clientX, clientY) {
+      const currentScale = base.w / vb.w;
+      const targetScale = clamp(currentScale * factor, min, max);
+      if (Math.abs(targetScale - currentScale) < 0.0001) return false;
+
+      let ax = vb.x + vb.w / 2;
+      let ay = vb.y + vb.h / 2;
+      if (typeof clientX === 'number' && typeof clientY === 'number') {
+        const rect = svg.getBoundingClientRect();
+        ax = vb.x + (clientX - rect.left) / rect.width * vb.w;
+        ay = vb.y + (clientY - rect.top) / rect.height * vb.h;
+      }
+
+      const newW = base.w / targetScale;
+      const newH = base.h / targetScale;
+      let nx = ax - (ax - vb.x) * (newW / vb.w);
+      let ny = ay - (ay - vb.y) * (newH / vb.h);
+      nx = clamp(nx, base.x, base.x + base.w - newW);
+      ny = clamp(ny, base.y, base.y + base.h - newH);
+      vb = { x: nx, y: ny, w: newW, h: newH };
+      apply();
+      return true;
+    }
+
+    if (inBtn) inBtn.addEventListener('click', () => zoomAt(1.25));
+    if (outBtn) outBtn.addEventListener('click', () => zoomAt(1 / 1.25));
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      vb = { ...base };
+      apply();
+    });
+
+    svg.addEventListener('wheel', (event) => {
+      const factor = Math.exp(-event.deltaY * 0.0015);
+      const changed = zoomAt(factor, event.clientX, event.clientY);
+      if (changed) event.preventDefault();
+    }, { passive: false });
+
+    let drag = null;
+    svg.addEventListener('pointerdown', (event) => {
+      if (base.w / vb.w <= 1.001) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (event.target.closest && event.target.closest('a')) return;
+      const rect = svg.getBoundingClientRect();
+      drag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        rect,
+        vb: { ...vb }
+      };
+      try { svg.setPointerCapture(event.pointerId); } catch (e) {}
+      event.preventDefault();
+    });
+    svg.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = (event.clientX - drag.startX) * (drag.vb.w / drag.rect.width);
+      const dy = (event.clientY - drag.startY) * (drag.vb.h / drag.rect.height);
+      vb = {
+        ...drag.vb,
+        x: clamp(drag.vb.x - dx, base.x, base.x + base.w - drag.vb.w),
+        y: clamp(drag.vb.y - dy, base.y, base.y + base.h - drag.vb.h)
+      };
+      apply();
+      event.preventDefault();
+    });
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      drag = null;
+      try { svg.releasePointerCapture(event.pointerId); } catch (e) {}
+    }
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    svg.addEventListener('dblclick', (event) => {
+      if (event.target.closest && event.target.closest('a')) return;
+      zoomAt(1.35, event.clientX, event.clientY);
+      event.preventDefault();
+    });
+
+    apply();
   }
 
   window.AI_CAPSTAR = { render };

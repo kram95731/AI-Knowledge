@@ -242,7 +242,18 @@
   .capmap-star { margin-top: 4px; }
   .capmap-star-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
   .capmap-star-scroll .capstar-svg { min-width: 0; }
-  .capmap-hint { margin: 8px 0 0; color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5; letter-spacing: .02em; }
+  .capmap-star-scroll.is-zoomed .capstar-svg { cursor: grab; touch-action: none; }
+  .capmap-star-scroll.is-zoomed .capstar-svg:active { cursor: grabbing; }
+  .capmap-star-scroll.is-zoomed .capstar-svg a { cursor: pointer; }
+  .capmap-star-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+  .capmap-hint { margin: 0; color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5; letter-spacing: .02em; }
+  .capmap-zoom { display: inline-flex; align-items: stretch; height: 30px; flex: none; border: 1px solid var(--line); background: var(--bg); font-family: var(--font-mono); }
+  .capmap-zoom-btn { min-width: 30px; padding: 0 9px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
+  .capmap-zoom-btn:first-child { border-left: 0; }
+  .capmap-zoom-btn:hover { background: var(--bg-soft); color: var(--accent); }
+  .capmap-zoom-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .capmap-zoom-value { min-width: 50px; display: inline-flex; align-items: center; justify-content: center; border-left: 1px solid var(--line); color: var(--muted); font-size: 9.5px; letter-spacing: .04em; }
+  .capmap-zoom-fit { font-size: 10px; letter-spacing: .04em; }
   @media (max-width: 960px) {
     .capmap-star-scroll .capstar-svg { min-width: 1000px; }
   }
@@ -311,7 +322,15 @@
       <div class="capmap-star-scroll">
         <svg class="capstar-svg" id="capmapStarSvg" viewBox="0 120 1600 840" role="group" aria-label="AI 能力星图：点击星球或轨道标签打开对应能力文档"></svg>
       </div>
-      <p class="capmap-hint">小星点 = Agent 与编排层的 43 个能力小项 · 悬停显示名称，点击打开文档</p>
+      <div class="capmap-star-bar">
+        <p class="capmap-hint">小星点 = Agent 与编排层的 43 个能力小项 · 悬停显示名称，点击打开文档　·　滚轮缩放 / 拖动平移</p>
+        <div class="capmap-zoom" role="group" aria-label="星图缩放">
+          <button type="button" class="capmap-zoom-btn" id="capstarZoomOut" aria-label="缩小星图" title="缩小">−</button>
+          <span class="capmap-zoom-value" id="capstarZoomLabel" aria-live="polite">100%</span>
+          <button type="button" class="capmap-zoom-btn" id="capstarZoomIn" aria-label="放大星图" title="放大">+</button>
+          <button type="button" class="capmap-zoom-btn capmap-zoom-fit" id="capstarZoomReset" aria-label="适配星图" title="恢复适配">适配</button>
+        </div>
+      </div>
     </div>
 
     <div class="capmap-base">
@@ -539,7 +558,17 @@
 <script>
   (() => {
     const svg = document.getElementById('capmapStarSvg');
-    if (svg && window.AI_CAPSTAR) window.AI_CAPSTAR.render(svg);
+    if (svg && window.AI_CAPSTAR) window.AI_CAPSTAR.render(svg, {
+      animate: true,
+      zoom: {
+        inBtn: document.getElementById('capstarZoomIn'),
+        outBtn: document.getElementById('capstarZoomOut'),
+        resetBtn: document.getElementById('capstarZoomReset'),
+        label: document.getElementById('capstarZoomLabel'),
+        min: 1,
+        max: 3.2
+      }
+    });
   })();
 </script>
 
